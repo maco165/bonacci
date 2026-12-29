@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { num, pick, rat, type Drill } from '../lib/drill';
-import { ang, arc, circ, Geo, polar, poly, seg, Solid, txt } from '../lib/shapes';
+import { arc, circ, Geo, polar, poly, seg, Solid, txt } from '../lib/shapes';
 import { C, r1, Svg, Tx } from '../lib/svg';
 
 type P3 = [number, number, number];
@@ -23,7 +23,7 @@ function Crate({ size: [w, d, h], hi, label }: { size: P3; hi: string; label: st
     <Svg h={r1(y0 + 24)} label={label}>
       {face && <path d={`${draw(hi)}z`} fill={C.red} fill-opacity=".22" />}
       {EDGES.map((e) => <path key={e} d={draw(e)} fill="none" stroke={!face && e === hi ? C.red : C.blue} stroke-width={!face && e === hi ? 4 : 2.2} stroke-dasharray={e.includes('E') ? '4 4' : undefined} stroke-linecap="round" />)}
-      {Object.entries(CORNERS).map(([name, [i, j, k]]) => { const [x, y] = at(name); return <Tx key={name} x={x + (i ? 11 : -11)} y={y + ({ B: 0, C: 16, E: 2, H: 14 }[name] ?? (k ? -3 : 14))} s={name} size={15} halo />; })}
+      {Object.entries(CORNERS).map(([name, [i, , k]]) => { const [x, y] = at(name); return <Tx key={name} x={x + (i ? 11 : -11)} y={y + ({ B: 0, C: 16, E: 2, H: 14 }[name] ?? (k ? -3 : 14))} s={name} size={15} halo />; })}
     </Svg>
   );
 }
