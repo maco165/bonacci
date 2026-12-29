@@ -3,4 +3,10 @@ export default {
   e3Stevin: { title: 'Simon Stevin', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Stevin/' },
   e3StevinSigns: { title: 'Simon Stevin (1548–1620)', by: 'H. K. Strick、Spektrum der Wissenschaft (ドイツ語)', url: 'https://www.spektrum.de/wissen/simon-stevin-1548-1620/1030746' },
   e3Fractions: { title: 'Earliest Uses of Symbols for Fractions', by: 'J. Miller、MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Miller/mathsym/fractions/' },
+  e3SorobanTime: { title: 'そろばんの歴史 (年表のポスター)', by: '公益社団法人 全国珠算教育連盟', url: 'https://www.soroban.or.jp/soroban-wp/wp-content/uploads/2025/06/59461d9259021b6c7540639e5c883465.pdf' },
+  e3SorobanTypes: { title: 'いろいろなそろばん', by: '公益社団法人 全国珠算教育連盟', url: 'https://www.soroban.or.jp/howto/arekore/types/' },
+  e3Measures: { title: 'The history of measurement', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/HistTopics/Measurement/' },
+  e3Metric: { title: 'L’évolution historique des unités', by: 'LNE、フランス国立計量試験所 (フランス語)', url: 'https://metrologie-francaise.lne.fr/fr/metrologie/histoire-des-unites' },
+  e3Prefixes: { title: 'Metric (SI) Prefixes', by: 'NIST、アメリカ国立標準技術研究所', url: 'https://www.nist.gov/pml/owm/metric-si-prefixes' },
+  e3Kilo: { title: 'KILO- (Trésor de la Langue Française)', by: 'CNRTL、フランス国立科学研究センター (フランス語)', url: 'https://www.cnrtl.fr/definition/kilo-' },
 } as const;
