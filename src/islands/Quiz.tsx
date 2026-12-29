@@ -1,0 +1,113 @@
+import type { TargetedEvent } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Egypt, Match, Signs, Tally } from '../lib/figures';
+import { A } from '../lib/link';
+import { sayEgypt, spell } from '../lib/notation';
+import { readNumber, SETS, type Fig, type Question, type SetId } from '../lib/quiz';
+
+const EMPTY = [0, 0, 0];
+
+function Figure({ fig }: { fig: Fig }) {
+  if (fig[0] === 'egypt') return <div class="fig" role="img" aria-label={`エジプトの数字の図: ${sayEgypt(fig[1])}`}><Egypt n={fig[1]} h={44} /></div>;
+  if (fig[0] === 'match') return <div class="fig" role="img" aria-label={`刻み目 ${fig[1]} 本のうち ${fig[2]} 本に羊がつながっていない図`}><Match all={fig[1]} left={fig[2]} /></div>;
+  return <div class="fig" role="img" aria-label={`刻み目の図: 5 本の束が ${Math.floor(fig[1] / 5)} つと、残り ${fig[1] % 5} 本`}><Tally n={fig[1]} width={230} height={60} grouped /></div>;
+}
+
+const answerOf = (x: Question) => (x.type === 'pick' ? x.opts[x.ans] : x.type === 'num' ? `${x.ans}${x.unit && ` ${x.unit}`}` : spell(x.ans));
+
+export default function Quiz({ set }: { set: SetId }) {
+  const quiz = SETS[set];
+  const [at, setAt] = useState(0);
+  const [right, setRight] = useState(0);
+  const [result, setResult] = useState<boolean | null>(null);
+  const [built, setBuilt] = useState(EMPTY);
+  const [hint, setHint] = useState('');
+  const box = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+
+  // 答えたら「次へ」に、次の問題へ進んだら問題文に、キーボードの位置を移す (開いた直後は動かさない)
+  useEffect(() => {
+    if (moved.current) box.current!.querySelector<HTMLElement>(result === null ? 'h3' : '.next')?.focus({ preventScroll: true });
+  }, [at, result]);
+
+  const mark = (ok: boolean) => {
+    moved.current = true;
+    setHint('');
+    if (ok) setRight(right + 1);
+    setResult(ok);
+  };
+  const go = (to: number) => {
+    moved.current = true;
+    setAt(to);
+    setResult(null);
+    setBuilt(EMPTY);
+    if (to === 0) setRight(0);
+  };
+
+  if (at === quiz.length) {
+    return (
+      <div class="q" ref={box}>
+        <h3 tabIndex={-1}>{quiz.length} 問中 {right} 問、正解でした</h3>
+        <p class="sub">{right === quiz.length ? '全部つながりました。昔の数字の読み書きを、もっと試せます。' : <>間違えたところは、<A to={`themes/${set}/`}>テーマのページ</A>の図を動かすと確かめられます。</>}</p>
+        <div class="acts">
+          <button class="go-on" onClick={() => go(0)}>もう一度解く</button>
+          <A class="button" to="practice/rewrite/">書きかえの練習へ</A>
+        </div>
+      </div>
+    );
+  }
+
+  const x = quiz[at];
+  const done = result !== null;
+  const submit = (e: TargetedEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (done) return;
+    if (x.type === 'build') return mark(built.every((k, i) => k === x.ans[i]));
+    // この部品が動き出す前に打たれた答えも読めるように、欄の中の字をそのまま読む
+    const v = readNumber(e.currentTarget.querySelector('input')!.value);
+    if (v === null) return setHint('数字で入れてください。');
+    mark(v === x.ans);
+  };
+
+  return (
+    <div class="q" ref={box}>
+      <small>{quiz.length} 問中 {at + 1} 問目</small>
+      <h3 tabIndex={-1}>{x.q}</h3>
+      {x.type === 'num' && <Figure fig={x.fig} />}
+      {x.type === 'pick' && (
+        <div class="opts">
+          {x.opts.map((o, i) => <button key={o} disabled={done} onClick={() => mark(i === x.ans)}>{o}</button>)}
+        </div>
+      )}
+      {x.type === 'build' && (
+        <>
+          <div class="fig" role="img" aria-label={`いま並んでいる記号: ${built.map((k, i) => `${[100, 10, 1][i]} が ${k} 個`).join('、')}`}><Signs counts={built} h={40} /></div>
+          <div class="keys">
+            {[100, 10, 1].map((v, i) => (
+              <button key={v} disabled={done} aria-label={`${v} を 1 つ足す`} onClick={() => setBuilt(built.map((k, j) => (j === i ? Math.min(9, k + 1) : k)))}>
+                <Signs counts={[0, 1, 2].map((j) => +(j === i))} h={28} />{v}
+              </button>
+            ))}
+            <button disabled={done} onClick={() => setBuilt(EMPTY)}>消す</button>
+          </div>
+        </>
+      )}
+      {x.type !== 'pick' && (
+        <form onSubmit={submit}>
+          {x.type === 'num' && <input key={at} inputMode="numeric" autocomplete="off" aria-label="答え" disabled={done} />}
+          <button class="go-on" disabled={done}>答える</button>
+        </form>
+      )}
+      <div aria-live="polite">
+        {hint && <p class="res">{hint}</p>}
+        {done && (
+          <div class="res">
+            <b class={result ? 'y' : 'n'}>{result ? '正解です' : `答えは ${answerOf(x)} です`}</b>
+            <p>{x.why}</p>
+            <div class="acts"><button class="go-on next" onClick={() => go(at + 1)}>{at + 1 < quiz.length ? '次の問題へ' : '結果を見る'}</button></div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

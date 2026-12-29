@@ -1,0 +1,29 @@
+{
+  "name": "bonacci",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bonacci: 数の始まりから現在の研究まで、動く図と歴史と問題で学ぶ、算数と数学のサイト",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
+    "test": "vitest run",
+    "e2e": "node scripts/e2e.mjs",
+    "images": "node scripts/images.mjs"
+  },
+  "dependencies": {
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "playwright": "1.64.1",
+    "preact-render-to-string": "6.8.4",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.2"
+  }
+}
