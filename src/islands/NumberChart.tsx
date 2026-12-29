@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { STORIES } from '../content/stories';
 import { Dots, Egypt, Sixty, Tally, Triangle } from '../lib/figures';
+import { keep } from '../lib/keep';
 import { A } from '../lib/link';
 import { sayEgypt, sixties } from '../lib/notation';
 import { arrange, divisors, factors, fibonacci, isPrime, isSquare, KINDS, triangleAt } from '../lib/numbers';
@@ -69,7 +70,7 @@ export default function NumberChart() {
   const [kind, setKind] = useState(KINDS[0]);
   const [n, setN] = useState(12);
   const chart = useRef<HTMLDivElement>(null);
-  const keep = useRef<number | null>(null); // 開く前の、押した数の高さ
+  const was = useRef<number | undefined>(undefined); // 開く前の、押した数の高さ
   const cell = (v: number) => chart.current!.querySelector<HTMLElement>(`#n${v}`)!;
 
   // #n60 の形のリンクで来たら、その数を開いて、画面の中ほどへ送る
@@ -85,17 +86,13 @@ export default function NumberChart() {
     return () => removeEventListener('hashchange', read);
   }, []);
 
-  // 上で開いていた説明が閉じても、押した数が画面の同じ高さに残るようにする。説明が画面の下に隠れるときだけ、続けて送る
   useLayoutEffect(() => {
-    if (keep.current === null) return;
-    scrollBy({ top: cell(n).getBoundingClientRect().top - keep.current, behavior: 'instant' });
-    keep.current = null;
-    const under = chart.current!.querySelector('.panel')!.getBoundingClientRect().top + 190 - innerHeight;
-    if (under > 0) scrollBy({ top: under });
+    if (was.current !== undefined) keep(cell(n), was.current, chart.current!.querySelector('.panel')!);
+    was.current = undefined;
   }, [n]);
 
   const open = (v: number, from?: HTMLElement) => {
-    if (from) keep.current = from.getBoundingClientRect().top;
+    was.current = from?.getBoundingClientRect().top;
     setN(v);
     history.replaceState(null, '', `#n${v}`);
     if (!from) requestAnimationFrame(() => { cell(v).scrollIntoView({ block: 'center' }); cell(v).focus({ preventScroll: true }); });
