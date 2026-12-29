@@ -5,4 +5,5 @@ export default {
   eratosthenesEarth: { title: 'Eratosthenes Measures the Earth', by: 'APS News、アメリカ物理学会、2006 年', url: 'https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth' },
   eratosthenesLife: { title: 'Eratosthenes of Cyrene', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/' },
   babylonRootTwo: { title: 'Pythagoras\'s theorem in Babylonian mathematics', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_Pythagoras/' },
+  alKhwarizmiSquare: { title: 'Abu Ja\'far Muhammad ibn Musa Al-Khwarizmi', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/' },
 } as const;
