@@ -2,8 +2,8 @@ import { Lines } from '../lib/charts';
 import { n, num, pick, type Drill, type Rand } from '../lib/drill';
 import { tidy } from '../lib/svg';
 
-/** 投げる物。[名前, 「上を向いた」の形, 「上を向く」の形, 「上を向きました」の形] */
-const THINGS: [string, string, string, string][] = [['画びょう', '上を向いた', '上を向く', '上を向きました'], ['びんのふた', '表が出た', '表が出る', '表が出ました'], ['紙コップ', '横向きに止まった', '横向きに止まる', '横向きに止まりました'], ['ボタン', '表が出た', '表が出る', '表が出ました']];
+/** 投げる物。[名前, 「上を向いた」の形, 「上を向く」の形, 「上を向きました」の形, 「上を向きやすい」の形] */
+const THINGS: [string, string, string, string, string][] = [['画びょう', '上を向いた', '上を向く', '上を向きました', '上を向きやすい'], ['びんのふた', '表が出た', '表が出る', '表が出ました', '表が出やすい'], ['紙コップ', '横向きに止まった', '横向きに止まる', '横向きに止まりました', '横向きに止まりやすい'], ['ボタン', '表が出た', '表が出る', '表が出ました', '表が出やすい']];
 const TIMES = [50, 100, 200, 400, 600, 800, 1000];
 /** 回数が増えると、p に近づく相対度数の例。first は、はじめのずれ */
 const settle = (r: Rand, p: number, first: number) => {
@@ -25,18 +25,18 @@ export default [
     const [[thing, did, will], p] = [r.pick(THINGS), r.pick([0.35, 0.4, 0.45, 0.55, 0.6, 0.65])];
     const first = r.pick([-0.14, -0.12, 0.12, 0.14]);
     const values = settle(r, p, first);
-    return pick(`グラフは、${thing}が${did}相対度数の例です。${will}確率は、およそいくつと考えられる？`, [p, values[0], tidy(p - Math.sign(first) * 0.1), tidy(p + (p > 0.5 ? -0.25 : 0.25))].map(n), `回数が増えると、相対度数は ${p} の近くで落ち着いています。その値を、確率と考えます。50 回のときの ${values[0]} は、まだ大きく動いている途中の値です。`, {
+    return pick(`グラフは、${thing}を投げた回数と、${did}相対度数の例です。${will}確率は、およそいくつと考えられる？`, [p, values[0], tidy(p - Math.sign(first) * 0.1), tidy(p + (p > 0.5 ? -0.25 : 0.25))].map(n), `回数が増えると、相対度数は ${p} の近くで落ち着いています。その値を、確率と考えます。50 回のときの ${values[0]} は、まだ大きく動いている途中の値です。`, {
       fig: <Lines x={TIMES} series={[{ values }]} {...axis} />,
     });
   },
   // 2 つの物を比べる
   (r) => {
-    const [[thing, did, will], low] = [r.pick(THINGS), r.pick([0.35, 0.4, 0.45, 0.5])];
+    const [[thing, did, , , easy], low] = [r.pick(THINGS), r.pick([0.35, 0.4, 0.45, 0.5])];
     const high = tidy(low + r.pick([0.15, 0.2]));
     const [a, b] = [settle(r, high, -r.pick([0.1, 0.12, 0.14])), settle(r, low, r.pick([0.12, 0.14, 0.16]))];
     const swap = r.pick([true, false]);
     const [right, wrong] = swap ? ['B', 'A'] : ['A', 'B'];
-    return pick(`形のちがう${thing} A と B を投げました。グラフは、${did}相対度数の例です。${will}ことが起こりやすいのは？`, [right, wrong, 'どちらも同じ'], `回数の多い右のほうで比べます。${right} は ${high}、${wrong} は ${low} の近くで落ち着いているので、${right} のほうが起こりやすいと考えられます。`, {
+    return pick(`形のちがう${thing} A と B を投げました。グラフは、投げた回数と、${did}相対度数の例です。${easy}のは？`, [right, wrong, 'どちらも同じ'], `回数の多い右のほうで比べます。${right} は ${high}、${wrong} は ${low} の近くで落ち着いているので、${right} のほうが${easy}と考えられます。`, {
       fig: <Lines x={TIMES} series={(swap ? [b, a] : [a, b]).map((values, i) => ({ name: 'AB'[i], values }))} {...axis} />,
     });
   },
