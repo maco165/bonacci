@@ -3,5 +3,11 @@ export default {
   m2bNapier: { title: 'John Napier', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Napier/' },
   m2bBriggs: { title: 'Henry Briggs', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Briggs/' },
   m2bPtolemy: { title: 'Claudius Ptolemy', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Ptolemy/' },
-  m2bTrig: { title: 'The trigonometric functions', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/HistTopics/Trigonometric_functions/' },
+  m2bChords: { title: "Ptolemy's Table of Chords", by: 'Glenn Elert、The Hypertextbook', url: 'https://hypertextbook.com/eworld/chords/' },
+  m2bJiaXian: { title: 'Jia Xian', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Jia_Xian/' },
+  m2bKaraji: { title: 'al-Karaji', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Al-Karaji/' },
+  m2bCardan: { title: 'Girolamo Cardano', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/' },
+  m2bBombelli: { title: 'Rafael Bombelli', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Bombelli/' },
+  m2bDescartes: { title: 'René Descartes', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Descartes/' },
+  m2bGeometry: { title: "Descartes' Mathematics", by: 'Stanford Encyclopedia of Philosophy', url: 'https://plato.stanford.edu/entries/descartes-mathematics/' },
 } as const;
