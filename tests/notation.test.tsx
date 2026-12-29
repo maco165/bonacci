@@ -1,0 +1,88 @@
+// 数の書き方と図。画面の計算とは別のやり方で数え直して、1〜999 を全部比べる
+import { renderToString } from 'preact-render-to-string';
+import { describe, expect, it } from 'vitest';
+import { Egypt, Match, Sixty, Symbols, Tally } from '../src/lib/figures';
+import { compare, marks, roman, sayEgypt, sixties, spell, tally } from '../src/lib/notation';
+import { count, signs, strokes, wedges } from './again';
+
+const ALL = Array.from({ length: 999 }, (_, i) => i + 1);
+
+describe('1〜999 の書き方', () => {
+  it('目で追う数', () => {
+    for (const n of ALL) expect(marks(n), `${n}`).toEqual([n, strokes(n), signs(n).reduce((a, b) => a + b), `${n}`.length]);
+  });
+  it('エジプトの図と読み上げ', () => {
+    for (const n of ALL) {
+      const [h, t, o] = signs(n);
+      const svg = renderToString(<Egypt n={n} />);
+      expect([count(svg, /#e100"/g), count(svg, /#e10"/g), count(svg, /#e1"/g)], `${n}`).toEqual([h, t, o]);
+      expect(sayEgypt(n)).toBe(`うずまき ${h} 個、門の形 ${t} 個、棒 ${o} 個`);
+    }
+  });
+  it('刻み目の図は、束にすると 5 本目だけ斜めになる', () => {
+    // 数が多いので、合わない数だけを集めてから比べる
+    const lines = (d: string) => `${count(d, /v/g)} ${count(d, /l/g)}`;
+    const slanted = (n: number) => (n % 5 ? strokes(n) - 1 : strokes(n));
+    for (const [w, h] of [[340, 120], [230, 60], [840, 120]]) {
+      expect(ALL.filter((n) => lines(tally(n, w, h, false).d) !== `${n} 0`)).toEqual([]);
+      expect(ALL.filter((n) => lines(tally(n, w, h, true).d) !== `${n - slanted(n)} ${slanted(n)}`)).toEqual([]);
+    }
+    for (const n of [1, 5, 17, 276, 999]) expect(renderToString(<Tally n={n} width={340} height={120} grouped />)).toContain(tally(n, 340, 120, true).d);
+  });
+  it('刻み目の図は、幅と高さに収まる', () => {
+    for (const n of ALL) {
+      for (const grouped of [false, true]) {
+        const t = tally(n, 340, 120, grouped);
+        const xs = [...t.d.matchAll(/M([\d.]+) ([\d.]+)/g)].map((m) => Number(m[1]));
+        expect(Math.max(...xs), `${n}`).toBeLessThanOrEqual(340);
+        expect(t.height, `${n}`).toBeLessThanOrEqual(120);
+      }
+    }
+  });
+  it('バビロニアの図は、かぎの形が 10、くさびが 1', () => {
+    for (const n of ALL) {
+      const svg = renderToString(<Sixty n={n} />);
+      const [tens, ones] = wedges(n);
+      expect([count(svg, /#b10"/g), count(svg, /#b1"/g)], `${n}`).toEqual([tens, ones]);
+      expect(sixties(n).reduce((a, b) => a * 60 + b), `${n}`).toBe(n);
+      expect(sixties(n).every((v) => v >= 0 && v < 60), `${n}`).toBe(true);
+    }
+  });
+  it('並べた図の下の一言が、実際の数と合う', () => {
+    for (const n of ALL) {
+      const [a, b, c, d] = [n, strokes(n), signs(n).reduce((x, y) => x + y), `${n}`.length];
+      const note = compare(n);
+      expect([/まだ束になりません/.test(note), /エジプトの数字より短く/.test(note), /まだ差がありません/.test(note)], `${n}`)
+        .toEqual([n < 5, n >= 5 && c > b, n >= 5 && c <= b && d >= b]);
+      if (/0〜9 なら/.test(note)) expect(note.match(/\d+(?= [本組文])/g)!.map(Number), `${n}`).toEqual([a, b, d]);
+    }
+  });
+});
+
+it('ローマ数字は、読み戻すと元の数になる', () => {
+  const value: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+  for (let n = 1; n <= 3999; n++) {
+    const s = roman(n);
+    const back = [...s].reduce((sum, ch, i) => sum + (value[ch] < (value[s[i + 1]] ?? 0) ? -value[ch] : value[ch]), 0);
+    expect(back, s).toBe(n);
+    expect(s, `${n}`).not.toMatch(/(IIII|XXXX|CCCC|MMMM|VV|LL|DD)/);
+  }
+  expect([roman(888), roman(1202)]).toEqual(['DCCCLXXXVIII', 'MCCII']);
+});
+
+it('記号の形: 1 は直線、10 は弧、100 は弧と曲線のうずまき', () => {
+  const svg = renderToString(<Symbols />);
+  for (const [id, arc, curve] of [['e1', false, false], ['e10', true, false], ['e100', true, true]] as const) {
+    const d = new RegExp(`id="${id}"[\\s\\S]*? d="([^"]*)"`).exec(svg)![1];
+    expect([d.includes('a'), d.includes('c')], id).toEqual([arc, curve]);
+  }
+});
+
+it('羊と刻み目の図は、余りの数だけ赤い刻み目が残る', () => {
+  for (const [all, left] of [[9, 2], [5, 0], [12, 3]]) {
+    const svg = renderToString(<Match all={all} left={left} />);
+    expect([count(svg, /#sheep/g), count(svg, /--red2/g)]).toEqual([all - left, left]);
+  }
+});
+
+it('答えの書き方', () => expect(spell([1, 3, 2])).toBe('100 が 1 つ、10 が 3 つ、1 が 2 つ'));
