@@ -15,9 +15,9 @@ try {
     console.log(`\n== ${i + 1} 番目`);
     for (let seed = 1; seed <= Number(count); seed++) {
       const [q] = makeSet([make], seed * 31, 1);
-      const { ask, nums, fig, opts, figs } = askedOf(q);
+      const { ask, raw, nums, fig, opts, rawOpts, figs } = askedOf(q);
       const form = { num: q.parts ? `数を ${q.parts.length} つ: ${q.parts.map(([a, b = '']) => `${a}□${b}`).join(' ')}` : `数 ${q.unit ?? ''}`, frac: '分数', pick: '選択肢', look: '図から選ぶ', plot: `点を ${q.need} つ打つ`, rods: `棒の高さ ${q.names} (1 目もり ${q.step})` }[q.t];
-      console.log(`${ask}\n  答え方: ${form}  nums: ${JSON.stringify(nums)}${opts.length ? `\n  opts: ${JSON.stringify(opts)}` : ''}${fig.name ? `\n  fig: ${JSON.stringify(fig, short).slice(0, 700)}` : ''}${figs.map((f, k) => `\n  figs[${k}]: ${JSON.stringify(f, short).slice(0, 400)}`).join('')}`);
+      console.log(`${ask}${raw === ask ? '' : `\n  raw: ${raw}`}\n  答え方: ${form}  nums: ${JSON.stringify(nums)}${opts.length ? `\n  opts: ${JSON.stringify(opts)}${opts.some((o, k) => o !== rawOpts[k]) ? `\n  rawOpts: ${JSON.stringify(rawOpts)}` : ''}` : ''}${fig.name ? `\n  fig: ${JSON.stringify(fig, short).slice(0, 700)}` : ''}${figs.map((f, k) => `\n  figs[${k}]: ${JSON.stringify(f, short).slice(0, 400)}`).join('')}`);
     }
   }
 } finally {
