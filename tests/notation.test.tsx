@@ -29,14 +29,18 @@ describe('1〜999 の書き方', () => {
     }
     for (const n of [1, 5, 17, 276, 999]) expect(renderToString(<Tally n={n} width={340} height={120} grouped />)).toContain(tally(n, 340, 120, true).d);
   });
-  it('刻み目の図は、幅と高さに収まる', () => {
-    for (const n of ALL) {
-      for (const grouped of [false, true]) {
-        const t = tally(n, 340, 120, grouped);
-        const xs = [...t.d.matchAll(/M([\d.]+) ([\d.]+)/g)].map((m) => Number(m[1]));
-        expect(Math.max(...xs), `${n}`).toBeLessThanOrEqual(340);
-        expect(t.height, `${n}`).toBeLessThanOrEqual(120);
-      }
+  it('刻み目の図は、線の端の丸みまで、幅と高さに収まる', () => {
+    // [幅, 高さ, いちばん大きい数]。サイトで使っている大きさ。100 より上は、時間がかかるので 7 つおきに見る
+    for (const [w, h, max] of [[340, 120, 999], [840, 120, 999], [210, 64, 100], [250, 90, 40], [230, 60, 60], [92, 34, 8], [24, 20, 5]]) {
+      const bad = [false, true].flatMap((grouped) => ALL.slice(0, max).filter((n) => n <= 100 || n % 7 === 0).filter((n) => {
+        const t = tally(n, w, h, grouped);
+        const half = t.stroke / 2 - 0.1; // 小数 1 桁に丸めている分のゆとり
+        return t.height > h || [...t.d.matchAll(/M(\S+) (\S+?)(?:v([\d.]+)|l(\S+) (-[\d.]+))/g)].some((m) => {
+          const [x, y, down, dx, dy] = m.slice(1).map((v) => Number(v ?? 0));
+          return x < half || x + dx > t.width - half || y + dy < half || y + down > t.height - half;
+        });
+      }));
+      expect(bad, `幅 ${w}・高さ ${h}`).toEqual([]);
     }
   });
   it('バビロニアの図は、かぎの形が 10、くさびが 1', () => {

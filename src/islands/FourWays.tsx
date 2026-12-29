@@ -23,7 +23,7 @@ export default function FourWays() {
   const pictures = [
     <Tally n={n} width={width} height={120} grouped={false} />,
     <Tally n={n} width={width} height={120} grouped />,
-    <Egypt n={n} />,
+    <Egypt n={n} h={30} />,
     <span class="num big">{n}</span>,
   ];
   const labels = [`${n} 本の刻み目`, `5 本の束と端数で ${n} 本の刻み目`, `エジプトの数字: ${sayEgypt(n)}`];

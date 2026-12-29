@@ -41,7 +41,7 @@ export function tally(n: number, W: number, H: number, grouped: boolean) {
     const left = (g % cols) * unit;
     const y = (Math.floor(g / cols) * 20 + 3) * s;
     d += grouped && i % 5 === 4
-      ? `M${r1(left * s)} ${r1(y + 12 * s)}l${r1(20 * s)} ${r1(-10 * s)}`
+      ? `M${r1((left + 1.2) * s)} ${r1(y + 12 * s)}l${r1(18.8 * s)} ${r1(-10 * s)}`
       : `M${r1((left + (grouped ? (i % 5) * 5 : 0) + 3) * s)} ${r1(y)}v${r1(14 * s)}`;
   }
   return { d, width: W, height: r1(rows * 20 * s), stroke: r1(2.3 * s) };
