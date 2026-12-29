@@ -29,7 +29,7 @@ export default [
     const wrong = [b * 10 + a, a * 10 + five(b), five(a) * 10 + b].filter((v, i, all) => v !== a * 10 + b && all.indexOf(v) === i);
     return look(`${a * 10 + b} を表しているそろばんは？`, [a * 10 + b, ...wrong].map((v) => <Abacus key={v} n={v} digits={2} />), `十の位の ${a} は${beads(a)}、一の位の ${b} は${beads(b)}で表します。`);
   },
-  // 五玉を使う、足し算と引き算の玉の動き
+  // 五玉を使う、たし算とひき算の玉の動き
   (r) => {
     const b = r.int(1, 4);
     if (r.pick([true, false])) {

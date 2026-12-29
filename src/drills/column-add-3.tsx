@@ -5,7 +5,7 @@ const digits = (n: number) => [...String(n)].map(Number);
 const join = (ds: number[]) => Number(ds.join(''));
 
 export default [
-  // くり上がりが 2 回ある足し算。3 けたと 4 けた
+  // くり上がりが 2 回あるたし算。3 けたと 4 けた
   (r) => {
     const [o, p] = [r.int(4, 9), r.int(4, 9)];
     const [t, u] = [r.int(3, 9), r.int(3, 9)];
@@ -13,16 +13,16 @@ export default [
     const big = r.int(1, 3) === 1 ? [r.int(1, 4), r.int(1, 7)] : [r.int(1, 5)];
     const [a, b] = [join([...big, t, o]), join([r.int(1, 8 - big.at(-1)!), t2, o2])];
     const [one, ten] = [o + o2, 1 + t + t2];
-    return num('足し算の筆算です。答えは？', a + b, `一の位は ${o} + ${o2} = ${one} で、1 くり上がります。十の位は 1 + ${t} + ${t2} = ${ten} で、また 1 くり上がります。答えは ${a + b} です。`, { fig: <Sum rows={[String(a), `+ ${b}`, '―']} /> });
+    return num('たし算の筆算です。答えは？', a + b, `一の位は ${o} + ${o2} = ${one} で、1 くり上がります。十の位は 1 + ${t} + ${t2} = ${ten} で、また 1 くり上がります。答えは ${a + b} です。`, { fig: <Sum rows={[String(a), `+ ${b}`, '―']} /> });
   },
-  // 十の位が 0 の引き算。百の位から順に借りる
+  // 十の位が 0 のひき算。百の位から順に借りる
   (r) => {
     const [h, o] = [r.int(3, 9), r.int(0, 6)];
     const [h2, t2, o2] = [r.int(1, h - 2), r.int(1, 8), r.int(o + 1, 9)];
     const [a, b] = [join([h, 0, o]), join([h2, t2, o2])];
-    return num('引き算の筆算です。答えは？', a - b, `十の位が 0 なので、百の位から順に借ります。一の位は ${o + 10} − ${o2} = ${o + 10 - o2}、十の位は 9 − ${t2} = ${9 - t2}、百の位は ${h - 1} − ${h2} = ${h - 1 - h2} で、${a - b} です。`, { fig: <Sum rows={[String(a), `− ${b}`, '―']} /> });
+    return num('ひき算の筆算です。答えは？', a - b, `十の位が 0 なので、百の位から順に借ります。一の位は ${o + 10} − ${o2} = ${o + 10 - o2}、十の位は 9 − ${t2} = ${9 - t2}、百の位は ${h - 1} − ${h2} = ${h - 1 - h2} で、${a - b} です。`, { fig: <Sum rows={[String(a), `− ${b}`, '―']} /> });
   },
-  // 1000 円札のおつり。0 が続く引き算
+  // 1000 円札のおつり。0 が続くひき算
   (r) => {
     const pay = r.pick([1000, 1000, 2000, 5000]);
     const cost = pay - 1000 + r.int(12, 98, [20, 30, 40, 50, 60, 70, 80, 90]) * 10 + r.int(1, 9);
