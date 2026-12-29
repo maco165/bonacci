@@ -1,0 +1,230 @@
+// 単元の練習と、読み物の動く図。どの単元も、正しい答えを入れて最後まで解き、ちがう数でも図と文字の置き方を見る
+import path from 'node:path';
+import { createServer } from 'vite';
+import { asked, scene } from './stage.mjs';
+
+// 正しい答えは、サイトと同じ種から作った問題から読む
+const root = path.resolve(import.meta.dirname, '../..');
+const server = await createServer({ root, logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true, include: [] } });
+const { OPEN, READS } = await server.ssrLoadModule('/src/content/open.ts');
+const { DRILLS } = await server.ssrLoadModule('/src/islands.ts');
+const { isGraph, makeSet, seedOf } = await server.ssrLoadModule('/src/lib/drill.tsx');
+const { plane } = await server.ssrLoadModule('/src/lib/charts.tsx');
+export const { needsOf, nextOf, UNIT } = await server.ssrLoadModule('/src/content/units.ts');
+await server.close();
+
+export { OPEN };
+/** 初めて開いたときに出る問題 */
+export const setOf = (id, count = 5) => makeSet(DRILLS[`./drills/${id}.tsx`].default, seedOf(id), count);
+
+/** 座標平面の (x, y) を押す */
+const tap = async (page, q, [x, y]) => {
+  const { W, H, X, Y } = plane(q);
+  const box = await page.locator('.pad svg').boundingBox();
+  await page.mouse.click(box.x + (X(x) / W) * box.width, box.y + (Y(y) / H) * box.height);
+};
+/** 正解になる格子点 */
+const targets = (q) => {
+  const all = [];
+  for (let x = Math.ceil(q.x[0]); x <= q.x[1]; x++) for (let y = Math.ceil(q.y[0]); y <= q.y[1]; y++) if (q.on(x, y)) all.push([x, y]);
+  return q.need === 1 ? [all[0]] : [all[0], ...all.slice(1).slice(-(q.need - 1))];
+};
+/** 正しい答えを、画面から入れる */
+async function solve(page, q) {
+  if (q.t === 'pick') return page.locator('.opts button').nth(q.ans).click();
+  if (q.t === 'look') return page.locator('.looks button').nth(q.ans).click();
+  if (q.t === 'plot') for (const p of targets(q)) await tap(page, q, p);
+  else if (q.t === 'rods') {
+    for (const [i, v] of q.ans.entries()) {
+      await page.locator('.pad [role=slider]').nth(i).focus();
+      for (let k = 0; k < Math.round(v / q.step); k++) await page.keyboard.press('ArrowUp');
+    }
+  } else for (const [i, v] of q.ans.entries()) await page.locator('.q input').nth(i).fill(String(+v.toFixed(6)));
+  await page.getByRole('button', { name: '答える', exact: true }).click();
+}
+
+/** ちがう数の問題を、当てずっぽうで解き続けて、図と文字の置き方を見る (ブラウザーの中で走る) */
+async function roam(sets) {
+  const bad = new Set();
+  const $ = (sel) => document.querySelector(sel);
+  const until = async (what, test) => {
+    for (let i = 0; i < 400; i++) {
+      if (test()) return true;
+      await new Promise((done) => setTimeout(done));
+    }
+    throw new Error(`${what}を待っても変わらない: ${$('.q').innerText.slice(0, 80)}`);
+  };
+  const check = (when) => {
+    const card = $('.q');
+    const words = [
+      ...look.cut(card).map((w) => `切れた図 ${w}`),
+      ...look.piled(card).map((w) => `重なった字 ${w}`),
+      ...(document.documentElement.scrollWidth > innerWidth ? ['はみ出し'] : []),
+      ...[...card.querySelectorAll('button')].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => `はみ出したボタン ${b.textContent}`),
+    ];
+    for (const w of words) bad.add(`${when} ${card.querySelector('h2').innerText.slice(0, 40)}: ${w}`);
+  };
+  for (let s = 0; s < sets; s++) {
+    $('.q .go-on').click(); // ちがう数でもう一度
+    await until('1 問目', () => $('.q small')?.innerText.endsWith(' 1 問目'));
+    for (let i = 1; $('.q small'); i++) {
+      check('問い');
+      const choice = $('.q .opts button, .q .looks button');
+      if (choice) choice.click();
+      else {
+        for (const el of document.querySelectorAll('.q input')) el.value = '7';
+        const pad = $('.q .pad[role=application]');
+        if (pad) {
+          for (const [x, y] of [[0.3, 0.35], [0.45, 0.6], [0.6, 0.4], [0.7, 0.7]]) {
+            const box = pad.querySelector('svg').getBoundingClientRect();
+            pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: box.x + box.width * x, clientY: box.y + box.height * y }));
+            await new Promise((done) => setTimeout(done));
+          }
+        }
+        $('.q form').requestSubmit();
+      }
+      await until('答え合わせ', () => $('.q .go-next'));
+      check('答え');
+      $('.q .go-next').click();
+      await until('次の問題', () => !$('.q .go-next'));
+    }
+    check('結果');
+  }
+  return [...bad];
+}
+
+/** つまみとボタンを端から端まで動かして、図と文字の置き方を見る (ブラウザーの中で走る) */
+async function turn() {
+  const play = document.querySelector('.play');
+  const rest = () => new Promise((done) => setTimeout(done));
+  const [bad, seen] = [new Set(), new Set()];
+  const groups = [...play.querySelectorAll('.switch')].map((g) => [...g.querySelectorAll('button')]);
+  const sliders = [...play.querySelectorAll('input')];
+  const set = (el, k) => {
+    const [min, max, step] = [el.min, el.max, el.step].map(Number);
+    el.value = min + Math.round(((max - min) * k) / step) * step;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const check = async () => {
+    await rest();
+    seen.add(play.querySelector('.fig').innerHTML);
+    const at = [...play.querySelectorAll('[aria-pressed=true]')].map((b) => b.textContent).concat([...play.querySelectorAll('output')].map((o) => o.textContent)).join('・');
+    for (const w of look.cut(play)) bad.add(`${at}: 切れた図 ${w}`);
+    for (const w of look.piled(play)) bad.add(`${at}: 重なった字 ${w}`);
+    if (document.documentElement.scrollWidth > innerWidth) bad.add(`${at}: はみ出し`);
+  };
+  /** つまみの全部の組み合わせ */
+  const slide = async (i, stops) => {
+    if (i === sliders.length) return check();
+    for (const k of stops) { set(sliders[i], k); await slide(i + 1, stops); }
+  };
+  const press = async (i) => {
+    if (i < groups.length) { for (const b of groups[i]) { b.click(); await rest(); await press(i + 1); } return; }
+    await slide(0, sliders.length > 1 ? [0, 0.35, 0.7, 1] : [0, 0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9, 1]);
+  };
+  await press(0);
+  return { bad: [...bad], moves: seen.size > 1 };
+}
+
+const PHONE = { fonts: true, still: true, viewport: { width: 320, height: 568 } };
+for (const { id } of OPEN) {
+  scene(`練習 ${id}`, { ...PHONE, shared: 'drills' }, async (page, ok, open) => {
+    await open(`practice/${id}/`);
+    for (const [i, q] of setOf(id).entries()) {
+      ok(`${i + 1} 問目`, await page.locator('.q small').first().innerText(), `5 問中 ${i + 1} 問目`);
+      await solve(page, q);
+      ok(`${i + 1} 問目の正しい答えが、正解になる`, await page.locator('.res b').first().innerText(), '正解です');
+      await page.locator('.go-next').click();
+      await asked(page);
+    }
+    ok('終わり', await page.locator('.q h2').innerText(), '5 問中 5 問、正解でした');
+    ok('記録が残る', await page.evaluate((unit) => { const { best, n } = JSON.parse(localStorage.getItem('bonacci.v1')).units[unit]; return [best, n]; }, id), [100, 1]);
+    await page.evaluate(() => document.fonts.ready.then(() => 0));
+    ok('ちがう数でも、図が切れず、文字が重ならない', await page.evaluate(roam, 4), []);
+  });
+}
+for (const id of READS) {
+  scene(`動く図 ${id}`, { ...PHONE, shared: 'plays' }, async (page, ok, open) => {
+    await open(`readings/${id}/`);
+    await page.evaluate(() => document.fonts.ready.then(() => 0));
+    ok('動かすと図が変わり、どこでも切れず、文字が重ならない', await page.evaluate(turn), { bad: [], moves: true });
+  });
+}
+
+const drawn = OPEN.flatMap(({ id }) => { const at = setOf(id).findIndex((q) => q.t === 'rods'); return at < 0 ? [] : [{ id, at }]; })[0];
+if (drawn) {
+  scene('棒の高さを、押して合わせる', { still: true }, async (page, ok, open) => {
+    await open(`practice/${drawn.id}/`);
+    const set = setOf(drawn.id);
+    for (let i = 0; i < drawn.at; i++) { await solve(page, set[i]); await page.locator('.go-next').click(); await asked(page); }
+    const q = set[drawn.at];
+    const [svg, first] = [await page.locator('.pad svg').boundingBox(), await page.locator('.pad [role=slider]').first().boundingBox()];
+    // 図の高さは 214、0 の線は上から 184、棒の高さは 168 (src/islands/Drill.tsx)
+    await page.mouse.click(first.x + first.width / 2, svg.y + ((184 - (q.ans[0] / q.max) * 168) / 214) * svg.height);
+    ok('押した高さになる', await page.locator('.pad [role=slider]').first().getAttribute('aria-valuenow'), String(q.ans[0]));
+    await page.keyboard.press('Tab');
+    await page.getByRole('button', { name: '答える', exact: true }).click();
+    ok('ほかの棒が 0 のままなら、まちがい', (await page.locator('.res b').innerText()).startsWith('答えは'));
+  });
+}
+
+const dotted = OPEN.flatMap(({ id }) => { const at = setOf(id).findIndex((q) => q.t === 'plot'); return at < 0 ? [] : [{ id, at }]; })[0];
+if (dotted) {
+  scene('点を、キーボードで打つ', { still: true }, async (page, ok, open) => {
+    await open(`practice/${dotted.id}/`);
+    const set = setOf(dotted.id);
+    for (let i = 0; i < dotted.at; i++) { await solve(page, set[i]); await page.locator('.go-next').click(); await asked(page); }
+    const q = set[dotted.at];
+    await page.getByRole('button', { name: '答える', exact: true }).click();
+    ok('点が足りないと、まちがいにせずに言う', await page.locator('.res').innerText(), `点を ${q.need} つ打ってください。`);
+    await page.locator('.pad').focus();
+    let at = [0, 0].map((v, i) => Math.min(Math.max(v, Math.ceil([q.x, q.y][i][0])), Math.floor([q.x, q.y][i][1])));
+    for (const p of targets(q)) {
+      for (const [i, [less, more]] of [['ArrowLeft', 'ArrowRight'], ['ArrowDown', 'ArrowUp']].entries()) {
+        for (let k = Math.abs(p[i] - at[i]); k > 0; k--) await page.keyboard.press(p[i] < at[i] ? less : more);
+      }
+      at = p;
+      await page.keyboard.press('Enter');
+    }
+    await page.getByRole('button', { name: '答える', exact: true }).click();
+    ok('正解になる', await page.locator('.res b').innerText(), '正解です');
+  });
+}
+
+const graphed = OPEN.find(({ id }) => { const set = setOf(id); return set.some(isGraph) && !set.every(isGraph); });
+if (graphed) {
+  scene('グラフの問題だけを解く', {}, async (page, ok, open) => {
+    await open('practice/graphs/');
+    await page.locator(`.grade[open], .grade:has([data-unit=${graphed.id}])`).last().evaluate((e) => (e.open = true));
+    await page.locator(`[data-unit=${graphed.id}]`).click();
+    await page.locator('.q small', { hasText: 'グラフの問題' }).waitFor();
+    ok('見出し', await page.locator('.q small').first().innerText(), 'グラフの問題 5 問中 1 問目');
+    ok('図が 5 問とも出る', await page.evaluate(async () => {
+      let n = 0;
+      const next = (test) => new Promise((done) => { const id = setInterval(() => test() && done(clearInterval(id)), 5); });
+      for (let i = 0; i < 5; i++) {
+        n += document.querySelectorAll('.q .fig svg, .q .looks svg, .q .pad svg').length > 0;
+        const choice = document.querySelector('.q .opts button, .q .looks button');
+        if (choice) choice.click();
+        else {
+          for (const el of document.querySelectorAll('.q input')) el.value = '7';
+          const pad = document.querySelector('.q .pad[role=application]');
+          for (const k of pad ? [0.3, 0.6] : []) {
+            const box = pad.querySelector('svg').getBoundingClientRect();
+            pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: box.x + box.width * k, clientY: box.y + box.height * k }));
+            await new Promise((done) => setTimeout(done, 20));
+          }
+          document.querySelector('.q form').requestSubmit();
+        }
+        await next(() => document.querySelector('.q .go-next'));
+        document.querySelector('.q .go-next').click();
+        await next(() => !document.querySelector('.q .go-next'));
+      }
+      return n;
+    }), 5);
+    ok('記録は付けない', await page.evaluate(() => localStorage.getItem('bonacci.v1')), null);
+    await page.getByRole('button', { name: '全部の問題を解く' }).click();
+    await asked(page);
+    ok('全部の問題に戻れる', await page.locator('.q small').first().innerText(), '5 問中 1 問目');
+  });
+}
