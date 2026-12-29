@@ -142,7 +142,8 @@ for (const { id } of OPEN) {
       await asked(page);
     }
     ok('終わり', await page.locator('.q h2').innerText(), '5 問中 5 問、正解でした');
-    ok('記録が残る', await page.evaluate((unit) => { const { best, n } = JSON.parse(localStorage.getItem('bonacci.v1')).units[unit]; return [best, n]; }, id), [100, 1]);
+    // 残った記録の中身は「設定」と「記録」の場面で見る。ここは、並べて走る場面が同じ記録に書くので、見ない
+    ok('「できた」の印が付く', (await page.locator('.q .sub').innerText()).endsWith('の印を付けました。'));
     await page.evaluate(() => document.fonts.ready.then(() => 0));
     ok('ちがう数でも、図が切れず、文字が重ならない', await page.evaluate(roam, 4), []);
   });
