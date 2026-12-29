@@ -6,7 +6,7 @@ import { C, range, Svg, Tx } from '../lib/svg';
 const TOPICS = [
   { what: '好きな動物', head: '動物', names: ['犬', '猫', '鳥', '魚', '馬'] },
   { what: '好きな教科', head: '教科', names: ['国語', '算数', '体育', '図工', '音楽'] },
-  { what: '好きなくだもの', head: 'くだもの', names: ['もも', 'なし', 'かき', 'バナナ', 'ぶどう'] },
+  { what: '好きなくだもの', head: '種類', names: ['もも', 'なし', 'かき', 'バナナ', 'ぶどう'] },
   { what: '生まれた季節', head: '季節', names: ['春', '夏', '秋', '冬'] },
 ];
 type Data = [name: string, count: number][];
@@ -42,7 +42,7 @@ export default [
   },
   (r) => {
     const { what, head, data } = make(r, 1, 9);
-    return rods(`${what}の表です。人数に合わせて、棒の高さを決めてください。`, { names: data.map((d) => d[0]), ans: data.map((d) => d[1]), max: 10, step: 1, unit: '人' }, `1 目もりは 1 人です。${data.map(([name, v]) => `${name}は ${v} 目もり`).join('、')}の高さにします。`, { fig: <Tab head={[head, ...data.map((d) => d[0])]} rows={[['人数 (人)', ...data.map((d) => d[1])]]} /> });
+    return rods(`${what}の表です。人数に合わせて、棒の高さを決めてください。`, { names: data.map((d) => d[0]), ans: data.map((d) => d[1]), max: 10, step: 1, unit: '人' }, `1 目もりは 1 人です。${data.map(([name, v]) => `${name}は ${v} 目もり`).join('、')}の高さにします。`, { fig: <Tab head={[head, ...data.map((d) => d[0])]} rows={[['人数', ...data.map((d) => d[1])]]} /> });
   },
   (r) => {
     const { what, data } = make(r, 1, 8);
@@ -63,6 +63,6 @@ export default [
     const v = data[at][1];
     const known = data.filter((_, i) => i !== at).map((d) => d[1]);
     const sum = known.reduce((a, b) => a + b, 0);
-    return num(`${what}を、${sum + v} 人に聞きました。表の ア に入る数は？`, v, `分かっている人数は、$${known.join(' + ')} = ${sum}$ 人です。全体から引いて、$${sum + v} − ${sum} = ${v}$ 人になります。`, { unit: '人', fig: <Tab head={[head, ...data.map((d) => d[0]), '合計']} rows={[['人数 (人)', ...data.map((d, i) => (i === at ? 'ア' : d[1])), sum + v]]} hi={[[0, at + 1]]} /> });
+    return num(`${what}を、${sum + v} 人に聞きました。表の ア に入る数は？`, v, `分かっている人数は、$${known.join(' + ')} = ${sum}$ 人です。全体から引いて、$${sum + v} − ${sum} = ${v}$ 人になります。`, { unit: '人', fig: <Tab head={[head, ...data.map((d) => d[0]), '合計']} rows={[['人数', ...data.map((d, i) => (i === at ? 'ア' : d[1])), sum + v]]} hi={[[0, at + 1]]} /> });
   },
 ] satisfies Drill;
