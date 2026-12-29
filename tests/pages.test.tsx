@@ -1,7 +1,7 @@
 // 全部のページを書き出して、つながりと検索向けの書き方を確かめる
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SOURCES } from '../src/content/sources';
+import { FILES, SOURCES, type Source } from '../src/content/sources';
 import { STORIES } from '../src/content/stories';
 import { BONE, BONE_TOTAL, CLOCK, CLOCK_SECONDS, ERAS, since, SPANS } from '../src/content/tally';
 import { DOCS, isOpen, OPEN, titleOf, unitsOf } from '../src/content/open';
@@ -98,7 +98,14 @@ describe('サイト全体', () => {
   });
   it('使っていない出典が無い', () => {
     const all = Object.values(html).join('');
-    for (const [id, s] of Object.entries(SOURCES)) expect(all.includes(`<a href="${s.url}">`), id).toBe(true);
+    // まだ公開していない学校の読み物は、ページが無いので、本文の印を見る
+    const marks = JSON.stringify([...DOCS.values()].map((d) => [d.lead, d.body.map((b) => (typeof b === 'object' && 'fig' in b ? b.cap : b))]));
+    for (const [id, s] of Object.entries(SOURCES)) expect(all.includes(`<a href="${s.url}">`) || marks.includes(`[^${id}]`), id).toBe(true);
+  });
+  it('出典の名前と、行き先のアドレスが、どのファイルでも重ならない', () => {
+    const list = Object.values(FILES).flatMap((file) => Object.entries(file) as [string, Source][]);
+    for (const key of [list.map(([id]) => id), list.map(([, s]) => s.url)]) expect(key.filter((v, i) => key.indexOf(v) !== i)).toEqual([]);
+    for (const [id, s] of list) expect([/^https:\/\//.test(s.url), s.title.length > 0, s.by.length > 0], id).toEqual([true, true, true]);
   });
   it('共有用の画像と、タブの印のファイルがある', () => {
     for (const [, file] of html[''].matchAll(/(?:content|href)="[^"]*?([\w-]+\.(?:png|svg))"/g)) expect(existsSync(`public/${file}`), file).toBe(true);

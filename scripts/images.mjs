@@ -10,6 +10,7 @@ const browser = await chromium.launch();
 
 async function shot(file, to, width, height, scale, prepare = async () => {}, colorScheme = 'light') {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme, reducedMotion: 'reduce' });
+  await page.addInitScript(() => { Math.random = () => 0.3; }); // 撮り直しても、同じ問題が出る
   await page.goto(base + to, { waitUntil: 'networkidle' });
   await prepare(page);
   await page.evaluate(() => document.fonts.ready);
@@ -45,6 +46,18 @@ const sheep = async (page, n) => {
 /** sel の上の端が、画面の上から top の高さに来るように送る */
 const scrollTo = (page, sel, top) => page.evaluate(([sel, top]) => window.scrollTo({ top: document.querySelector(sel).getBoundingClientRect().top + scrollY - top, behavior: 'instant' }), [sel, top]);
 
+const centre = (page, sel) => page.locator(sel).first().evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+/** 問題に何か答えて、次の問題へ進む */
+const skip = async (page) => {
+  const choice = page.locator('.opts button, .looks button').first();
+  if (await choice.count()) await choice.click();
+  else {
+    for (const el of await page.locator('.q input').all()) await el.fill('1');
+    await page.getByRole('button', { name: '答える' }).click();
+  }
+  await page.locator('.go-next').click();
+};
+
 /** README の看板。左にロゴ、右に数の図鑑の 13 */
 const banner = (page) => page.evaluate(() => {
   const [symbols, logo, lead, ways] = ['.defs', '.logo svg', '.panel .lead', '.panel .ways'].map((s) => document.querySelector(s));
@@ -78,17 +91,25 @@ await Promise.all([
   }),
   shot('docs/images/banner-light.png', 'numbers/#n13', 1280, 360, 2, banner),
   shot('docs/images/banner-dark.png', 'numbers/#n13', 1280, 360, 2, banner, 'dark'),
+  shot('docs/images/map-phone.png', 'themes/#bar-graph', 390, 700, 2, (page) => centre(page, '[data-unit="bar-graph"]')),
+  shot('docs/images/graph-phone.png', 'practice/bar-graph/#graph', 390, 700, 2, async (page) => {
+    while (!(await page.locator('.pad [role=slider]').count())) await skip(page);
+    for (const [i, times] of [7, 4].entries()) {
+      await page.locator('.pad [role=slider]').nth(i).focus();
+      for (let k = 0; k < times; k++) await page.keyboard.press('ArrowUp');
+    }
+    await page.evaluate(() => document.activeElement.blur());
+    await scrollTo(page, '.q', 70);
+  }),
+  shot('docs/images/why-phone.png', 'readings/triangle-half/', 390, 700, 2),
   shot('docs/images/home-phone.png', '', 390, 700, 2, (page) => sheep(page, 6)),
-  shot('docs/images/ways-phone.png', '', 390, 700, 2, (page) => scrollTo(page, '.four', 14)),
   shot('docs/images/numbers-phone.png', 'numbers/', 390, 700, 2, async (page) => {
     await page.getByRole('button', { name: '三角の数', exact: true }).click();
     await page.locator('#n28').click();
     await scrollTo(page, '.chart', 60);
   }),
-  shot('docs/images/rewrite-phone.png', 'practice/rewrite/', 390, 700, 2, (page) => page.getByRole('button', { name: 'バビロニアの数字を読む' }).click()),
   shot('docs/images/history-phone.png', 'themes/tally/', 390, 700, 2, (page) => scrollTo(page, '#era-bone', 24)),
-  shot('docs/images/reading-phone.png', 'readings/fibonacci/', 390, 700, 2, (page) => scrollTo(page, 'figure:has(.beats)', 210)),
-  shot('docs/images/home-pc.png', '', 1280, 760, 2, (page) => sheep(page, 6)),
+  shot('docs/images/map-pc.png', 'themes/#percent', 1280, 760, 2, (page) => centre(page, '[data-unit="percent"]')),
 ]);
 await browser.close();
 close();
