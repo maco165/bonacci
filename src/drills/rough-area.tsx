@@ -56,7 +56,7 @@ export default [
     if (kind === '円') {
       const a = r.int(2, 10);
       const ring = range(0, 7).map((i) => polar([0, 0], a * 1.03, i * 45));
-      return num(ask('円周率は 3.14 とします。'), tidy(a * a * 3.14), `円の面積は、半径 × 半径 × 円周率 です。$${a} × ${a} × 3.14 = ${n(a * a * 3.14)}$`, {
+      return num(ask('円周率は 3.14 とします。'), tidy(a * a * 3.14), `円の面積は、半径 × 半径 × 円周率です。$${a} × ${a} × 3.14 = ${n(a * a * 3.14)}$`, {
         unit: `${u}²`, fig: <Geo box={[-a * 1.1, -a * 1.1, a * 1.1, a * 1.1]} max={210} label={`${label}半径は ${a} ${u}`} items={[poly(wavy(r, ring, a * 0.06), land), circ([0, 0], a, dashed), seg([0, 0], [a, 0], { c: 'red', name: `${a} ${u}` })]} />,
       });
     }
@@ -68,7 +68,7 @@ export default [
       ? [(w * h) / 2, `三角形の面積は、底辺 × 高さ ÷ 2 です。$${w} × ${h} ÷ 2 = ${(w * h) / 2}$`, `底辺 ${w} ${u}、高さ ${h} ${u}`]
       : kind === '台形'
         ? [((top + w) * h) / 2, `台形の面積は、(上底 + 下底) × 高さ ÷ 2 です。$(${top} + ${w}) × ${h} ÷ 2 = ${((top + w) * h) / 2}$`, `上底 ${top} ${u}、下底 ${w} ${u}、高さ ${h} ${u}`]
-        : [base * h, `平行四辺形の面積は、底辺 × 高さ です。$${base} × ${h} = ${base * h}$`, `底辺 ${base} ${u}、高さ ${h} ${u}`];
+        : [base * h, `平行四辺形の面積は、底辺 × 高さです。$${base} × ${h} = ${base * h}$`, `底辺 ${base} ${u}、高さ ${h} ${u}`];
     if (kind === '台形') marks.push(seg(shape[2], shape[3], { c: 'red', name: `${top} ${u}`, gap: 20 }));
     return num(ask(), ans, why, { unit: `${u}²`, fig: <Geo box={[-w * 0.05, -h * 0.08, w * 1.05, h * 1.08]} max={230} label={label + told} items={[poly(wavy(r, shape, w * 0.03), land), poly(shape, dashed), ...marks]} /> });
   },
