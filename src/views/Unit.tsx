@@ -7,6 +7,7 @@ import { isGraph, makeSet } from '../lib/drill';
 import { Check, FieldIcon } from '../lib/icons';
 import { A } from '../lib/link';
 import { T } from '../lib/math';
+import { phrase } from '../lib/phrase';
 import { READINGS } from './readings/older';
 
 export const gradeOf = (u: Unit) => GRADES.find((g) => g.id === u.grade);
@@ -71,7 +72,7 @@ export const unitPage = (unit: Unit) => () => {
     <>
       <section class="title band quiz">
         <div class="in">
-          <div><p class="where"><A to={`themes/#${unit.id}`}>{gradeOf(unit)!.name}</A>・{FIELDS[unit.field]}</p><h1><T s={unit.name} /></h1></div>
+          <div><p class="where"><A to={`themes/#${unit.id}`}>{gradeOf(unit)!.name}</A>・{FIELDS[unit.field]}</p><h1><T s={phrase(unit.name)} /></h1></div>
           <Drill file={unit.id} unit={unit.id} name={unit.name} read={{ to: `readings/${reads[0]}/`, ask: titleOf(reads[0]) }} next={go} />
         </div>
       </section>
@@ -79,7 +80,7 @@ export const unitPage = (unit: Unit) => () => {
         <div class="in">
           <h2>なぜそうなる？</h2>
           <ul class="whys">
-            {reads.map((id) => <li key={id}><h3><A to={`readings/${id}/`}><T s={titleOf(id)} /></A></h3><p><T s={leadOf(id)} /></p></li>)}
+            {reads.map((id) => <li key={id}><h3><A to={`readings/${id}/`}><T s={phrase(titleOf(id))} /></A></h3><p><T s={leadOf(id)} /></p></li>)}
           </ul>
         </div>
       </section>

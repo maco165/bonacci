@@ -29,6 +29,7 @@ describe('答え合わせ', () => {
     expect(say([4], [['', '$√3$']])).toBe('4√3');
     expect(say([7, -3], [['極大値'], ['極小値']])).toBe('極大値 7、極小値 −3');
     expect(say([8], undefined, 'cm')).toBe('8 cm');
+    expect([say([6, 2], [['', 'cm'], ['', 'mm']]), say([8, 35], [['午前', '時'], ['', '分']]), say([5, 2], [['答え'], ['あまり']])]).toEqual(['6 cm 2 mm', '午前 8 時 35 分', '答え 5、あまり 2']);
   });
   it('式の書き出し', () => {
     expect([expr([3, -2, 1]), expr([1, 0]), expr([-1, 0, 4]), expr([0, 0]), expr([2, -1], 't')]).toEqual(['3x^2 − 2x + 1', 'x', '−x^2 + 4', '0', '2t − 1']);
@@ -45,15 +46,16 @@ describe('答え合わせ', () => {
 });
 
 it('テンプレート文字列の中の {1|2} (JavaScript の計算になり、分数にならない)', () => {
-  const bad = readdirSync('src', { recursive: true, encoding: 'utf-8' }).filter((f) => /\.tsx?$/.test(f)).flatMap((f) => {
-    const code = readFileSync(`src/${f}`, 'utf-8');
-    return [...code.matchAll(/`(?:[^`\\]|\\.)*`/g)].filter((m) => /\$\{[^{}'"]*\d\s*\|\s*[\d(]/.test(m[0])).map((m) => `${f}: ${m[0].slice(0, 80)}`);
-  });
+  // ${'…'} の中の {1|2} は、ただの文字列なので正しい
+  const wrong = (code: string) => [...code.matchAll(/`(?:[^`\\]|\\.)*`/g)].map((m) => m[0].replace(/\$\{'[^']*'\}/g, '')).filter((s) => /\$\{[^{}'"]*\d\s*\|\s*[\d(]/.test(s));
+  expect(wrong('`$${1|2}$`')).toHaveLength(1);
+  expect(wrong("`${'${1|2}bc$'}`")).toEqual([]);
+  const bad = readdirSync('src', { recursive: true, encoding: 'utf-8' }).filter((f) => /\.tsx?$/.test(f)).flatMap((f) => wrong(readFileSync(`src/${f}`, 'utf-8')).map((s) => `${f}: ${s.slice(0, 80)}`));
   expect(bad).toEqual([]);
 });
 it('印の書きまちがいを、見つけられる', () => {
   expect(['$x$ は **$y$** で、[[area|面積]]と [[r:slope|傾き]]', '1 と 2'].flatMap(broken)).toEqual([]);
-  for (const bad of ['$x は', '**x は', '[[area', 'x[^none]', '{1|2}', 'x^2', '3 — 4', 'すごい！']) expect(broken(bad), bad).not.toEqual([]);
+  for (const bad of ['$x は', '**x は', '[[area', 'x[^none]', '{1|2}', 'x^2', '3 — 4', 'すごい！', '割り算']) expect(broken(bad), bad).not.toEqual([]);
 });
 it('式の計算のまちがいを、見つけられる', () => {
   const good = ['$8 × 4 ÷ 2 = 16$', '$20 − 3 × 4 = 8$', '${1|2} + {1|3} = {5|6}$', '$1{1|2} = {3|2} = 1.5$', '$2√3 × √3 = 6$', '$(−3)^2 = 9$ と $−3^2 = −9$', '$2(3 + 4) = 14$', '$0.1 + 0.2 = 0.3$', '$2^{10} = 1024$', '$x + 1 = 5$', '$5 − 2^2 = 1$', '$2 × 3^2 = 18$', '${3 + 5|2} = 4$', '$(−2)^3 × (−1) = 8$', '$√{9 + 16} = 5$', '$2^{−1} = 0.5$'];

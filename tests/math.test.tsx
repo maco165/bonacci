@@ -12,7 +12,10 @@ test('式を、ふつうの文字にする', () => {
   expect(plain('$2^{−1}$, $x^{10}$, $e^x$')).toBe('2⁻¹, x¹⁰, e^x');
   expect(plain('${sin x|x}$')).toBe('(sin x)/x');
   expect(plain('$√{−16} = 4i$')).toBe('√(−16) = 4i');
-  expect(plain('$_{10}C_5$')).toBe('10C5');
+  expect(plain('$_{10}C_5$')).toBe('₁₀C₅');
+  expect(plain('$log_2 8$, $a_{n + 1}$, $S_A$')).toBe('log₂ 8, aₙ₊₁, S_A');
+  expect(plain('$∫_0^2 3x^2 dx$')).toBe('∫₀² 3x² dx');
+  expect(plain('$2^{x + 1}$, $lim_{x→0} {sin x|x}$')).toBe('2^(x+1), lim_(x→0) (sin x)/x');
   expect(plain('$~a + ~{AB}$')).toBe('a + AB');
   expect(plain('**強く** [^zero]')).toBe('強く ');
   // 帯分数は、11/4 に読めないように分ける
@@ -25,14 +28,25 @@ test('読み上げの文は、形が無くても伝わる', () => {
   expect(spoken('$x^2 + 1$')).toBe('x の 2 乗 + 1');
   expect(spoken('$√2$')).toBe('ルート 2');
   expect(spoken('$~a$')).toBe('ベクトル a');
+  expect(spoken('$∫_0^2 3x^2 dx$')).toBe('∫ 0 から 2 まで 3x の 2 乗 dx');
+  expect(spoken('$[x^3]_0^2$')).toBe('[x の 3 乗 ] 0 から 2 まで');
+  expect(spoken('$∑_{k=1}^n k$')).toBe('∑ k=1 から n まで k');
+  expect(spoken('$log_2 8$')).toBe('底 2 の log 8');
+  expect(spoken('$lim_{x→0} x$')).toBe('lim x→0 のとき x');
   // 形のない式には、読み上げの文を足さない
   expect(html('$8 + 5 = 13$')).not.toContain('vh');
   expect(html('${3|4}$')).toContain('<span class="vh">4 分の 3</span><span aria-hidden="true">');
 });
 
 test('変数は斜体、数と関数の名前は立てる', () => {
-  expect(renderToString(<M s="3x + sin θ" />)).toBe('<span class="m short"><span>3</span><i>x</i> <span>+</span> <span class="fn">sin</span> <i>θ</i></span>');
+  expect(renderToString(<M s="3x + sin θ" />)).toBe('<span class="m short"><span>3</span><i>x</i> <span>+</span> <span class="fn">sin</span>\u00a0<i>θ</i></span>');
   expect(renderToString(<M s="△ABC" />)).not.toContain('<i>');
+});
+
+test('数と単位、lim とその相手の間では、行を折らない', () => {
+  expect(html('調べました。16 時は 8 kg で、x が 3 から 6 まで')).toBe('調べました。16\u00a0時は 8\u00a0kg で、x が 3\u00a0から 6\u00a0まで');
+  expect(html('1 + 2 は 3、A 4 枚')).toBe('1 + 2\u00a0は 3、A 4\u00a0枚');
+  expect(html('$lim_{n→∞} {n|n + 1} + 1$')).toMatch(/<\/sub>\u00a0<span class="fr">/);
 });
 
 test('かっこの対応と、分数の入ったかっこ', () => {
