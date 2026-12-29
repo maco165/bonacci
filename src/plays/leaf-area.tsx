@@ -50,7 +50,7 @@ export default play({
   draw: ({ k }) => <OnGrid blob={LEAF} s={SIZES[k]} w={10} h={6} label={`1 辺 ${SIZES[k]} cm の方眼にのせた葉。全部入るますは ${areas(SIZES[k]).full} 個、一部だけ入るますは ${areas(SIZES[k]).part} 個`} />,
   say: ({ k }) => {
     const { low, gap } = areas(SIZES[k]);
-    const about = (v: number) => `${Number.isInteger(v) ? '' : '約'} ${num(+v.toFixed(1))} cm²`;
+    const about = (v: number) => `${+v.toFixed(2) === v ? '' : '約'} ${num(+v.toFixed(2))} cm²`;
     return `青いますは${about(low)}、赤いますは${about(gap)} です。葉の面積は${about(low)} と${about(low + gap)} の間にあります。`;
   },
 });

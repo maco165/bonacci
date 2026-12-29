@@ -4,7 +4,7 @@ import { areas, LEAF, OnGrid } from '../../plays/leaf-area';
 
 const { full, part } = areas(1);
 const all = full + part;
-const short = (v: number) => +v.toFixed(1);
+const short = (v: number) => +v.toFixed(2);
 /** 1 ますの 1 辺ごとに、青だけの面積、青と赤の面積、その差 */
 const rows = [[2, '2 cm'], [1, '1 cm'], [0.5, '5 mm'], [0.25, '2.5 mm']].map(([s, name]) => { const { low, gap } = areas(s as number); return [name, short(low), short(low + gap), short(gap)]; });
 
@@ -23,7 +23,7 @@ export default {
     ),
     h('ますを細かくすると、差が縮む'),
     '赤いますは、葉のふちにそって並びます。だから、1 ますの 1 辺を半分にすると、赤いますの数はおよそ 2 倍です。1 ますの広さは 4 分の 1 になるので、赤い所の広さは、およそ半分に減ります。',
-    fig(<Tab head={['1 ますの 1 辺', '青だけ', '青と赤', '差']} rows={rows} label="ますの大きさごとの、青だけの面積と、青と赤の面積 (cm²)" />, '単位は cm²。小数第 1 位までの概数です。'),
+    fig(<Tab head={['1 ますの 1 辺', '青だけ', '青と赤', '差']} rows={rows} label="ますの大きさごとの、青だけの面積と、青と赤の面積 (cm²)" />, '単位は cm²。2.5 mm の行は、小数第 2 位までの概数です。'),
     '手早く測りたいときは、葉を[[area-triangle|三角形]]や長方形に見立てます。はみ出した所と、足りない所が同じくらいになる形を選びます。細かく分けて面積をはさむ考えは、高校の[[integral-first|積分]]でも使います。',
   ],
 } satisfies Doc;
