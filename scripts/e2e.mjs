@@ -82,7 +82,7 @@ const faint = () => {
     const s = getComputedStyle(el);
     // 枠は、離して描くと親の色の上に、内側に描くと自分の色の上に出る
     const r = s.outlineStyle === 'none' ? 1 : ratio(s.outlineColor, behind(parseFloat(s.outlineOffset) < 0 ? el : el.parentElement));
-    if (r < 3) bad.add(`枠 ${(el.innerText || el.ariaLabel).slice(0, 14)} ${r.toFixed(1)}`);
+    if (r < 3) bad.add(`枠 ${(el.innerText || el.ariaLabel || el.querySelector('[aria-label]').ariaLabel).slice(0, 14)} ${r.toFixed(1)}`);
   }
   return [...bad];
 };
@@ -410,7 +410,7 @@ jobs.push(() => scene('無いページ', {}, async (page, ok, open) => {
 
 jobs.push(() => scene('ファイルと道', {}, async (page, ok) => {
   const status = async (to) => (await page.request.get(base + to, { maxRedirects: 0 })).status();
-  ok('共有の画像・タブの印・sitemap がある', [await status('og.png'), await status('favicon.svg'), await status('sitemap.xml')], [200, 200, 200]);
+  ok('共有の画像・印・sitemap がある', await Promise.all(['og.png', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'sitemap.xml'].map(status)), [200, 200, 200, 200, 200]);
   ok('/ の無い道は送り直し、壊れた道でも止まらない', [await status('themes/tally'), await status('%')], [301, 404]);
 }));
 

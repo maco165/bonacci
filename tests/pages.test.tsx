@@ -1,5 +1,5 @@
 // 全部のページを書き出して、つながりと検索向けの書き方を確かめる
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SOURCES } from '../src/content/sources';
 import { STORIES } from '../src/content/stories';
@@ -44,7 +44,7 @@ describe.each(PAGES.map((p) => [p.path || '(ホーム)', p] as const))('%s', (_,
     }
   });
   it('部品と画像への道が、このページから見て正しい', () => {
-    for (const file of [assets.css, assets.js, 'favicon.svg']) {
+    for (const file of [assets.css, assets.js, 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png']) {
       if (file === assets.js && !doc.includes('data-island')) continue;
       const links = [...doc.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => new URL(m[1], here).pathname);
       expect(links).toContain(SITE.base + file);
@@ -87,6 +87,12 @@ describe('サイト全体', () => {
   it('共有用の画像と、タブの印のファイルがある', () => {
     for (const [, file] of html[''].matchAll(/(?:content|href)="[^"]*?([\w-]+\.(?:png|svg))"/g)) expect(existsSync(`public/${file}`), file).toBe(true);
     expect(html['']).toContain(`${SITE.origin}${SITE.base}og.png`);
+  });
+  it('タブの印は、上の帯のロゴの 1 と 3 と同じ形', () => {
+    const shapes = (s: string) => [...s.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+    const logo = shapes(/ class="logo">([\s\S]*?)<\/a>/.exec(html[''])![1]);
+    expect(logo.length).toBe(3);
+    expect(shapes(readFileSync('public/favicon.svg', 'utf-8'))).toEqual(logo.slice(0, 2));
   });
   it('sitemap に全部のページがある', () => {
     expect([...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual(PAGES.map((p) => SITE.origin + SITE.base + p.path));
