@@ -9,4 +9,8 @@ export default {
   e3Metric: { title: 'L’évolution historique des unités', by: 'LNE、フランス国立計量試験所 (フランス語)', url: 'https://metrologie-francaise.lne.fr/fr/metrologie/histoire-des-unites' },
   e3Prefixes: { title: 'Metric (SI) Prefixes', by: 'NIST、アメリカ国立標準技術研究所', url: 'https://www.nist.gov/pml/owm/metric-si-prefixes' },
   e3Kilo: { title: 'KILO- (Trésor de la Langue Française)', by: 'CNRTL、フランス国立科学研究センター (フランス語)', url: 'https://www.cnrtl.fr/definition/kilo-' },
+  e3Manhole: { title: 'もの知り事典 (マンホールのふた)', by: '東京都下水道局', url: 'https://www.gesui.metro.tokyo.lg.jp/pr/kids/corner/yakuwari/5' },
+  e3ManholeNews: { title: 'ニュース東京の下水道 No.277「鉄蓋大好き」', by: '東京都下水道局', url: 'https://www.gesui.metro.tokyo.lg.jp/pr/kouhou/newstokyo/277/4' },
+  e3Elements: { title: 'Euclid’s Elements, Book I, Proposition 1', by: 'D. E. Joyce、クラーク大学', url: 'https://mathcs.clarku.edu/~djoyce/elements/bookI/propI1.html' },
+  e3Euclid: { title: 'Euclid of Alexandria', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Euclid/' },
 } as const;
