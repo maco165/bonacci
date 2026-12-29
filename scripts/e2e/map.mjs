@@ -11,7 +11,7 @@ const top = (page, id) => page.locator(`#${id}`).evaluate((e) => Math.round(e.ge
 for (const width of [320, 390, 1280]) {
   scene(`地図をたどる (幅 ${width})`, { fonts: true, keeps: false, still: true, viewport: { width, height: 700 } }, async (page, ok, open) => {
     await open('themes/');
-    const question = () => page.locator('.web-panel h3').innerText();
+    const question = async () => (await page.locator('.web-panel h3').innerText()).replaceAll('\u00a0', ' ');
     const chip = (id) => page.locator(`.web #${id}`);
     const needs = needsOf(UNIT.get('area-triangle'));
     const nexts = nextOf('area-triangle').map((u) => u.id);

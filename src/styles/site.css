@@ -384,7 +384,7 @@ footer p{max-width:52em}
 @media(max-width:430px){.tab th,.tab td{padding-inline:6px}} /* 表が横に切れると、右の列に気付けない */
 .lines{list-style:none;margin:0;padding:0;color:var(--ink);container-type:inline-size}
 .lines li{display:grid;gap:0 20px;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.6}
-.lines b{font-size:18px}
+.lines li>b{font-size:18px}
 .lines li>span{color:var(--soft);font-size:15px}
 @container(min-width:560px){.lines li{grid-template-columns:minmax(min-content,1fr) minmax(0,1fr);align-items:center}}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:12px 20px;align-items:end}
