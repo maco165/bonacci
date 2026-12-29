@@ -112,8 +112,8 @@ export default [
 ```tsx
 export default play({
   sliders: [{ key: 'n', name: '個数', min: 1, max: 9, start: 3, unit: '個' }],
-  draw: ({ n }) => <Dots rows={n} cols={4} />,
-  say: ({ n }) => `4 個の列が ${n} つで、$4 × ${n} = ${4 * n}$ 個です。`,
+  draw: ({ n }) => <Fracs rows={[[n, 9]]} />,
+  say: ({ n }) => `1 を 9 つに分けた、${n} つ分です。${n === 9 ? 'もとの 1 に戻ります。' : ''}`,
 });
 ```
 
@@ -197,7 +197,7 @@ export default {
 | `Clock` / `Ruler` / `Dial` / `Cups` / `Protractor` | 時計 `h m s` / ものさし `mm` / はかり `g max step big` / ます `cups max step unit` / 分度器 `deg` |
 | `Abacus` / `Sum` / `LongDiv` | そろばん `n digits decimals` / 筆算 `rows={['23', '× 14', '―', '92']} small="くり上がり"` / わり算の筆算 `a b steps` |
 | `Tree` / `Venn` | 樹形図 `items={[['A', [['B'], ['C']]]]} label` / 集合の図 `names nums hi label` |
-| `Tab` / `Steps` / `Pair` | 表 `head rows hi` / 式と理由 `rows` / 横に並べる `figs names` |
+| `Tab` / `Steps` / `Pair` | 表 `head rows hi` / 式と理由 `rows` / 横に並べる `figs names`。練習の `fig` では、数だけを受け取る部品で包む (同じ問題かどうかを、部品に渡した値で見分けるため) |
 
 部品に無い図は、`src/lib/svg.tsx` の `Svg`・`Tx`・`C` を使って、自分のファイルの中に描きます。幅は 340 が基準です。色は `C.blue` のように書きます (暗い画面でも合うように、色の番号を直接書かない)。
 
