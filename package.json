@@ -14,7 +14,8 @@
     "test": "vitest run",
     "e2e": "node scripts/e2e/run.mjs",
     "images": "node scripts/images.mjs",
-    "look": "node scripts/look.mjs"
+    "look": "node scripts/look.mjs",
+    "asks": "node scripts/asks.mjs"
   },
   "dependencies": {
     "preact": "11.3.0"
