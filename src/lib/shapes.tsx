@@ -228,9 +228,10 @@ export function Clock({ h, m, s, label }: { h: number; m: number; s?: number; la
     <Svg w={150} h={150} label={label ?? `時計。短い針は ${h % 12 || 12} ${m ? 'を過ぎた所' : 'ちょうど'}、長い針は ${m % 5 ? `${m} 番目の目もり` : m / 5 || 12}`}>
       <circle cx="75" cy="75" r="70" fill="none" stroke={C.ink} stroke-width="3" />
       {range(0, 59).map((i) => <path key={i} d={`M${at(i / 60, i % 5 ? 66 : 62)}L${at(i / 60, 69)}`} stroke={C.ink} stroke-width={i % 5 ? 0.900 : 2} />)}
-      {range(1, 12).map((i) => { const [x, y] = at(i / 12, 51).split(' ').map(Number); return <Tx key={i} x={x} y={y + 5} s={i} size={14} bold />; })}
       <path d={`M75 75L${at((h % 12) / 12 + m / 720, 33)}`} stroke={C.red} stroke-width="6" stroke-linecap="round" /><path d={`M75 75L${at(m / 60, 56)}`} stroke={C.blue} stroke-width="4" stroke-linecap="round" />
       {s !== undefined && <path d={`M75 75L${at(s / 60, 60)}`} stroke={C.ink} stroke-width="1.500" />}
+      {/* 数字は、針の上に重ねて読めるようにする */}
+      {range(1, 12).map((i) => { const [x, y] = at(i / 12, 51).split(' ').map(Number); return <Tx key={i} x={x} y={y + 5} s={i} size={14} bold halo />; })}
       <circle cx="75" cy="75" r="4.500" fill={C.ink} />
     </Svg>
   );

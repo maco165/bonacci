@@ -3,6 +3,7 @@ import { FIELDS, GRADES, type FieldId } from '../content/curriculum';
 import { nextUnit } from '../content/next';
 import { needsOf, nextOf, UNIT, UNITS, type Unit } from '../content/units';
 import { Check, FieldIcon } from '../lib/icons';
+import { keep } from '../lib/keep';
 import { useHref } from '../lib/link';
 import { T } from '../lib/math';
 import { isDone, load, type Store } from '../lib/store';
@@ -36,6 +37,7 @@ const ROWS = STEPS.map((step) => ({ ...step, rows: rows(step.id) }));
 export default function UnitMap({ open }: { open: string[] }) {
   const href = useHref();
   const box = useRef<HTMLDivElement>(null);
+  const was = useRef<number | undefined>(undefined); // 開く前の、押した札の高さ
   const drills = open.filter((id) => !UNIT.get(id)!.path);
   const [now, setNow] = useState(drills[0]);
   const [store, setStore] = useState<Store>();
@@ -54,7 +56,11 @@ export default function UnitMap({ open }: { open: string[] }) {
       return [el.dataset.unit!, new DOMRect(r.x - base.x, r.y - base.y, r.width, r.height)];
     })));
   };
-  useLayoutEffect(measure, [now]);
+  useLayoutEffect(() => {
+    measure();
+    if (was.current !== undefined) keep(document.getElementById(now)!, was.current, box.current!.querySelector('.web-panel')!);
+    was.current = undefined;
+  }, [now]);
   useEffect(() => {
     const watch = new ResizeObserver(measure);
     watch.observe(box.current!);
@@ -82,6 +88,7 @@ export default function UnitMap({ open }: { open: string[] }) {
   /** trail は、ここまで戻ってきた道。地図の札を押したときは、道を作り直す */
   const go = (id: string, trail?: string[]) => {
     if (id === now) return;
+    if (!trail) was.current = document.getElementById(id)!.getBoundingClientRect().top;
     setBack(trail ?? []);
     setNow(id);
     history.pushState(null, '', `#${id}`);
