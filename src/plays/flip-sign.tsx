@@ -7,6 +7,7 @@ const [TOP, LOW] = [44, 148];
 
 /** 上の数直線の 2 つの数を k 倍して、下の数直線に移す */
 export function Lift({ k }: { k: number }) {
+  const tight = Math.abs(k) === 0.5; // 1 目もりに「−0.5」が入らないので、青い字を下げ、0 の字を出さない
   const line = (y: number) => (
     <>
       <path d={`M8 ${y}H332`} stroke={C.ink} stroke-width="1.500" />
@@ -23,10 +24,10 @@ export function Lift({ k }: { k: number }) {
           <path d={`M${x(v)} ${TOP}L${x(k * v)} ${LOW}`} stroke={C[c]} stroke-width="2.200" stroke-dasharray="5 4" />
           <circle cx={x(v)} cy={TOP} r="5.500" fill={C[c]} /><circle cx={x(k * v)} cy={LOW} r="5.500" fill={C[c]} />
           <Tx x={x(v)} y={TOP - 13} s={v} size={16} bold c={c} />
-          {(k !== 0 || v === A) && <Tx x={x(k * v)} y={LOW + 24} s={num(k * v)} size={16} bold c={k ? c : 'ink'} />}
+          {(k !== 0 || v === A) && <Tx x={x(k * v)} y={LOW + (tight && v === A ? 42 : 24)} s={num(k * v)} size={16} bold c={k ? c : 'ink'} />}
         </g>
       ))}
-      {k !== 0 && <Tx x={x(0)} y={LOW + 24} s="0" size={13} c="soft" />}
+      {k !== 0 && !tight && <Tx x={x(0)} y={LOW + 24} s="0" size={13} c="soft" />}
       <Tx x={x(0)} y={TOP + 22} s="0" size={13} c="soft" halo />
     </Svg>
   );
