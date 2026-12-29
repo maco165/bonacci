@@ -381,11 +381,11 @@ footer p{max-width:52em}
 .tab th,.tab td{border:1px solid var(--soft);padding:7px 11px;text-align:center;font-weight:500;white-space:nowrap}
 .tab th{background:light-dark(#eef0f8,#262c45);font-weight:700}
 .tab .hi{background:var(--red);color:#fff;font-weight:700}
-.lines{list-style:none;margin:0;padding:0;color:var(--ink)}
+.lines{list-style:none;margin:0;padding:0;color:var(--ink);container-type:inline-size}
 .lines li{display:grid;gap:0 20px;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.6}
 .lines b{font-size:18px}
 .lines li>span{color:var(--soft);font-size:15px}
-@media(min-width:620px){.lines li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+@container(min-width:560px){.lines li{grid-template-columns:minmax(min-content,1fr) minmax(0,1fr);align-items:center}}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px 20px;align-items:end}
 .pair p{text-align:center;color:var(--ink);font-size:15px;margin:4px auto 0}
 
@@ -443,6 +443,8 @@ a.unit:hover{border-color:var(--ink)}
 .near-units>svg path{fill:none;stroke-width:3;vector-effect:non-scaling-stroke;stroke:var(--blue2)}
 .near-units>svg .need{stroke:var(--red2)}
 .near-units .start{font-size:14px;font-weight:700;color:var(--soft);text-align:right;padding-right:10px}
+/* 大きく拡大した画面では、札を 1 列に並べ、線は省く */
+@media(max-width:279px){.near-units{grid-template-columns:minmax(0,1fr)}.near-units>svg,.near-units::after{display:none}.near-units ul{grid-auto-rows:auto;gap:8px}.near-units ul+svg+ul{margin-top:18px;padding-top:18px;border-top:3px solid var(--blue2)}.near-units .start{text-align:left}}
 .made{margin-top:30px}
 .whys{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px;max-width:820px}
 .whys li{position:relative;border-left:6px solid var(--blue2);padding:4px 0 4px 18px}
