@@ -8,10 +8,12 @@ import { addResult, load, PASS, save, stamp, today } from '../lib/store';
 import { C, num, r1, range, Svg, Tx } from '../lib/svg';
 
 /** 座標平面に点を打つ。押すか、矢印キーと Enter */
-function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean; onDots: (d: P2[]) => void }) {
+function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean; onDots: (change: (d: P2[]) => P2[]) => void }) {
   const [at, setAt] = useState<P2 | null>(null);
+  const spot = useRef<P2 | null>(null); // 続けて速く押しても、直前の場所から動かす
+  const move = (p: P2 | null) => { spot.current = p; setAt(p); };
   const { W, H, X, Y } = plane(q);
-  const put = (p: P2) => onDots(dots.some((d) => d[0] === p[0] && d[1] === p[1]) ? dots.filter((d) => d[0] !== p[0] || d[1] !== p[1]) : [...dots, p].slice(-q.need));
+  const put = (p: P2) => onDots((now) => (now.some((d) => d[0] === p[0] && d[1] === p[1]) ? now.filter((d) => d[0] !== p[0] || d[1] !== p[1]) : [...now, p].slice(-q.need)));
   const clamp = (v: number, [a, b]: P2) => Math.min(Math.max(Math.round(v), Math.ceil(a)), Math.floor(b));
   const line = !done && q.need === 2 && dots.length === 2 && dots[0][0] !== dots[1][0]
     ? [{ f: (x: number) => dots[0][1] + ((dots[1][1] - dots[0][1]) / (dots[1][0] - dots[0][0])) * (x - dots[0][0]), c: 'blue' as const }] : [];
@@ -29,26 +31,29 @@ function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean
         put(p);
       }}
       onKeyDown={(e) => {
-        const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
-        if (done || (!move && e.key !== 'Enter' && e.key !== ' ')) return;
+        const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+        if (done || (!step && e.key !== 'Enter' && e.key !== ' ')) return;
         e.preventDefault();
-        const p = at ?? [0, 0];
-        if (move) setAt([clamp(p[0] + move[0], q.x), clamp(p[1] + move[1], q.y)]);
-        else { setAt(p); put(p); }
+        const [x, y] = spot.current ?? [0, 0];
+        const p: P2 = [clamp(x + (step?.[0] ?? 0), q.x), clamp(y + (step?.[1] ?? 0), q.y)];
+        move(p);
+        if (!step) put(p);
       }}
-      onBlur={() => setAt(null)}
+      onBlur={() => move(null)}
     >
       <Plane x={q.x} y={q.y} label="点を打つ座標平面" curves={done ? q.show.map((c) => ({ c: 'red' as const, ...c })) : line} points={[...dots.map((d) => ({ at: d, c: 'blue' as const })), ...(at ? [{ at, open: true, c: 'gold' as const }] : [])]} />
     </div>
   );
 }
 
+/** 棒の高さ。まだ触っていない棒は 0 */
+const heights = (q: Rods, tall: number[]) => q.names.map((_, i) => tall[i] ?? 0);
 /** 棒の高さを合わせる。押すか、上下の矢印キー */
-function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: boolean; onTall: (t: number[]) => void }) {
+function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: boolean; onTall: (change: (t: number[]) => number[]) => void }) {
   const [left, h] = [36, 168];
   const slot = 296 / q.names.length;
   const y = (v: number) => r1(16 + h - (v / q.max) * h);
-  const set = (i: number, v: number) => !done && onTall(tall.map((t, k) => (k === i ? Math.min(Math.max(v, 0), q.max) : t)));
+  const set = (i: number, to: (was: number) => number) => !done && onTall((now) => now.map((t, k) => (k === i ? Math.min(Math.max(to(t), 0), q.max) : t)));
   const big = q.max / q.step > 10 ? q.step * 5 : q.max / q.step > 6 ? q.step * 2 : q.step;
   return (
     <div class="pad">
@@ -61,7 +66,7 @@ function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: bool
             <g
               key={name}
               role="slider"
-              tabIndex={0}
+              tabindex={0} // SVG の中では、小文字でないと効かない
               aria-label={name}
               aria-valuemin={0}
               aria-valuemax={q.max}
@@ -70,11 +75,11 @@ function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: bool
               onPointerDown={(e) => {
                 const box = e.currentTarget.ownerSVGElement!.getBoundingClientRect();
                 const py = ((e.clientY - box.y) / box.height) * (h + 46);
-                set(i, Math.round((((16 + h - py) / h) * q.max) / q.step) * q.step);
+                set(i, () => Math.round((((16 + h - py) / h) * q.max) / q.step) * q.step);
               }}
               onKeyDown={(e) => {
                 const d = { ArrowUp: q.step, ArrowRight: q.step, ArrowDown: -q.step, ArrowLeft: -q.step }[e.key];
-                if (d) { e.preventDefault(); set(i, tall[i] + d); }
+                if (d) { e.preventDefault(); set(i, (was) => was + d); }
               }}
             >
               <rect x={r1(x)} y="6" width={r1(slot)} height={h + 36} fill="transparent" />
@@ -179,7 +184,7 @@ export default function Drill({ unit, name, data, read, next }: Props) {
     e.preventDefault();
     if (done) return;
     if (q.t === 'plot') return dots.length < q.need ? setHint(`点を ${q.need} つ打ってください。`) : mark(dots.every(([x, y]) => q.on(x, y)));
-    if (q.t === 'rods') return mark(q.ans.every((v, i) => v === (tall[i] ?? 0)));
+    if (q.t === 'rods') return mark(heights(q, tall).every((v, i) => Math.abs(v - q.ans[i]) < 1e-9));
     if (q.t !== 'num' && q.t !== 'frac') return;
     // この部品が動き出す前に打たれた答えも読めるように、欄の中の字をそのまま読む
     const got = judge(q, [...e.currentTarget.querySelectorAll('input')].map((el) => el.value));
@@ -211,8 +216,8 @@ export default function Drill({ unit, name, data, read, next }: Props) {
       {q.t === 'look' && (
         <div class="looks">{q.opts.map((o: VNode, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} aria-label={`${i + 1} 番の図`} onClick={() => mark(i === q.ans, i)}><span aria-hidden="true">{'①②③④⑤⑥'[i]}</span>{o}</button>)}</div>
       )}
-      {q.t === 'plot' && <PlotPad q={q} dots={dots} done={done} onDots={(d) => { setDots(d); setHint(''); }} />}
-      {q.t === 'rods' && <RodPad q={q} tall={q.names.map((_, i) => tall[i] ?? 0)} done={done} onTall={setTall} />}
+      {q.t === 'plot' && <PlotPad q={q} dots={dots} done={done} onDots={(change) => { setDots(change); setHint(''); }} />}
+      {q.t === 'rods' && <RodPad q={q} tall={heights(q, tall)} done={done} onTall={(change) => setTall((now) => change(heights(q, now)))} />}
       {q.t !== 'pick' && q.t !== 'look' && (
         <form onSubmit={submit}>
           {q.t === 'num' && (q.parts
