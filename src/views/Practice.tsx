@@ -4,6 +4,7 @@ import type { Unit } from '../content/units';
 import { Glance, NextUnit, Quiz, Rewrite } from '../islands';
 import { A } from '../lib/link';
 import { T } from '../lib/math';
+import { phrase } from '../lib/phrase';
 import { PRACTICES } from '../site';
 import { Links, Title } from './parts';
 import { hasGraph, UnitLink } from './Unit';
@@ -20,7 +21,7 @@ const ByGrade = ({ units, hash }: { units: Unit[]; hash?: string }) => (
     {GRADES.map((g) => ({ ...g, list: units.filter((u) => u.grade === g.id) })).filter((g) => g.list.length).map((g, i) => (
       <details key={g.id} class="grade" data-grade={g.id} open={i === 0}>
         <summary><h2>{g.name}</h2><small>{g.list.length} 単元</small></summary>
-        <ul>{g.list.map((u) => <li key={u.id}><UnitLink unit={u} hash={hash}><small><T s={u.ask} /></small></UnitLink></li>)}</ul>
+        <ul>{g.list.map((u) => <li key={u.id}><UnitLink unit={u} hash={hash}><small><T s={phrase(u.ask)} /></small></UnitLink></li>)}</ul>
       </details>
     ))}
   </>
