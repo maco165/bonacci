@@ -62,7 +62,7 @@ export const Fibonacci = () => (
     <p>本は写されて広まりましたが、すぐに入れ替わったわけではありません。ヨーロッパの全体に行き渡ったのは、16 世紀の後半とされます。印刷が始まって、急に進みました。<Cite id="liber" /></p>
 
     <H name="「ゼロ」という|言葉も運んだ" />
-    <p>インドで 0 を表す言葉は、「空 (から)」という意味の śūnya でした。アラビア語の ṣifr に訳され、フィボナッチがラテン語で zephirum と書き、イタリア語を通って zero になりました。<Cite id="zeroWord" /></p>
+    <p>インドで 0 を表す言葉は、「空 (から)」という意味の śūnya でした。アラビア語の ṣifr に訳され、フィボナッチがラテン語で zephirum と書き、イタリア語を通って zero になりました。<Cite id="zeroWord" /><Cite id="capitulum" /></p>
     <Fig label="śūnya から zero までの、言葉の移り変わり" caption="0 を表す言葉の旅。"><ZeroWords /></Fig>
 
     <H name="ウサギは、|1 年で何組になるか" />
