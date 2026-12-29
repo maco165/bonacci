@@ -14,8 +14,8 @@ export function Pairs({ at, names, label }: { at: Col[]; names: [from: number, t
     <Svg h={106} label={label}>
       {at.map((c, i) => c !== 'gap' && (
         <g key={i}>
-          {c[0] && <rect x={x[i] + 2} y="5" width="26" height="62" rx="13" fill={C[c[0] === c[1] ? c[0] : 'gold']} fill-opacity=".18" stroke={C[c[0] === c[1] ? c[0] : 'gold']} stroke-width={c[0] === c[1] ? 1.500 : 2.500} />}
-          {c.map((dot, k) => <circle key={k} cx={x[i] + 15} cy={21 + k * 30} r="9.500" fill={dot ? C[dot] : 'none'} stroke={dot ? 'none' : C.soft} stroke-width="1.500" stroke-dasharray={dot ? undefined : '3 3'} />)}
+          {c[0] && <rect x={x[i] + 2} y="5" width="26" height="62" rx="13" fill={C[c[0] === c[1] ? c[0] : 'gold']} fill-opacity=".18" stroke={C[c[0] === c[1] ? c[0] : 'gold']} stroke-width={c[0] === c[1] ? 1.5 : 2.5} />}
+          {c.map((dot, k) => <circle key={k} cx={x[i] + 15} cy={21 + k * 30} r="9.5" fill={dot ? C[dot] : 'none'} stroke={dot ? 'none' : C.soft} stroke-width="1.5" stroke-dasharray={dot ? undefined : '3 3'} />)}
         </g>
       ))}
       {names.map(([a, b, s]) => <Tx key={a} x={(x[a] + x[b] + 30) / 2} y={92} s={s} size={15} />)}

@@ -18,7 +18,7 @@ export default [
     const [a, b] = r.pick([['a', 'b'], ['x', 'y'], ['m', 'n']]);
     const area = `${k * m}${a}^2${b}`;
     return pick(`面積が $${area}$ cm²、たてが $${k}${a}${b}$ cm の長方形があります。横の長さは？`, [`$${m}${a}$ cm`, `$${m}${a}${b}$ cm`, `$${m}${b}$ cm`, `$${k * m - k}${a}$ cm`], `横は、面積 ÷ たて です。$${area} ÷ ${k}${a}${b} = ${fr(`${k * m} × ${a} × ${a} × ${b}`, `${k} × ${a} × ${b}`)} = ${m}${a}$`, {
-      fig: <Geo box={[-1.500, 0, 7, 3.500]} max={180} label={`面積 ${k * m}${a}²${b} cm²、たて ${k}${a}${b} cm の長方形。横の長さが分からない`} items={[poly([[0, 0], [7, 0], [7, 3.500], [0, 3.500]], { c: 'blue', fill: 'blue' }), seg([0, 3.500], [0, 0], { c: 'blue', name: `$${k}${a}${b}$ cm`, gap: 10 }), seg([0, 0], [7, 0], { c: 'blue', name: '？ cm' }), txt([3.500, 1.750], `$${area}$ cm²`, { bold: true })]} />,
+      fig: <Geo box={[-1.5, 0, 7, 3.5]} max={180} label={`面積 ${k * m}${a}²${b} cm²、たて ${k}${a}${b} cm の長方形。横の長さが分からない`} items={[poly([[0, 0], [7, 0], [7, 3.5], [0, 3.5]], { c: 'blue', fill: 'blue' }), seg([0, 3.5], [0, 0], { c: 'blue', name: `$${k}${a}${b}$ cm`, gap: 10 }), seg([0, 0], [7, 0], { c: 'blue', name: '？ cm' }), txt([3.5, 1.75], `$${area}$ cm²`, { bold: true })]} />,
     });
   },
   // 文字を使って、いつも成り立つことを説明する
@@ -40,7 +40,7 @@ export default [
     const what = r.pick(['池', '花だん', '広場']);
     return num(`半径 $r$ m の円の形をした${what}があります。${d} m 外側を 1 周する道は、${what}のまわりより何 m 長い？`, 2 * d, `道の半径は $(r + ${d})$ m です。$2π(r + ${d}) − 2πr = ${2 * d}π$。$r$ が消えるので、${what}の大きさに関係なく同じ長さです。`, {
       parts: [['', 'π m']],
-      fig: <Geo box={[-4.200, -4.200, 6, 4.200]} max={200} label={`半径 r m の円と、その ${d} m 外側の円`} items={[circ([0, 0], 3, { c: 'blue', fill: 'blue' }), circ([0, 0], 4, { c: 'red', dash: true }), seg([0, 0], [3, 0], { c: 'blue', name: '$r$ m' }), seg([3, 0], [4, 0], { c: 'red', w: 3 }), txt([5.200, 0], `${d} m`, { c: 'red' })]} />,
+      fig: <Geo box={[-4.2, -4.2, 6, 4.2]} max={200} label={`半径 r m の円と、その ${d} m 外側の円`} items={[circ([0, 0], 3, { c: 'blue', fill: 'blue' }), circ([0, 0], 4, { c: 'red', dash: true }), seg([0, 0], [3, 0], { c: 'blue', name: '$r$ m' }), seg([3, 0], [4, 0], { c: 'red', w: 3 }), txt([5.2, 0], `${d} m`, { c: 'red' })]} />,
     });
   },
 ] satisfies Drill;
