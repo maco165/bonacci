@@ -126,7 +126,7 @@ function draw(nodes: Node[]): ComponentChildren {
       case 'root':
         return (
           <span key={i} class={tall(n.a) ? 'rt tall' : 'rt'}>
-            <svg viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M.5 12.500L3 11l3 8L10 .8" /></svg><span>{draw(n.a)}</span>
+            <svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M.5 12.500L3 11l3 8L10 .8" /></svg><span>{draw(n.a)}</span>
           </span>
         );
       case 'vec': return <span key={i} class="vec">{draw(n.a)}</span>;
