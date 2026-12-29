@@ -7,8 +7,8 @@ const COLS = [{ name: '100 の板', x: 72 }, { name: '10 の棒', x: 184 }, { na
 /** 100 の板・10 の棒・1 の粒を、位ごとの場所に置く */
 const Things = ({ t, o }: { t: number; o: number }) => (
   <>
-    {range(0, H - 1).map((i) => <rect key={i} x={24 + i * 34} y="46" width="28" height="28" fill={C.blue} fill-opacity=".3" stroke={C.blue} stroke-width="1.500" />)}
-    {range(0, t - 1).map((i) => <rect key={i} x={r1(184 - t * 4.500 + i * 9)} y="32" width="6" height="56" fill={C.green} fill-opacity=".4" stroke={C.green} stroke-width="1.200" />)}
+    {range(0, H - 1).map((i) => <rect key={i} x={24 + i * 34} y="46" width="28" height="28" fill={C.red} fill-opacity=".25" stroke={C.red} stroke-width="1.500" />)}
+    {range(0, t - 1).map((i) => <rect key={i} x={r1(184 - t * 4.500 + i * 9)} y="32" width="6" height="56" fill={C.blue} fill-opacity=".25" stroke={C.blue} stroke-width="1.200" />)}
     {range(0, o - 1).map((i) => <rect key={i} x={264 + (i % 3) * 16} y={36 + Math.floor(i / 3) * 18} width="9" height="9" fill={C.gold} />)}
   </>
 );
@@ -25,7 +25,7 @@ export default play({
         <Things t={t} o={o} />
         {way
           ? short.map((d, i) => <Tx key={i} x={r1(170 + (i - (short.length - 1) / 2) * 26)} y={156} s={d} size={44} bold />)
-          : digits.map((d, i) => <Tx key={i} x={COLS[i].x} y={156} s={d} size={44} bold c={d ? 'ink' : 'red'} />)}
+          : digits.map((d, i) => <Tx key={i} x={COLS[i].x} y={156} s={d} size={44} bold c={d ? 'ink' : 'green'} />)}
       </Svg>
     );
   },

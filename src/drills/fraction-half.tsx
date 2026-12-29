@@ -45,7 +45,7 @@ export default [
     return num(`あめが ${each * n} 個あります。その ${part(n)} は何個？`, each, `同じ数ずつ、${n} つに分けます。${each} 個が ${n} つ分で ${each * n} 個なので、1 つ分は ${each} 個です。`, { unit: '個', fig: <Dots rows={n} cols={each} /> });
   },
   (r) => {
-    const [what, form] = r.pick([['ピザ', 'disc'], ['ホットケーキ', 'disc'], ['テープ', 'bar'], ['板チョコ', 'bar']] as const);
+    const [what, form] = r.pick([['ピザ', 'disc'], ['ホットケーキ', 'disc'], ['カステラ', 'bar'], ['板チョコ', 'bar']] as const);
     const n = r.int(2, 4);
     return pick(`大きい${what}の ${part(n)} と、小さい${what}の ${part(n)} は、同じ大きさといえる？`, ['いえない。もとの大きさがちがうから', 'いえる。どちらも同じ分数だから', 'いえない。分けた数がちがうから'], `どちらも、同じ大きさに ${n} つに分けた 1 つ分です。けれども、もとの大きさがちがうので、1 つ分の大きさもちがいます。`, { fig: <Twins form={form} n={n} /> });
   },

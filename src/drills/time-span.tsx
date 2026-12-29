@@ -12,7 +12,7 @@ export default [
     const h = r.int(1, 11);
     const from = r.int(0, 7) * 5;
     const d = r.int(2, 11 - from / 5) * 5;
-    return num('左の時刻から右の時刻まで、何分間？', d, `長い針が ${from ? `${from} 分` : 'ちょうど'}の所から ${from + d} 分の所まで進みました。${from ? `$${from + d} − ${from} = ${d}$ で、` : ''}${d} 分間です。`, { unit: '分間', fig: <Two h={h} from={from} to={from + d} /> });
+    return num('左の時刻から右の時刻まで、何分間？', d, from ? `長い針が、${from} 分の所から ${from + d} 分の所まで進みました。$${from + d} − ${from} = ${d}$ で、${d} 分間です。` : `長い針が、12 の所から ${d} 分の所まで進みました。だから、${d} 分間です。`, { unit: '分間', fig: <Two h={h} from={from} to={from + d} /> });
   },
   // 日・時間・分の関係
   (r) => {
@@ -35,7 +35,7 @@ export default [
     const from = r.int(6, 10) * 5;
     const left = 60 - from;
     const over = r.int(1, 7) * 5;
-    return num(`今は${part} ${now} 時 ${from} 分です。${left + over} 分後の時刻は？`, [now + 1, over], `${now + 1} 時まで、あと ${left} 分です。$${left + over} − ${left} = ${over}$ なので、${part} ${now + 1} 時から ${over} 分進んで、${part} ${now + 1} 時 ${over} 分です。`, { parts: [[part, '時'], ['', '分']], fig: <Clock h={now} m={from} /> });
+    return num(`いまは${part} ${now} 時 ${from} 分です。${left + over} 分後の時刻は？`, [now + 1, over], `${now + 1} 時まで、あと ${left} 分です。$${left + over} − ${left} = ${over}$ なので、${part} ${now + 1} 時から ${over} 分進んで、${part} ${now + 1} 時 ${over} 分です。`, { parts: [[part, '時'], ['', '分']], fig: <Clock h={now} m={from} /> });
   },
   // 正午か、夜中の 12 時をまたぐ
   (r) => {

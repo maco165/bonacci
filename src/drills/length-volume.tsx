@@ -35,6 +35,6 @@ export default [
     const [one, two] = [`${a} ${big} ${b} ${small} `, `${c} ${big} ${d} ${small} `];
     const up = b + d >= 10 ? 1 : 0;
     const rest = b + d - up * 10;
-    return num(say(one, two), [a + c + up, rest], up ? `${small} どうしは $${b} + ${d} = ${b + d}$ で、10 ${small} を 1 ${big} にくり上げて、残りは ${rest} ${small} です。${big} どうしは $${a} + ${c} + 1 = ${a + c + 1}$ です。` : `同じ単位どうしを足します。${big} は $${a} + ${c} = ${a + c}$、${small} は $${b} + ${d} = ${rest}$ です。`, { parts: [['', big], ['', small]] });
+    return num(say(one, two), [a + c + up, rest], up ? `${small} どうしを足すと、$${b} + ${d} = ${b + d}$ です。10 ${small} を 1 ${big} にくり上げて、残りは ${rest} ${small}。${big} どうしは $${a} + ${c} + 1 = ${a + c + 1}$ です。` : `同じ単位どうしを足します。${big} は $${a} + ${c} = ${a + c}$、${small} は $${b} + ${d} = ${rest}$ です。`, { parts: [['', big], ['', small]] });
   },
 ] satisfies Drill;
