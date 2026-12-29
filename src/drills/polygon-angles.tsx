@@ -29,7 +29,8 @@ const NAMES: Record<number, string> = { 5: '五', 6: '六', 7: '七', 8: '八', 
 export default [
   // 三角形の 3 つの角の和は 180 度
   (r) => {
-    const [a, b] = [r.int(6, 16) * 5, r.int(6, 16) * 5];
+    const a = r.int(6, 16) * 5;
+    const b = r.int(6, Math.min(16, 28 - a / 5)) * 5; // 上の角は 40 度から。細長いと、下の 2 つの字が重なる
     const angles = [a, b, 180 - a - b];
     const hide = r.int(0, 2);
     const [p, q] = angles.filter((_, i) => i !== hide);
