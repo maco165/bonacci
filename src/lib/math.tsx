@@ -116,8 +116,9 @@ function draw(nodes: Node[]): ComponentChildren {
   return nodes.map((n, i) => {
     switch (n.t) {
       case 'text': {
-        // 演算の記号の前後 (空白) でだけ、行を折ってよい
-        return n.s.split(' ').flatMap((part, k) => [k ? ' ' : null, part && <span key={`${i}-${k}`}>{part}</span>]);
+        // 演算の記号の前後 (空白) でだけ、行を折ってよい。lim や sin と、その相手の間では折らない
+        const after = nodes[i - 1]?.t === 'fn' || (nodes[i - 1]?.t === 'script' && nodes[i - 2]?.t === 'fn');
+        return n.s.split(' ').flatMap((part, k) => [k ? (after && k === 1 ? '\u00a0' : ' ') : null, part && <span key={`${i}-${k}`}>{part}</span>]);
       }
       case 'var': return <i key={i}>{n.s}</i>;
       case 'fn': return <span key={i} class="fn">{n.s}</span>;
@@ -126,7 +127,7 @@ function draw(nodes: Node[]): ComponentChildren {
       case 'root':
         return (
           <span key={i} class={tall(n.a) ? 'rt tall' : 'rt'}>
-            <svg viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M.5 12.500L3 11l3 8L10 .8" /></svg><span>{draw(n.a)}</span>
+            <svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M.5 12.500L3 11l3 8L10 .8" /></svg><span>{draw(n.a)}</span>
           </span>
         );
       case 'vec': return <span key={i} class="vec">{draw(n.a)}</span>;
@@ -149,19 +150,30 @@ function draw(nodes: Node[]): ComponentChildren {
   });
 }
 
+/** ∫ と ∑ と、代入の ] に付く上下の数。「0 の 2 乗」ではなく「0 から 2 まで」 */
+const range = (nodes: Node[], i: number) => { const [before, n] = [nodes[i - 1], nodes[i]]; return n.t === 'script' && n.up && n.down && before?.t === 'text' && /[∫∑\]]$/.test(before.s); };
+/** 前の sin や log の名前 */
+const fnOf = (n?: Node) => (n?.t === 'fn' ? n.s : undefined);
+
 /** 読み上げの文。目で見る形が無いと伝わらない式だけに添える */
 const say = (nodes: Node[]): string =>
   nodes
     .map((n, i) => {
       switch (n.t) {
-        case 'text': case 'var': case 'fn': return n.s;
+        case 'fn': { const next = nodes[i + 1]; return n.s === 'log' && next?.t === 'script' && next.down ? `底 ${say(next.down)} の log` : n.s; }
+        case 'text': case 'var': return n.s;
         case 'group': return say(n.a);
         case 'frac': return `${mixed(nodes, i) ? ' と ' : ''}${say(n.b)} 分の ${say(n.a)}`;
         case 'root': return `ルート ${say(n.a)}`;
         case 'vec': return `ベクトル ${say(n.a)}`;
         case 'bar': return `${say(n.a)} バー`;
         case 'paren': return `${n.open}${say(n.a)}${n.close}`;
-        case 'script': return `${n.down ? ` ${say(n.down)}` : ''}${n.up ? ` の ${say(n.up)} 乗` : ''} `;
+        case 'script': {
+          if (range(nodes, i)) return ` ${say(n.down!)} から ${say(n.up!)} まで `;
+          const fn = fnOf(nodes[i - 1]);
+          const down = !n.down || fn === 'log' ? '' : ` ${say(n.down)}${fn === 'lim' ? ' のとき' : ''}`;
+          return `${down}${n.up ? ` の ${say(n.up)} 乗` : ''} `;
+        }
         case 'matrix': return `行列 ${n.rows.map((row) => row.map(say).join(' ')).join('、')}`;
       }
     })
@@ -169,7 +181,11 @@ const say = (nodes: Node[]): string =>
     .replace(/ +/g, ' ')
     .trim();
 
-const UP: Record<string, string> = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '−': '⁻', n: 'ⁿ' };
+const pairs = (from: string, to: string) => Object.fromEntries([...from].map((c, i) => [c, [...to][i]]));
+const UP = pairs('0123456789−n', '⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ');
+const DOWN = pairs('0123456789+−=()aehijklmnoprstuvx', '₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ');
+/** 小さい字にする。無い字があれば、記号を付けて書く */
+const tiny = (s: string, to: Record<string, string>, mark: string) => { const t = s.replaceAll(' ', ''); return [...t].every((c) => c in to) ? [...t].map((c) => to[c]).join('') : mark + ([...t].length > 1 ? `(${t})` : t); };
 /** 式を、ふつうの文字だけで書く。ページの題や説明に使う */
 const flat = (nodes: Node[]): string =>
   nodes
@@ -185,10 +201,7 @@ const flat = (nodes: Node[]): string =>
         case 'root': { const s = flat(n.a); return `√${s.length > 1 && !/^\d+$/.test(s) ? `(${s})` : s}`; }
         case 'vec': case 'bar': return flat(n.a);
         case 'paren': return n.open + flat(n.a) + n.close;
-        case 'script': {
-          const up = n.up && flat(n.up);
-          return (n.down ? flat(n.down) : '') + (up ? ([...up].every((c) => c in UP) ? [...up].map((c) => UP[c]).join('') : `^${up}`) : '');
-        }
+        case 'script': return (n.down ? tiny(flat(n.down), DOWN, '_') : '') + (n.up ? tiny(flat(n.up), UP, '^') : '');
         case 'matrix': return `(${n.rows.map((row) => row.map(flat).join(' ')).join('; ')})`;
       }
     })
@@ -204,6 +217,9 @@ export function M({ s }: { s: string }) {
   return <span class={cls}><span class="vh">{say(nodes)}</span><span aria-hidden="true">{draw(nodes)}</span></span>;
 }
 
+/** 文を描く。数と単位の間 (「16 時」「8 kg」) では折らない。折ってよい所の印 (phrase.ts が見出しに入れる) は、<wbr> にする */
+const soft = (s: string): ComponentChildren[] => s.replace(/(\d) (?=[a-zぁ-ヿ一-鿿])/g, '$1\u00a0').split('\u200b').flatMap((part, i) => (i ? [<wbr />, part] : [part]));
+
 const MARK = /\$([^$]+)\$|\*\*(.+?)\*\*|\[\[(r:)?([\w-]+)(?:\|([^\]]+))?\]\]|\[\^(\w+)\]/g;
 /** 単元と読み物の名前と、もう開けるか。src/content/open.ts が入れる (ここから一覧を読むと、動く部品まで重くなる) */
 export const names = { unit: (id: string) => id, reading: (id: string) => id, open: (_path: string) => true };
@@ -213,7 +229,7 @@ export function T({ s }: { s: string }): ComponentChildren {
   const out: ComponentChildren[] = [];
   let at = 0;
   for (const m of s.matchAll(MARK)) {
-    if (m.index > at) out.push(s.slice(at, m.index));
+    if (m.index > at) out.push(...soft(s.slice(at, m.index)));
     const [, math, bold, reading, id, label, cite] = m;
     if (math) out.push(<M s={math} />);
     else if (bold) out.push(<b><T s={bold} /></b>);
@@ -225,7 +241,7 @@ export function T({ s }: { s: string }): ComponentChildren {
     }
     at = m.index + m[0].length;
   }
-  if (at < s.length) out.push(s.slice(at));
+  if (at < s.length) out.push(...soft(s.slice(at)));
   return <>{out}</>;
 }
 

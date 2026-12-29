@@ -29,6 +29,7 @@ describe('答え合わせ', () => {
     expect(say([4], [['', '$√3$']])).toBe('4√3');
     expect(say([7, -3], [['極大値'], ['極小値']])).toBe('極大値 7、極小値 −3');
     expect(say([8], undefined, 'cm')).toBe('8 cm');
+    expect([say([6, 2], [['', 'cm'], ['', 'mm']]), say([8, 35], [['午前', '時'], ['', '分']]), say([5, 2], [['答え'], ['あまり']])]).toEqual(['6 cm 2 mm', '午前 8 時 35 分', '答え 5、あまり 2']);
   });
   it('式の書き出し', () => {
     expect([expr([3, -2, 1]), expr([1, 0]), expr([-1, 0, 4]), expr([0, 0]), expr([2, -1], 't')]).toEqual(['3x^2 − 2x + 1', 'x', '−x^2 + 4', '0', '2t − 1']);
@@ -45,10 +46,11 @@ describe('答え合わせ', () => {
 });
 
 it('テンプレート文字列の中の {1|2} (JavaScript の計算になり、分数にならない)', () => {
-  const bad = readdirSync('src', { recursive: true, encoding: 'utf-8' }).filter((f) => /\.tsx?$/.test(f)).flatMap((f) => {
-    const code = readFileSync(`src/${f}`, 'utf-8');
-    return [...code.matchAll(/`(?:[^`\\]|\\.)*`/g)].filter((m) => /\$\{[^{}'"]*\d\s*\|\s*[\d(]/.test(m[0])).map((m) => `${f}: ${m[0].slice(0, 80)}`);
-  });
+  // ${'…'} の中の {1|2} は、ただの文字列なので正しい
+  const wrong = (code: string) => [...code.matchAll(/`(?:[^`\\]|\\.)*`/g)].map((m) => m[0].replace(/\$\{'[^']*'\}/g, '')).filter((s) => /\$\{[^{}'"]*\d\s*\|\s*[\d(]/.test(s));
+  expect(wrong('`$${1|2}$`')).toHaveLength(1);
+  expect(wrong("`${'${1|2}bc$'}`")).toEqual([]);
+  const bad = readdirSync('src', { recursive: true, encoding: 'utf-8' }).filter((f) => /\.tsx?$/.test(f)).flatMap((f) => wrong(readFileSync(`src/${f}`, 'utf-8')).map((s) => `${f}: ${s.slice(0, 80)}`));
   expect(bad).toEqual([]);
 });
 it('印の書きまちがいを、見つけられる', () => {

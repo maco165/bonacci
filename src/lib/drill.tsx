@@ -159,7 +159,8 @@ const joined = (parts: [string, string?][], ans: number[]) => {
     const math = all.map(([a, v, b], i) => `${i ? (a ? ', ' : ' ') : ''}${a.replaceAll('$', '')} ${b && v === '1' ? '' : b && v === '−1' ? '−' : v}${b.replaceAll('$', '')}`.trimEnd()).join('');
     return `$${math.trim().replace(/\+ +−/g, '− ').replace(/ +/g, ' ')}$`;
   }
-  return all.map(([a, v, b]) => `${a} ${v}${/^\$?[√π]/.test(b) ? '' : ' '}${b}`.trim()).join('、');
+  // 「6 cm 2 mm」「午前 8 時 35 分」のように、名前の無い欄は、前の単位にそのまま続ける
+  return all.map(([a, v, b], i) => `${i ? (a ? '、' : ' ') : ''}${`${a} ${v}${/^\$?[√π]/.test(b) ? '' : ' '}${b}`.trim()}`).join('');
 };
 /** 答えを、文に出す形にする */
 export const answer = (q: Q): string =>

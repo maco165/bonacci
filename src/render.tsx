@@ -12,7 +12,7 @@ export type Assets = { css: string; js: string; islands: Record<string, string[]
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,700..900&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap';
 // 式の書体。式のあるページだけが、使う字だけを借りる
-const MATH = `https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap&text=${encodeURIComponent('0123456789+−×÷=<>≤≥≠≒±·…→∞∫∑√∠△∽≡⊥⊂∈∩∪∅′″()[]|,.:;°%πθαβγABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz')}`;
+const MATH = `https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap&text=${encodeURIComponent('0123456789+−×÷=<>≤≥≠≒±·…→∞∫∑√∠△∽≡⊥⊂∈∩∪∅′″()[]|,.:;°%!πθαβγδλμσφωABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz')}`;
 // 選んだ色を、最初に描く前に付ける (名前と形は src/lib/store.ts と同じ)
 const PAINT = `<script>try{const t=JSON.parse(localStorage.getItem('${KEY}')).theme;if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch{}</script>`;
 const text = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
