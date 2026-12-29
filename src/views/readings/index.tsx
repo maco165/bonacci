@@ -4,6 +4,7 @@ import { UNITS } from '../../content/units';
 import { Play } from '../../islands';
 import { A, Words } from '../../lib/link';
 import { T } from '../../lib/math';
+import { phrase } from '../../lib/phrase';
 import { Blocks } from '../../lib/reading';
 import { Title } from '../parts';
 import { gradeOf, UnitLink } from '../Unit';
@@ -44,7 +45,7 @@ export const docPage = (id: string) => () => {
   const doc = DOCS.get(id)!;
   return (
     <article>
-      <section class="title band"><div class="in"><h1><T s={titleOf(id)} /></h1><p><T s={doc.lead} /></p></div></section>
+      <section class="title band"><div class="in"><h1><T s={phrase(titleOf(id))} /></h1><p><T s={doc.lead} /></p></div></section>
       <div class="band near prose">
         <Play file={id} />
         <Blocks body={doc.body} />

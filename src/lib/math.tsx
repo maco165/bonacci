@@ -216,6 +216,9 @@ export function M({ s }: { s: string }) {
   return <span class={cls}><span class="vh">{say(nodes)}</span><span aria-hidden="true">{draw(nodes)}</span></span>;
 }
 
+/** 折ってよい所の印 (phrase.ts が見出しに入れる) を、<wbr> にする */
+const soft = (s: string): ComponentChildren[] => s.split('\u200b').flatMap((part, i) => (i ? [<wbr />, part] : [part]));
+
 const MARK = /\$([^$]+)\$|\*\*(.+?)\*\*|\[\[(r:)?([\w-]+)(?:\|([^\]]+))?\]\]|\[\^(\w+)\]/g;
 /** 単元と読み物の名前と、もう開けるか。src/content/open.ts が入れる (ここから一覧を読むと、動く部品まで重くなる) */
 export const names = { unit: (id: string) => id, reading: (id: string) => id, open: (_path: string) => true };
@@ -225,7 +228,7 @@ export function T({ s }: { s: string }): ComponentChildren {
   const out: ComponentChildren[] = [];
   let at = 0;
   for (const m of s.matchAll(MARK)) {
-    if (m.index > at) out.push(s.slice(at, m.index));
+    if (m.index > at) out.push(...soft(s.slice(at, m.index)));
     const [, math, bold, reading, id, label, cite] = m;
     if (math) out.push(<M s={math} />);
     else if (bold) out.push(<b><T s={bold} /></b>);
@@ -237,7 +240,7 @@ export function T({ s }: { s: string }): ComponentChildren {
     }
     at = m.index + m[0].length;
   }
-  if (at < s.length) out.push(s.slice(at));
+  if (at < s.length) out.push(...soft(s.slice(at)));
   return <>{out}</>;
 }
 
