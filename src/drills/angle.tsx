@@ -8,6 +8,8 @@ const O: P2 = [0, 0];
 type Corner = { at: number; rest: [number, number]; len: number };
 const SQUARE: Record<number, Corner> = { 45: { at: 45, rest: [90, 45], len: 1.2 }, 90: { at: 90, rest: [45, 45], len: 1.2 } };
 const HALF: Record<number, Corner> = { 30: { at: 30, rest: [90, 60], len: 1.7 }, 60: { at: 60, rest: [90, 30], len: 1 }, 90: { at: 90, rest: [30, 60], len: 1.7 } };
+/** 直角を先に置くとき。60° の字が、合わせた角の字と重ならない向き */
+const FIRST: Corner = { at: 90, rest: [60, 30], len: 1 };
 const sin = (d: number) => Math.sin((d * Math.PI) / 180);
 /** 三角じょうぎを、from の向きから置く。O に集まる角のほかは、大きさを書く */
 const plate = ({ at, rest: [p, q], len }: Corner, from: number, c: Color): Item[] => {
@@ -46,7 +48,7 @@ export default [
   (r) => {
     const [a, b] = r.pick([[45, 30], [45, 60], [45, 90], [90, 30], [90, 60]]);
     const flip = r.pick([true, false]);
-    const [first, next] = flip ? [HALF[b], SQUARE[a]] : [SQUARE[a], HALF[b]];
+    const [first, next] = flip ? [b === 90 ? FIRST : HALF[b], SQUARE[a]] : [SQUARE[a], HALF[b]];
     const sum = a + b;
     return num('1 組の三角じょうぎを、図のように並べました。あ の角は何度？', sum, `三角じょうぎの角は、「45・45・90 度」と「30・60・90 度」の組です。あ に集まるのは、図に書いていない ${first.at} 度と ${next.at} 度なので、$${first.at} + ${next.at} = ${sum}$ 度。`, {
       unit: '度',

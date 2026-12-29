@@ -41,7 +41,7 @@ export default [
   (r) => {
     const [x, y, w, h, s] = [r.int(1, 2), r.int(1, 2), r.int(3, 4), r.int(2, 4), r.int(0, 2)];
     const [A, B, C, D]: P2[] = [[x, y], [x + w, y], [x + w + s, y + h], [x + s, y + h]];
-    return num(`四角形 ABCD が${s ? '平行四辺形' : '長方形'}になるように、点 D を決めます。点 D の位置は？`, D, `向かい合う辺は平行で、長さも等しくなります。辺 AD は辺 BC と同じように、点 A から${s ? `右へ ${s}、` : ''}上へ ${h} 進むので、${say(D)} です。`, {
+    return num(`四角形 ABCD が${s ? '平行四辺形' : '長方形'}になるように、点 D を決めます。点 D の位置は？`, D, `向かい合う辺は平行で、長さも等しくなります。辺 AD は、辺 BC と同じ進み方です。点 A から${s ? `右へ ${s}、` : ''}上へ ${h} 進んで、${say(D)} です。`, {
       parts: [['横', 'm'], ['たて', 'm']],
       fig: <Plane x={[0, 8]} y={[0, 6]} num={1} names={NAMES} segs={[{ a: A, b: B, c: 'blue' }, { a: B, b: C, c: 'blue' }]} points={[{ at: A, name: 'A', d: [-6, 8] }, { at: B, name: 'B', d: [6, 8] }, { at: C, name: 'C' }]} label={`方眼。点 A は、${where(A)}。点 B は、${where(B)}。点 C は、${where(C)}。A と B、B と C が線で結んである`} />,
     });
@@ -57,7 +57,7 @@ export default [
     const path = [on[0] && `右へ ${size[0]} cm`, on[1] && `奥へ ${size[1]} cm`, on[2] && `上へ ${size[2]} cm`].filter(Boolean).join('、');
     return num('「もと」の点から見た、頂点 P の位置を、横・たて・高さの 3 つの数で表すと？', ans, `もとの点から P までは、${path} です。進まない向きは 0 とします。(横 ${ans[0]} cm, たて ${ans[1]} cm, 高さ ${ans[2]} cm) です。`, {
       parts: [['横', 'cm'], ['たて', 'cm'], ['高さ', 'cm']],
-      fig: <Geo box={[-0.6, -0.5, w + 0.6, h + 0.4]} max={215} label={`横 ${size[0]} cm、たて (奥行き) ${size[1]} cm、高さ ${size[2]} cm の箱。もとの点は、下の面の手前の左の頂点。P は、${on[2] ? '上' : '下'}の面の、${on[1] ? '奥' : '手前'}の${on[0] ? '右' : '左'}の頂点`} items={[
+      fig: <Geo box={[-0.9, -0.5, w + 0.6, h + 0.4]} max={215} label={`横 ${size[0]} cm、たて (奥行き) ${size[1]} cm、高さ ${size[2]} cm の箱。もとの点は、下の面の手前の左の頂点。P は、${on[2] ? '上' : '下'}の面の、${on[1] ? '奥' : '手前'}の${on[0] ? '右' : '左'}の頂点`} items={[
         ...lines.map(([a, b], i) => seg(at(a), at(b), { c: 'blue', ...(i > 8 ? { dash: true, w: 1.5 } : {}) })),
         seg(at([0, 0, 0]), at([1, 0, 0]), { c: 'blue', name: `${size[0]} cm` }),
         seg(at([1, 0, 0]), at([1, 1, 0]), { c: 'blue', name: `${size[1]} cm`, side: 1 }),

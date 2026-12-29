@@ -11,14 +11,14 @@ export default [
     const b = r.pick([5, 7, 9]);
     let [a, c] = [r.int(2, b - 1), r.int(2, b - 1)];
     while (a + c <= b || gcd(a, b) > 1 || gcd(c, b) > 1 || gcd(a + c, b) > 1) [a, c] = [r.int(2, b - 1), r.int(2, b - 1)];
-    return frac(`$${fr(a, b)} + ${fr(c, b)}$ は？ 仮分数で書いてください。`, [a + c, b], `$${fr(1, b)}$ が ${a} 個と ${c} 個で、合わせて ${a + c} 個。だから $${fr(a + c, b)}$ です。分母は「1 を何個に分けたか」なので、足しても変わりません。`, { fig: <Fracs rows={[[a, b], [c, b]]} /> });
+    return frac(`$${fr(a, b)} + ${fr(c, b)}$ は？ 仮分数 (分子が分母以上の分数) で書いてください。`, [a + c, b], `$${fr(1, b)}$ が ${a} 個と ${c} 個で、合わせて ${a + c} 個。だから $${fr(a + c, b)}$ です。分母は「1 を何個に分けたか」なので、足しても変わりません。`, { fig: <Fracs rows={[[a, b], [c, b]]} /> });
   },
   // 仮分数を、帯分数に直す
   (r) => {
     const b = r.int(3, 6);
     const [whole, rest] = [r.int(1, 3), r.int(1, b - 1)];
     const a = whole * b + rest;
-    return num(`仮分数 $${fr(a, b)}$ を、帯分数に直します。整数の部分と、分子はいくつ？`, [whole, rest], `$${fr(b, b)}$ で 1 になります。${a} ÷ ${b} は ${whole} 余り ${rest} なので、1 が ${whole} つと、$${fr(1, b)}$ が ${rest} 個。帯分数は $${whole}${fr(rest, b)}$ です。`, { parts: [['整数の部分は'], ['分子は']], fig: <Fracs rows={[[a, b]]} /> });
+    return num(`仮分数 $${fr(a, b)}$ を、帯分数に直します。整数の部分と、分子はいくつ？`, [whole, rest], `$${fr(b, b)}$ で 1 になります。${a} ÷ ${b} は ${whole} 余り ${rest} なので、1 が ${whole} つと、$${fr(1, b)}$ が ${rest} 個。帯分数は、整数と真分数 (1 より小さい分数) を合わせた形で、$${whole}${fr(rest, b)}$ です。`, { parts: [['整数の部分は'], ['分子は']], fig: <Fracs rows={[[a, b]]} /> });
   },
   // 大きさの等しい分数
   (r) => {

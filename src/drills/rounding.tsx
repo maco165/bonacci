@@ -20,7 +20,7 @@ export default [
     const [lo, hi] = [mid - place / 2, mid + place / 2];
     const [from, step] = [mid - place, place / 10];
     const name = place === 10 ? '十の位' : '百の位';
-    return num(`四捨五入して${name}までのがい数にすると ${mid} になる数を、青い線で表しました。● の数は入り、○ の数は入りません。どんな範囲？`, [lo, hi], `1 目もりは ${step} です。${lo} は切り上げで ${mid} になり、${hi} は切り上げで ${mid + place} になるので、${lo} 以上 ${hi} 未満です。`, {
+    return num(`四捨五入して${name}までのがい数にすると ${mid} になる数を、青い線で表しました。● の数は入り、○ の数は入りません。どんな範囲？`, [lo, hi], `1 目もりは ${step} です。${lo} は切り上げて ${mid}、${hi} は切り上げて ${mid + place} になります。だから ${lo} 以上 ${hi} 未満です。`, {
       parts: [['', '以上'], ['', '未満']],
       fig: <NumLine from={from} to={mid + place} step={step} label={place} spans={[[lo, hi, false, true]]} fmt={(v) => `${from} から ${(v - from) / step} 目もりの所`} />,
     });
