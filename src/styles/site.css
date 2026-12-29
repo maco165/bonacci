@@ -257,7 +257,7 @@ figcaption{color:var(--soft);font-size:14px;margin-top:6px}
 
 .prose{display:grid;gap:16px;max-width:calc(680px + 2*var(--side));margin:auto;font-size:17px;line-height:1.9}
 .prose h2{font-size:clamp(23px,3.4vw,30px);margin-top:26px}
-.prose>.fig{margin-block:6px 10px;overflow-x:auto}
+.prose>.fig{margin-block:6px 10px;overflow-x:auto;position:relative}
 .prose>.fig>svg{width:100%;height:auto;max-height:330px}
 .prose .flash{margin-top:0}
 .shares{border-collapse:collapse;width:100%;color:var(--ink);line-height:1.3}
@@ -293,8 +293,7 @@ footer p{max-width:52em}
 .m{font-size:1.080em}
 .m.short{white-space:nowrap}
 .mi,.m i{font-style:italic;padding-right:.04em}
-.m>span:not(.vh),.m>i{white-space:nowrap}
-.m>[aria-hidden]{white-space:normal}
+.m>span:not(.vh,[aria-hidden]),.m>i,.m>[aria-hidden]>*{white-space:nowrap} /* 折ってよいのは、記号の前後だけ */
 .m .fn{padding-inline:.12em}
 .m sup,.m sub{font-size:.7em;line-height:0;vertical-align:baseline;position:relative}
 .m sup{top:-.52em}
@@ -376,7 +375,7 @@ footer p{max-width:52em}
 .draw{width:100%;height:auto;margin-inline:auto;overflow:visible}
 .tx{font-family:inherit}
 .halo{paint-order:stroke;stroke:var(--face);stroke-width:4px;stroke-linejoin:round}
-.tab{overflow-x:auto;max-width:100%}
+.tab{overflow-x:auto;max-width:100%;position:relative} /* relative が無いと、隠した読み上げの文が枠の外に出る */
 .tab table{border-collapse:collapse;color:var(--ink);line-height:1.4;margin-inline:auto}
 .tab th,.tab td{border:1px solid var(--soft);padding:7px 11px;text-align:center;font-weight:500;white-space:nowrap}
 .tab th{background:light-dark(#eef0f8,#262c45);font-weight:700}
@@ -402,7 +401,9 @@ footer p{max-width:52em}
 .minus{padding:0;width:48px;font-size:20px;border-color:var(--soft)}
 .over{display:inline-grid;gap:5px;justify-items:center}
 .over i{width:100%;height:3px;background:var(--ink)}
-.opts.short{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.short{display:flex;flex-wrap:wrap} /* 2 つずつ。長い式や数は 1 つずつ */
+.opts.short button{flex:1 1 calc(50% - 5px);min-width:max-content}
+@media(max-width:279px){.opts.short button{flex-basis:100%;min-width:0;overflow-wrap:anywhere}.m.short,.pr{white-space:normal}}
 .opts .hit,.looks .hit{border-color:var(--c3);box-shadow:0 0 0 2px var(--c3)}
 .opts .miss,.looks .miss{border:2px dashed var(--red2)}
 .opts button:disabled,.looks button:disabled{opacity:1}
