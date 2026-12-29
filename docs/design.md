@@ -57,7 +57,7 @@
 ## 足し方
 
 - **単元の練習と読み物**: [docs/writing.md](writing.md) に、書き方・図の部品・確かめ方があります。`src/drills/<単元>.tsx`・`src/plays/<読み物>.tsx`・`src/content/readings/<読み物>.tsx` がそろうと、ページ・一覧・地図・sitemap に自動で出ます
-- **単元**: `src/content/units.ts` に足します。学習指導要領のどの内容に当たるかを `gl` に、例の式とその部分をどの単元から使うかを `ex` に書きます
+- **単元**: `src/content/units.ts` に足します。学習指導要領のどの内容に当たるかを `code` に、例の式とその部分をどの単元から使うかを `ex` に書きます
 - **数の始まりの問題**: `src/content/quiz/tally.json` に足します。計算で正解を出せない問題は、正解に入る言葉を `tests/quiz.test.tsx` の `WORDS` に書きます
 - **出典**: `src/content/sources/` に足し、読み物では `[^名前]` で引きます。番号は、ページに出てきた順に付きます。動く部品の中では使えません
 - **数の図鑑の話**: `src/content/stories.ts` に足します
