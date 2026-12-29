@@ -355,8 +355,9 @@ footer p{max-width:52em}
 .parts b{font-size:21px;line-height:1.4}
 .parts li>span{font-size:15px;line-height:1.5}
 .parts li>a,.after a{display:inline-flex;align-items:center;justify-self:start;min-height:44px;padding:0;border:0;background:none;color:var(--blue2);font-size:14px;font-weight:700;text-decoration:underline}
-.web .parts li>a{min-height:44px;padding:0;border:0;background:none;color:var(--blue2);text-decoration:underline}
-.parts li>a::before{content:"←\00a0"}
+.parts li>a,.web .parts li>a{display:block;padding:11px 0;line-height:22px}
+.web .parts li>a{min-height:44px;border:0;background:none;color:var(--blue2);text-decoration:underline}
+.parts li>a::before{content:"←";display:inline-block;margin-right:.5em} /* inline-block には、下線が付かない */
 .parts em{font-style:normal;font-size:14px;font-weight:700;color:var(--red2);line-height:44px}
 .after{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:12px;max-width:none}
 .after span{font-weight:700;font-size:14px;color:var(--soft)}
