@@ -69,8 +69,10 @@ export function scene(name, { shared: group, ...options }, run) {
   });
 }
 
-/** 集めた場面を、3 つずつ並べて走らせる */
+/** 集めた場面を、3 つずつ並べて走らせる。PART=2/4 なら、4 つに分けた 2 番目だけ */
 export async function play() {
+  const [part, parts] = (process.env.PART ?? '1/1').split('/').map(Number);
+  jobs.splice(0, jobs.length, ...jobs.filter((_, i) => i % parts === part - 1));
   const total = jobs.length;
   await Promise.all(Array.from({ length: 3 }, async () => {
     while (jobs.length) await jobs.shift()();
@@ -80,5 +82,5 @@ export async function play() {
   if (failures.length || !total) {
     console.error(failures.join('\n') || '走らせる場面がありません');
     process.exitCode = 1;
-  } else console.log(`OK ${paths.length} ページ、${total} 場面、${checks} 件`);
+  } else console.log(`OK ${paths.length} ページ、${total} 場面、${checks} 件${parts > 1 ? ` (${part}/${parts})` : ''}`);
 }

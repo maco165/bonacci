@@ -32,7 +32,11 @@ const targets = (q) => {
 /** 正しい答えを、画面から入れる */
 async function solve(page, q) {
   if (q.t === 'pick') return page.locator('.opts button').nth(q.ans).click();
-  if (q.t === 'look') return page.locator('.looks button').nth(q.ans).click();
+  if (q.t === 'look') {
+    // 図の説明が、ボタンの名前として読み上げられる
+    const label = await page.locator('.looks button').nth(q.ans).locator('svg').first().getAttribute('aria-label');
+    return page.getByRole('button', { name: `${'①②③④⑤⑥'[q.ans]} ${label}`, exact: true }).click();
+  }
   if (q.t === 'plot') for (const p of targets(q)) await tap(page, q, p);
   else if (q.t === 'rods') {
     for (const [i, v] of q.ans.entries()) {

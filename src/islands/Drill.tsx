@@ -214,7 +214,7 @@ export default function Drill({ unit, name, data, read, next }: Props) {
         <div class={q.opts.every((o) => plain(o).length < 15) ? 'opts short' : 'opts'}>{q.opts.map((o, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} onClick={() => mark(i === q.ans, i)}><T s={o} /></button>)}</div>
       )}
       {q.t === 'look' && (
-        <div class="looks">{q.opts.map((o: VNode, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} aria-label={`${i + 1} 番の図`} onClick={() => mark(i === q.ans, i)}><span aria-hidden="true">{'①②③④⑤⑥'[i]}</span>{o}</button>)}</div>
+        <div class="looks">{q.opts.map((o: VNode, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} onClick={() => mark(i === q.ans, i)}><span>{'①②③④⑤⑥'[i]}</span>{o}</button>)}</div>
       )}
       {q.t === 'plot' && <PlotPad q={q} dots={dots} done={done} onDots={(change) => { setDots(change); setHint(''); }} />}
       {q.t === 'rods' && <RodPad q={q} tall={heights(q, tall)} done={done} onTall={(change) => setTall((now) => change(heights(q, now)))} />}
