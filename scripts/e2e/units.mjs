@@ -79,7 +79,7 @@ async function roam(sets) {
         for (const el of document.querySelectorAll('.q input')) el.value = '7';
         const pad = $('.q .pad[role=application]');
         if (pad) {
-          for (const [x, y] of [[0.3, 0.35], [0.45, 0.6], [0.6, 0.4], [0.7, 0.7]]) {
+          for (const [x, y] of [[0.3, 0.35], [0.45, 0.6], [0.6, 0.4], [0.7, 0.7], [0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.5]]) { // 点を 6 つ打つ問題もある
             const box = pad.querySelector('svg').getBoundingClientRect();
             pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: box.x + box.width * x, clientY: box.y + box.height * y }));
             await new Promise((done) => setTimeout(done));

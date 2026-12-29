@@ -39,8 +39,14 @@ test('読み上げの文は、形が無くても伝わる', () => {
 });
 
 test('変数は斜体、数と関数の名前は立てる', () => {
-  expect(renderToString(<M s="3x + sin θ" />)).toBe('<span class="m short"><span>3</span><i>x</i> <span>+</span> <span class="fn">sin</span> <i>θ</i></span>');
+  expect(renderToString(<M s="3x + sin θ" />)).toBe('<span class="m short"><span>3</span><i>x</i> <span>+</span> <span class="fn">sin</span>\u00a0<i>θ</i></span>');
   expect(renderToString(<M s="△ABC" />)).not.toContain('<i>');
+});
+
+test('数と単位、lim とその相手の間では、行を折らない', () => {
+  expect(html('調べました。16 時は 8 kg で、x が 3 から 6 まで')).toBe('調べました。16\u00a0時は 8\u00a0kg で、x が 3\u00a0から 6\u00a0まで');
+  expect(html('1 + 2 は 3、A 4 枚')).toBe('1 + 2\u00a0は 3、A 4\u00a0枚');
+  expect(html('$lim_{n→∞} {n|n + 1} + 1$')).toMatch(/<\/sub>\u00a0<span class="fr">/);
 });
 
 test('かっこの対応と、分数の入ったかっこ', () => {
