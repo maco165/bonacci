@@ -6,4 +6,7 @@ export default {
   eratosthenesLife: { title: 'Eratosthenes of Cyrene', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/' },
   babylonRootTwo: { title: 'Pythagoras\'s theorem in Babylonian mathematics', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_Pythagoras/' },
   alKhwarizmiSquare: { title: 'Abu Ja\'far Muhammad ibn Musa Al-Khwarizmi', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/' },
+  galileoPlane: { title: 'Two New Sciences, pp. 160-243', by: 'ガリレオ・ガリレイ (Crew と de Salvio の英訳)、バージニア大学', url: 'https://galileoandeinstein.phys.virginia.edu/tns_draft/tns_160to243.html' },
+  digestBallots: { title: 'Taking the Next Step in Exploring the Literary Digest 1936 Poll', by: 'B. Chance・S. Kerr・J. Palmer、NSF の公開論文', url: 'https://par.nsf.gov/servlets/purl/10545495' },
+  digestPoll: { title: '“President” Landon and the 1936 Literary Digest Poll', by: 'D. Lusinchi、Social Science History、2012 年', url: 'https://www.cambridge.org/core/journals/social-science-history/article/president-landon-and-the-1936-literary-digest-poll/E360C38884D77AA8D71555E7AB6B822C' },
 } as const;
