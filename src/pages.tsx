@@ -1,14 +1,22 @@
 import type { ComponentType } from 'preact';
+import { DOCS, OPEN, titleOf } from './content/open';
+import { plain } from './lib/math';
 import { Home } from './views/Home';
 import { NotFound } from './views/NotFound';
 import { Numbers } from './views/Numbers';
-import { PracticeGlance, PracticeQuiz, PracticeRewrite } from './views/Practice';
-import { readingPage, Readings, READINGS } from './views/readings';
+import { Practice, PracticeGlance, PracticeGraphs, PracticeRewrite, PracticeTally } from './views/Practice';
+import { docPage, Readings } from './views/readings';
+import { readingPage, READINGS } from './views/readings/older';
+import { Settings } from './views/Settings';
 import { TallyTheme } from './views/Tally';
 import { Themes } from './views/Themes';
+import { gradeOf, hasGraph, unitPage } from './views/Unit';
 
-/** path はサイトの先頭からの道。menu は、メニューのどれを選ばれた形にするか */
-export type Page = { path: string; menu?: string; title: string; description: string; Body: ComponentType; article?: boolean };
+/** path はサイトの先頭からの道。menu は、メニューのどれを選ばれた形にするか。hidden は、検索に出さないページ */
+export type Page = { path: string; menu?: string; title: string; description: string; Body: ComponentType; article?: boolean; hidden?: boolean };
+
+/** いま開ける範囲での、教科の呼び名 */
+const SUBJECT = OPEN.some((u) => !u.grade.startsWith('e')) ? '算数・数学' : '算数';
 
 export const PAGES: Page[] = [
   {
@@ -21,9 +29,23 @@ export const PAGES: Page[] = [
   {
     path: 'practice/',
     menu: 'practice/',
+    title: `${SUBJECT}の練習問題: 学年と単元から選ぶ | Bonacci`,
+    description: `学習指導要領に沿った${SUBJECT}の練習問題です。学年と単元を選ぶと、毎回ちがう数で 5 問から出ます。答えるとすぐに解き方が出て、わけは図つきの読み物で読めます。`,
+    Body: Practice,
+  },
+  {
+    path: 'practice/graphs/',
+    menu: 'practice/',
+    title: `グラフの練習問題: 読む・選ぶ・かく (${SUBJECT}) | Bonacci`,
+    description: '棒グラフ、折れ線グラフ、円グラフ、比例のグラフなど、グラフの問題だけを集めました。目もりを読む問題も、点や棒を自分で置いてかく問題もあります。',
+    Body: PracticeGraphs,
+  },
+  {
+    path: 'practice/tally/',
+    menu: 'practice/',
     title: '数の始まりの問題 | Bonacci',
     description: '羊と刻み目の合わせ方、束の読み方、エジプトの数字の読み書き、0 が要る理由を確かめる 6 問。答えるとすぐに、そうなるわけが出ます。',
-    Body: PracticeQuiz,
+    Body: PracticeTally,
   },
   {
     path: 'practice/rewrite/',
@@ -39,6 +61,13 @@ export const PAGES: Page[] = [
     description: '刻み目を 0.4 秒だけ見て、何本あったかを答えます。1〜8 本を 2 回ずつ試して、数えずに分かる境目を自分の目で確かめられます。',
     Body: PracticeGlance,
   },
+  ...OPEN.map((u) => ({
+    path: `practice/${u.id}/`,
+    menu: 'practice/',
+    title: `${plain(u.name)}の練習問題 (${gradeOf(u)!.name}) | Bonacci`,
+    description: `${gradeOf(u)!.name}「${plain(u.name)}」の練習問題です。毎回ちがう数で 5 問${hasGraph(u) ? '、グラフの問題も' : ''}出て、答えるとすぐに解き方が出ます。「${plain(u.ask)}」に、図で答える読み物つき。`,
+    Body: unitPage(u),
+  })),
   {
     path: 'numbers/',
     menu: 'numbers/',
@@ -49,8 +78,8 @@ export const PAGES: Page[] = [
   {
     path: 'themes/',
     menu: 'themes/',
-    title: '数学のテーマ一覧: 数の始まりから現在の研究まで | Bonacci',
-    description: '数の始まり、算数、数の意味、現在の研究。数学を学ぶ順番に並べた地図です。それぞれのテーマが答える問いを、1 行ずつ添えています。',
+    title: '算数と数学のつながりの地図: 小学 1 年から高校まで | Bonacci',
+    description: '小学 1 年から高校までの単元を、線で結んだ地図です。単元を押すと、前に習ったどの単元でできていて、この先のどこで使うのかが、例の式と一緒に見えます。',
     Body: Themes,
   },
   {
@@ -63,11 +92,19 @@ export const PAGES: Page[] = [
   {
     path: 'readings/',
     menu: 'readings/',
-    title: '数の読み物: 歴史と研究の話 | Bonacci',
-    description: 'なぜ 4 つまでならひと目で分かるのか、時計はなぜ 60 で区切るのか、フィボナッチは何をした人か。図と出典つきの、数の話です。',
+    title: '数と数学の読み物: なぜそうなるかに、図で答える | Bonacci',
+    description: 'かけ算はなぜ順番を替えても同じ？ 時計はなぜ 60 で区切る？ 算数と数学の「なぜ」に、動く図と短い文で答える読み物です。どれも練習問題とつながっています。',
     Body: Readings,
   },
   ...READINGS.map((r) => ({ path: r.path, menu: 'readings/', title: `${r.title} | Bonacci`, description: r.lead, Body: readingPage(r), article: true })),
+  ...[...DOCS].map(([id, doc]) => ({ path: `readings/${id}/`, menu: 'readings/', title: `${plain(titleOf(id))} | Bonacci`, description: plain(doc.lead), Body: docPage(id), article: true })),
+  {
+    path: 'settings/',
+    title: '設定 | Bonacci',
+    description: '学年、1 回の問題数、画面の色を決めます。解いた記録の書き出しと読み込みも、ここでできます。',
+    Body: Settings,
+    hidden: true,
+  },
 ];
 
-export const NOT_FOUND: Page = { path: '404.html', title: 'ページが見つかりません | Bonacci', description: '', Body: NotFound };
+export const NOT_FOUND: Page = { path: '404.html', title: 'ページが見つかりません | Bonacci', description: '', Body: NotFound, hidden: true };

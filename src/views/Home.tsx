@@ -1,7 +1,19 @@
-import { STAGES } from '../content/themes';
+import { GRADES } from '../content/curriculum';
+import { OPEN, pathOf } from '../content/open';
+import { UNITS, type Unit } from '../content/units';
 import { FourWays, Glance, Quiz, Sheep } from '../islands';
 import { A, Words } from '../lib/link';
 import { Devices, Eras, Links, SHEEP_NOTE, Span } from './parts';
+
+/** 一番下の地図の列。[見出し, [名前, 道]]。道の無いものは、これから作る */
+const units = (grade: Unit['grade']) => UNITS.filter((u) => u.grade === grade).map((u): [string, string | null] => [u.name, pathOf(u)]);
+const grades = (pick: (id: string) => boolean) => GRADES.filter((g) => pick(g.id)).map((g): [string, string | null] => [g.name, OPEN.some((u) => u.grade === g.id) ? `themes/#${g.id}` : null]);
+const COLUMNS: [string, [string, string | null][]][] = [
+  ['数の始まり', units('o')],
+  ['小学校の算数', grades((id) => id.startsWith('e'))],
+  ['中学・高校の数学', grades((id) => !id.startsWith('e'))],
+  ['現在の研究', units('r')],
+];
 
 export function Home() {
   return (
@@ -48,16 +60,16 @@ export function Home() {
       <section class="band map" id="map">
         <div class="in">
           <h2><Words text="数の始まりから、|現在の研究まで" /></h2>
-          <p class="sub">数の始まりから順に学べるように、1 つずつ増やしていきます。</p>
+          <p class="sub">小学 1 年から高校までの単元を、線で結んだ地図があります。どれとどれがつながっているのかを、たどれます。</p>
           <ol>
-            {STAGES.map((stage) => (
-              <li key={stage.name}>
-                <h3>{stage.name}</h3>
-                <ul>{stage.themes.map((t) => <li key={t.name}>{t.path ? <A to={t.path}>{t.name}</A> : t.name}</li>)}</ul>
+            {COLUMNS.map(([title, list]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <ul>{list.map(([name, to]) => <li key={name}>{to ? <A to={to}>{name}</A> : <>{name}<small>これから</small></>}</li>)}</ul>
               </li>
             ))}
           </ol>
-          <Links to={[['themes/', 'それぞれのテーマの問いを見る']]} />
+          <Links to={[['themes/', 'つながりの地図を開く'], ['practice/', '学年から練習を選ぶ']]} />
         </div>
       </section>
 

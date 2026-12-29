@@ -13,7 +13,8 @@
     "build": "tsc --noEmit && vite build && node scripts/prerender.mjs",
     "test": "vitest run",
     "e2e": "node scripts/e2e.mjs",
-    "images": "node scripts/images.mjs"
+    "images": "node scripts/images.mjs",
+    "look": "node scripts/look.mjs"
   },
   "dependencies": {
     "preact": "11.3.0"

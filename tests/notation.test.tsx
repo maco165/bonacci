@@ -15,7 +15,7 @@ describe('1〜999 の書き方', () => {
     for (const n of ALL) {
       const [h, t, o] = signs(n);
       const svg = renderToString(<Egypt n={n} />);
-      expect([count(svg, /#e100"/g), count(svg, /#e10"/g), count(svg, /#e1"/g)], `${n}`).toEqual([h, t, o]);
+      expect([count(svg, /#eg100"/g), count(svg, /#eg10"/g), count(svg, /#eg1"/g)], `${n}`).toEqual([h, t, o]);
       expect(sayEgypt(n)).toBe(`うずまき ${h} 個、門の形 ${t} 個、棒 ${o} 個`);
     }
   });
@@ -76,7 +76,7 @@ it('ローマ数字は、読み戻すと元の数になる', () => {
 
 it('記号の形: 1 は直線、10 は弧、100 は弧と曲線のうずまき', () => {
   const svg = renderToString(<Symbols />);
-  for (const [id, arc, curve] of [['e1', false, false], ['e10', true, false], ['e100', true, true]] as const) {
+  for (const [id, arc, curve] of [['eg1', false, false], ['eg10', true, false], ['eg100', true, true]] as const) {
     const d = new RegExp(`id="${id}"[\\s\\S]*? d="([^"]*)"`).exec(svg)![1];
     expect([d.includes('a'), d.includes('c')], id).toEqual([arc, curve]);
   }

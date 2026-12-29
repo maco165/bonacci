@@ -1,0 +1,237 @@
+// 式と、文の中の印。文はどこでも、ただの文字列で書く
+//   $…$      式。{a|b} 分数、^ 右上、_ 右下、√ 根号、~a ベクトル、¯x 上の線、[1 0; 0 1] 行列、¦a¦ 分数の中の絶対値
+//            ^ _ √ ~ ¯ の相手は、続く数字か 1 文字。長いときは { } で囲む
+//   **…**    強める
+//   [[単元]] / [[単元|文字]]  その単元の練習へのリンク。[[r:読み物|文字]] は読み物へ
+//   [^出典]  出典の番号 (src/content/sources.ts の名前)
+import type { ComponentChildren } from 'preact';
+import type { SourceId } from '../content/sources';
+import { Cite } from './cite';
+import { A } from './link';
+
+export type Node =
+  | { t: 'text'; s: string }
+  | { t: 'var'; s: string }
+  | { t: 'fn'; s: string }
+  | { t: 'frac'; a: Node[]; b: Node[] }
+  | { t: 'root' | 'vec' | 'bar' | 'group'; a: Node[] }
+  | { t: 'paren'; a: Node[]; open: string; close: string }
+  | { t: 'script'; up?: Node[]; down?: Node[] }
+  | { t: 'matrix'; rows: Node[][][] };
+
+const FUNCS = ['sin', 'cos', 'tan', 'log', 'lim', 'max', 'min'];
+const GREEK = /[αβγδθλμσφω]/;
+const ends: Record<string, string> = { '(': ')', '{': '}', '[': ']' };
+
+/** s[i] のかっこに合う、閉じかっこの位置 */
+function closing(s: string, i: number) {
+  const [open, close] = [s[i], ends[s[i]]];
+  for (let depth = 0, k = i; k < s.length; k++) {
+    if (s[k] === open) depth++;
+    else if (s[k] === close && --depth === 0) return k;
+  }
+  throw new Error(`かっこが閉じていない: ${s}`);
+}
+/** かっこの外にある文字で分ける */
+function split(s: string, by: string) {
+  const parts = [''];
+  let depth = 0;
+  for (const c of s) {
+    if ('({['.includes(c)) depth++;
+    if (')}]'.includes(c)) depth--;
+    if (c === by && depth === 0) parts.push('');
+    else parts[parts.length - 1] += c;
+  }
+  return parts;
+}
+
+export function parse(s: string): Node[] {
+  const out: Node[] = [];
+  let i = 0;
+  /** ^ や √ の相手を読む */
+  const arg = (): Node[] => {
+    if (s[i] === '{') {
+      const end = closing(s, i);
+      const inner = s.slice(i + 1, end);
+      i = end + 1;
+      return parse(inner);
+    }
+    const run = /^−?\d+(\.\d+)?|^./u.exec(s.slice(i));
+    if (!run) throw new Error(`相手が無い: ${s}`);
+    i += run[0].length;
+    return parse(run[0]);
+  };
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '{') {
+      const end = closing(s, i);
+      const parts = split(s.slice(i + 1, end), '|');
+      if (parts.length > 2) throw new Error(`分数の | が多い: ${s}`);
+      out.push(parts.length === 2 ? { t: 'frac', a: parse(parts[0]), b: parse(parts[1]) } : { t: 'group', a: parse(parts[0]) });
+      i = end + 1;
+    } else if (c === '^' || c === '_') {
+      i++;
+      const script: Extract<Node, { t: 'script' }> = { t: 'script', [c === '^' ? 'up' : 'down']: arg() };
+      if ((s[i] === '^' || s[i] === '_') && s[i] !== c) {
+        const next = s[i++];
+        script[next === '^' ? 'up' : 'down'] = arg();
+      }
+      out.push(script);
+    } else if (c === '√' || c === '~' || c === '¯') {
+      i++;
+      out.push({ t: c === '√' ? 'root' : c === '~' ? 'vec' : 'bar', a: arg() });
+    } else if (c === '(' || (c === '[' && s.slice(i, closing(s, i)).includes(';'))) {
+      const end = closing(s, i);
+      const inner = s.slice(i + 1, end);
+      if (c === '[') out.push({ t: 'matrix', rows: inner.split(';').map((row) => split(row.trim().replace(/ +/g, ' '), ' ').map(parse)) });
+      else out.push({ t: 'paren', a: parse(inner), open: c, close: ')' });
+      i = end + 1;
+    } else if (/[A-Za-z]/.test(c)) {
+      const word = /^[A-Za-z]+/.exec(s.slice(i))![0];
+      const fn = FUNCS.find((f) => word.startsWith(f));
+      if (fn) out.push({ t: 'fn', s: fn });
+      else if (/[a-z]/.test(c)) out.push({ t: 'var', s: c });
+      else out.push({ t: 'text', s: c });
+      i += fn ? fn.length : 1;
+    } else if (GREEK.test(c)) {
+      out.push({ t: 'var', s: c });
+      i++;
+    } else {
+      const last = out.at(-1);
+      const ch = c === '¦' ? '|' : c;
+      if (last?.t === 'text' && !/[A-Z]$/.test(last.s)) last.s += ch;
+      else out.push({ t: 'text', s: ch });
+      i++;
+    }
+  }
+  return out;
+}
+
+/** 分数や行列の入る、背の高い部分か */
+const tall = (nodes: Node[]): boolean => nodes.some((n) => n.t === 'frac' || n.t === 'matrix' || ('a' in n && tall(n.a)));
+
+function draw(nodes: Node[]): ComponentChildren {
+  return nodes.map((n, i) => {
+    switch (n.t) {
+      case 'text': {
+        // 演算の記号の前後 (空白) でだけ、行を折ってよい
+        return n.s.split(' ').flatMap((part, k) => [k ? ' ' : null, part && <span key={`${i}-${k}`}>{part}</span>]);
+      }
+      case 'var': return <i key={i}>{n.s}</i>;
+      case 'fn': return <span key={i} class="fn">{n.s}</span>;
+      case 'group': return <span key={i}>{draw(n.a)}</span>;
+      case 'frac': return <span key={i} class="fr"><span>{draw(n.a)}</span><span>{draw(n.b)}</span></span>;
+      case 'root':
+        return (
+          <span key={i} class={tall(n.a) ? 'rt tall' : 'rt'}>
+            <svg viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M.5 12.500L3 11l3 8L10 .8" /></svg><span>{draw(n.a)}</span>
+          </span>
+        );
+      case 'vec': return <span key={i} class="vec">{draw(n.a)}</span>;
+      case 'bar': return <span key={i} class="ov">{draw(n.a)}</span>;
+      case 'paren': {
+        const big = tall(n.a) ? 'big' : undefined;
+        return <span key={i} class={big && 'pr'}><span class={big}>{n.open}</span>{draw(n.a)}<span class={big}>{n.close}</span></span>;
+      }
+      case 'script':
+        return n.up && n.down
+          ? <span key={i} class="sc"><span>{draw(n.up)}</span><span>{draw(n.down)}</span></span>
+          : n.up ? <sup key={i}>{draw(n.up)}</sup> : <sub key={i}>{draw(n.down!)}</sub>;
+      case 'matrix':
+        return (
+          <span key={i} class="mx" style={`--n:${n.rows[0].length}`}>
+            {n.rows.flatMap((row, r) => row.map((cell, c) => <span key={`${r}-${c}`}>{draw(cell)}</span>))}
+          </span>
+        );
+    }
+  });
+}
+
+/** 読み上げの文。目で見る形が無いと伝わらない式だけに添える */
+const say = (nodes: Node[]): string =>
+  nodes
+    .map((n) => {
+      switch (n.t) {
+        case 'text': case 'var': case 'fn': return n.s;
+        case 'group': return say(n.a);
+        case 'frac': return `${say(n.b)} 分の ${say(n.a)}`;
+        case 'root': return `ルート ${say(n.a)}`;
+        case 'vec': return `ベクトル ${say(n.a)}`;
+        case 'bar': return `${say(n.a)} バー`;
+        case 'paren': return `${n.open}${say(n.a)}${n.close}`;
+        case 'script': return `${n.down ? ` ${say(n.down)}` : ''}${n.up ? ` の ${say(n.up)} 乗` : ''} `;
+        case 'matrix': return `行列 ${n.rows.map((row) => row.map(say).join(' ')).join('、')}`;
+      }
+    })
+    .join('')
+    .replace(/ +/g, ' ')
+    .trim();
+
+const UP: Record<string, string> = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '−': '⁻', n: 'ⁿ' };
+/** 式を、ふつうの文字だけで書く。ページの題や説明に使う */
+const flat = (nodes: Node[]): string =>
+  nodes
+    .map((n) => {
+      switch (n.t) {
+        case 'text': case 'var': case 'fn': return n.s;
+        case 'group': return flat(n.a);
+        case 'frac': {
+          const [a, b] = [flat(n.a), flat(n.b)];
+          const wrap = (s: string) => (/ /.test(s) ? `(${s})` : s);
+          return `${wrap(a)}/${wrap(b)}`;
+        }
+        case 'root': { const s = flat(n.a); return `√${s.length > 1 && !/^\d+$/.test(s) ? `(${s})` : s}`; }
+        case 'vec': case 'bar': return flat(n.a);
+        case 'paren': return n.open + flat(n.a) + n.close;
+        case 'script': {
+          const up = n.up && flat(n.up);
+          return (n.down ? flat(n.down) : '') + (up ? ([...up].every((c) => c in UP) ? [...up].map((c) => UP[c]).join('') : `^${up}`) : '');
+        }
+        case 'matrix': return `(${n.rows.map((row) => row.map(flat).join(' ')).join('; ')})`;
+      }
+    })
+    .join('');
+
+const simple = (nodes: Node[]): boolean => nodes.every((n) => n.t === 'text' || n.t === 'var' || n.t === 'fn' || (n.t === 'paren' && simple(n.a)) || (n.t === 'group' && simple(n.a)));
+
+/** 1 つの式 */
+export function M({ s }: { s: string }) {
+  const nodes = parse(s);
+  const cls = flat(nodes).length > 16 ? 'm' : 'm short'; // 短い式は、途中で折らない
+  if (simple(nodes)) return <span class={cls}>{draw(nodes)}</span>;
+  return <span class={cls}><span class="vh">{say(nodes)}</span><span aria-hidden="true">{draw(nodes)}</span></span>;
+}
+
+const MARK = /\$([^$]+)\$|\*\*(.+?)\*\*|\[\[(r:)?([\w-]+)(?:\|([^\]]+))?\]\]|\[\^(\w+)\]/g;
+/** 単元と読み物の名前と、もう開けるか。src/content/open.ts が入れる (ここから一覧を読むと、動く部品まで重くなる) */
+export const names = { unit: (id: string) => id, reading: (id: string) => id, open: (_path: string) => true };
+
+/** 印のある文を描く */
+export function T({ s }: { s: string }): ComponentChildren {
+  const out: ComponentChildren[] = [];
+  let at = 0;
+  for (const m of s.matchAll(MARK)) {
+    if (m.index > at) out.push(s.slice(at, m.index));
+    const [, math, bold, reading, id, label, cite] = m;
+    if (math) out.push(<M s={math} />);
+    else if (bold) out.push(<b><T s={bold} /></b>);
+    else if (cite) out.push(<Cite id={cite as SourceId} />);
+    else {
+      const [to, name] = reading ? [`readings/${id}/`, names.reading(id)] : [`practice/${id}/`, names.unit(id)];
+      const body = <T s={label ?? name} />;
+      out.push(names.open(to) ? <A to={to}>{body}</A> : body);
+    }
+    at = m.index + m[0].length;
+  }
+  if (at < s.length) out.push(s.slice(at));
+  return <>{out}</>;
+}
+
+/** 印を取って、ふつうの文字だけにする */
+export const plain = (s: string): string =>
+  s.replace(MARK, (_, math, bold, reading, id, label) => (math ? flat(parse(math)) : bold ? plain(bold) : id ? plain(label ?? (reading ? names.reading(id) : names.unit(id))) : ''));
+/** 図の説明 (aria-label) に使う、読み上げの文 */
+export const spoken = (s: string): string => plain(s.replace(/\$([^$]+)\$/g, (_, math) => say(parse(math))));
+
+/** 分数の書き方。`` 文字列の中では {1|2} と書けないので、これを使う */
+export const fr = (a: number | string, b: number | string) => `{${a}|${b}}`;

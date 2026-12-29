@@ -16,9 +16,9 @@ export function Symbols() {
           <path d="M25 7l-4-2 3 5z" fill="#14172b" />
           <circle cx="29.6" cy="9" r="1" fill="#fff" />
         </symbol>
-        <symbol id="e1" viewBox="0 0 12 30"><path d="M6 4v22" stroke-width="4" {...line} /></symbol>
-        <symbol id="e10" viewBox="0 0 24 30"><path d="M5 26V13a7 7 0 0 1 14 0v13" stroke-width="4" {...line} /></symbol>
-        <symbol id="e100" viewBox="0 0 26 30"><path d="M11 13a2 2 0 0 1 4 0 4 4 0 0 1-8 0 6.500 6.500 0 0 1 14 0c0 6-4 10-10 13" stroke-width="3" {...line} /></symbol>
+        <symbol id="eg1" viewBox="0 0 12 30"><path d="M6 4v22" stroke-width="4" {...line} /></symbol>
+        <symbol id="eg10" viewBox="0 0 24 30"><path d="M5 26V13a7 7 0 0 1 14 0v13" stroke-width="4" {...line} /></symbol>
+        <symbol id="eg100" viewBox="0 0 26 30"><path d="M11 13a2 2 0 0 1 4 0 4 4 0 0 1-8 0 6.500 6.500 0 0 1 14 0c0 6-4 10-10 13" stroke-width="3" {...line} /></symbol>
         <symbol id="b1" viewBox="0 0 10 24"><path d="M0 1h10L6.600 10v13H3.400V10z" fill="currentColor" /></symbol>
         <symbol id="b10" viewBox="0 0 14 24"><path d="M13 2 1 12l12 10-3-10z" fill="currentColor" /></symbol>
       </defs>
@@ -44,7 +44,7 @@ export function Tally({ n, width, height, grouped }: { n: number; width: number;
 
 /** エジプトの数字。counts は [100, 10, 1] の記号の数 */
 export const Signs = ({ counts, h = 34 }: { counts: number[]; h?: number }) => (
-  <>{counts.map((k, i) => times(k, (j) => <Use key={`${i}-${j}`} id={['e100', 'e10', 'e1'][i]} w={([26, 24, 12][i] * h) / 30} h={h} />))}</>
+  <>{counts.map((k, i) => times(k, (j) => <Use key={`${i}-${j}`} id={['eg100', 'eg10', 'eg1'][i]} w={([26, 24, 12][i] * h) / 30} h={h} />))}</>
 );
 export const Egypt = ({ n, h }: { n: number; h?: number }) => <Signs counts={egypt(n)} h={h} />;
 

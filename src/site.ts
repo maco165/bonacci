@@ -17,7 +17,8 @@ export const MENU = [
 
 /** 「練習」の中の切り替え。最初の 1 つが、メニューの「練習」で開くページ */
 export const PRACTICES = [
-  ['practice/', '問題'],
-  ['practice/rewrite/', '書きかえ'],
+  ['practice/', '学年から'],
+  ['practice/graphs/', 'グラフ'],
+  ['practice/rewrite/', '昔の数字'],
   ['practice/glance/', 'ひと目で'],
 ] as const;

@@ -16,7 +16,8 @@ const islands = Object.fromEntries(
     return name ? [[name, [...new Set(files(key))]]] : [];
   }),
 );
-const assets = { css: manifest['src/styles/site.css'].file, js: manifest['src/client.ts'].file, islands };
+const data = (key) => [...new Set(files(`src/${key}.tsx`))];
+const assets = { css: manifest['src/styles/site.css'].file, js: manifest['src/client.ts'].file, islands, data };
 
 const server = await createServer({ root, logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true, include: [] } });
 try {

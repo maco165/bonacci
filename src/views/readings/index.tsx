@@ -1,50 +1,20 @@
-import type { ComponentChildren, ComponentType } from 'preact';
+import { SCHOOLS } from '../../content/curriculum';
+import { DOCS, titleOf, unitsOf } from '../../content/open';
+import { UNITS } from '../../content/units';
+import { Play } from '../../islands';
 import { A, Words } from '../../lib/link';
+import { T } from '../../lib/math';
+import { Blocks } from '../../lib/reading';
 import { Title } from '../parts';
-import { Clock60, TenHours } from './Clock60';
-import { Fibonacci } from './Fibonacci';
-import { Reading } from './Reading';
-import { WhyFour } from './WhyFour';
+import { gradeOf, UnitLink } from '../Unit';
+import { READINGS } from './older';
 
-type Item = { path: string; name: string; title: string; lead: string; cover: ComponentChildren; color: string; Body: ComponentType; next: [string, string][] };
-
-/** 読み物。上から順に並ぶ */
-export const READINGS: Item[] = [
-  {
-    path: 'readings/why-four/',
-    name: 'なぜ 4 つまでなら、|ひと目で分かるのか',
-    title: 'なぜ 4 つまでなら、ひと目で数が分かるのか: スービタイジングと脳の細胞',
-    lead: '数えずに分かるのは、4 つくらいまで。昔の漢字と、2023 年の脳の研究が、同じ境目にぶつかりました。',
-    cover: <svg width="116" height="84" viewBox="0 0 116 84" aria-hidden="true"><path d="M10 8v68M42 8v68M74 8v68M106 8v68" stroke="currentColor" stroke-width="13" stroke-linecap="round" /></svg>,
-    color: 'blue',
-    Body: WhyFour,
-    next: [['practice/glance/', '16 回で、自分の境目を調べる'], ['themes/tally/#why', '刻み目が、数字に変わるまで']],
-  },
-  {
-    path: 'readings/clock-60/',
-    name: '時計は、|なぜ 60 で区切るのか',
-    title: '時計はなぜ 60 で区切るのか: 60 秒・60 分・24 時間の始まり',
-    lead: '60 秒、60 分、24 時間。10 ずつ数えるわたしたちの時計に、4000 年以上前の数え方が残っています。',
-    cover: <TenHours />,
-    color: 'red',
-    Body: Clock60,
-    next: [['practice/rewrite/', 'バビロニアの数字を読んでみる'], ['numbers/#n60', '60 を図鑑で引く']],
-  },
-  {
-    path: 'readings/fibonacci/',
-    name: 'フィボナッチは、|何をした人か',
-    title: 'フィボナッチは何をした人か: 0〜9 をヨーロッパに広め、ゼロの言葉を伝えた人',
-    lead: 'ウサギの数の列で知られる人の、いちばん大きな仕事は、わたしたちが使う数字を広めたことでした。',
-    cover: <span class="num">1 2 3 5 8</span>,
-    color: 'bone',
-    Body: Fibonacci,
-    next: [['themes/tally/#era-zero', '0 と、いまの数字'], ['numbers/', '数の図鑑でフィボナッチの数を見る']],
-  },
-];
+/** 学校ごとの読み物。単元の順に並べる */
+const LISTS = SCHOOLS.map((school) => ({ school, list: [...new Set(UNITS.filter((u) => gradeOf(u)?.school === school).map((u) => u.read[0]))].filter((id) => DOCS.has(id) && gradeOf(unitsOf(id)[0])!.school === school) }));
 
 export const Readings = () => (
   <>
-    <Title name="読み物"><p>数の歴史と研究の話です。どれも図つきで、最後に出典を載せています。</p></Title>
+    <Title name="読み物"><p>「なぜそうなる？」に、図で答えます。どれも、練習の単元とつながっています。</p></Title>
     <section class="band">
       <ul class="in cards">
         {READINGS.map((r) => (
@@ -56,7 +26,33 @@ export const Readings = () => (
         ))}
       </ul>
     </section>
+    {LISTS.map(({ school, list }) => list.length > 0 && (
+      <section key={school} class="band flush">
+        <div class="in">
+          <h2>{school}</h2>
+          <ul class="asks">
+            {list.map((id) => <li key={id}><A to={`readings/${id}/`}><T s={titleOf(id)} /></A><small>{gradeOf(unitsOf(id)[0])!.short}・<T s={unitsOf(id)[0].name} /></small></li>)}
+          </ul>
+        </div>
+      </section>
+    ))}
   </>
 );
 
-export const readingPage = ({ name, lead, Body, next }: Item) => () => <Reading name={name} lead={lead} next={next}><Body /></Reading>;
+/** 単元の読み物。動く図 → 本文 → 対応する練習 */
+export const docPage = (id: string) => () => {
+  const doc = DOCS.get(id)!;
+  return (
+    <article>
+      <section class="title band"><div class="in"><h1><T s={titleOf(id)} /></h1><p><T s={doc.lead} /></p></div></section>
+      <div class="band near prose">
+        <Play file={id} />
+        <Blocks body={doc.body} />
+        <section class="do">
+          <h2>解いて確かめる</h2>
+          <ul>{unitsOf(id).map((u) => <li key={u.id}><small>{gradeOf(u)!.name}</small><UnitLink unit={u} /></li>)}</ul>
+        </section>
+      </div>
+    </article>
+  );
+};

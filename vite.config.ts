@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { globSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 
 /** 開発中も、公開するのと同じ HTML を開くたびに作って返す (公開用は scripts/prerender.mjs) */
@@ -11,7 +12,7 @@ const pages: Plugin = {
           const url = req.originalUrl ?? '/';
           const path = url.replace(/[?#].*$/, '').replace(/^\//, '').replace(/index\.html$/, '');
           const { render } = await server.ssrLoadModule('/src/render.tsx');
-          const html = render(path, { css: '/src/styles/site.css', js: '/src/client.ts', islands: {} });
+          const html = render(path, { css: '/src/styles/site.css', js: '/src/client.ts', islands: {}, data: (key: string) => [`/src/${key}.tsx`] });
           if (!html) return next();
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
           res.end(await server.transformIndexHtml(url, html));
@@ -32,7 +33,11 @@ export default defineConfig({
   build: {
     manifest: true,
     modulePreload: { polyfill: false },
-    rolldownOptions: { input: ['src/client.ts', 'src/styles/site.css'] },
+    rolldownOptions: {
+      // 問題と動く図は、名前 (default) のまま、ページから 1 つずつ読む
+      input: ['src/client.ts', 'src/styles/site.css', ...globSync('src/{drills,plays}/*.tsx')],
+      preserveEntrySignatures: 'exports-only',
+    },
   },
   test: { include: ['tests/**/*.test.{ts,tsx}'] },
 });

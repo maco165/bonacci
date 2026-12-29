@@ -4,16 +4,23 @@ import { describe, expect, it } from 'vitest';
 import { SOURCES } from '../src/content/sources';
 import { STORIES } from '../src/content/stories';
 import { BONE, BONE_TOTAL, CLOCK, CLOCK_SECONDS, ERAS, since, SPANS } from '../src/content/tally';
-import { STAGES } from '../src/content/themes';
+import { DOCS, isOpen, OPEN, titleOf, unitsOf } from '../src/content/open';
+import { UNITS } from '../src/content/units';
+import { plain as words } from '../src/lib/math';
 import { NOT_FOUND, PAGES } from '../src/pages';
 import { render, sitemap } from '../src/render';
 import { MENU, SITE } from '../src/site';
 import { RABBITS } from '../src/views/readings/Fibonacci';
+import { READINGS } from '../src/views/readings/older';
+import { hasGraph } from '../src/views/Unit';
 import { count, signs } from './again';
 
-const assets = { css: 'assets/site.css', js: 'assets/client.js', islands: { Sheep: ['assets/Sheep.js', 'assets/client.js'] } };
+const assets = { css: 'assets/site.css', js: 'assets/client.js', islands: { Sheep: ['assets/Sheep.js', 'assets/client.js'] }, data: (key: string) => [`assets/${key.split('/')[1]}.js`, 'assets/lib.js'] };
 const html = Object.fromEntries(PAGES.map((p) => [p.path, render(p.path, assets)!]));
 const ids = (s: string) => [...s.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+const own = new Map(Object.entries(html).map(([path, doc]) => [path, new Set(ids(doc))]));
+/** そのページから開ける、サイトの中の道 */
+const linksOf = (path: string) => new Set([...html[path].matchAll(/<a [^>]*?href="([^"]+)"/g)].map((m) => new URL(m[1].replaceAll('&amp;', '&'), SITE.origin + SITE.base + path)).filter((to) => to.origin === SITE.origin).map((to) => to.pathname.slice(SITE.base.length)));
 const plain = (s: string) => s.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '').replaceAll('\u00a0', ' ').replaceAll('\u2060', '');
 
 describe.each(PAGES.map((p) => [p.path || '(ホーム)', p] as const))('%s', (_, page) => {
@@ -22,38 +29,46 @@ describe.each(PAGES.map((p) => [p.path || '(ホーム)', p] as const))('%s', (_,
 
   it('題と説明の長さ、見出し', () => {
     expect(page.title.length).toBeLessThanOrEqual(60);
-    expect(page.description.length).toBeGreaterThanOrEqual(45);
-    expect(page.description.length).toBeLessThanOrEqual(120);
     expect(count(doc, /<h1[ >]/g)).toBe(1);
-    expect(doc).toContain(`<link rel="canonical" href="${here}">`);
     expect(doc).not.toMatch(/window\.claude|claude:|undefined|NaN|\[object/);
+    if (page.hidden) {
+      expect(doc).toContain('<meta name="robots" content="noindex">');
+      return;
+    }
+    expect(doc).not.toContain('noindex');
+    expect(page.description.length, page.description).toBeGreaterThanOrEqual(45);
+    expect(page.description.length, page.description).toBeLessThanOrEqual(120);
+    expect(doc).toContain(`<link rel="canonical" href="${here}">`);
   });
   it('見出しの段が飛ばない', () => {
     const levels = [...doc.matchAll(/<h([1-6])[ >]/g)].map((m) => Number(m[1]));
     expect(levels.filter((v, i) => v - (levels[i - 1] ?? 0) > 1)).toEqual([]);
   });
   it('id が重ならず、リンクと # の行き先がある', () => {
-    const own = ids(doc);
-    expect(own.filter((id, i) => own.indexOf(id) !== i)).toEqual([]);
+    const all = ids(doc);
+    expect(all.filter((id, i) => all.indexOf(id) !== i)).toEqual([]);
     for (const [, href] of doc.matchAll(/<a [^>]*?href="([^"]+)"/g)) {
       const to = new URL(href.replaceAll('&amp;', '&'), here);
       if (to.origin !== SITE.origin) continue;
       const path = to.pathname.slice(SITE.base.length);
-      expect(Object.keys(html), href).toContain(path);
-      if (to.hash) expect(ids(html[path]), href).toContain(to.hash.slice(1));
+      expect(own.has(path), href).toBe(true);
+      // #graph は、グラフの問題だけにする印。そういう問題のある単元でだけ使う
+      if (to.hash === '#graph') expect(hasGraph(OPEN.find((u) => path === `practice/${u.id}/`)!), href).toBe(true);
+      else if (to.hash) expect(own.get(path)!.has(to.hash.slice(1)), href).toBe(true);
     }
   });
   it('部品と画像への道が、このページから見て正しい', () => {
     for (const file of [assets.css, assets.js, 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png']) {
-      if (file === assets.js && !doc.includes('data-island')) continue;
+      if (file === assets.js && !/data-(island|unit|grade)=/.test(doc)) continue;
       const links = [...doc.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => new URL(m[1], here).pathname);
       expect(links).toContain(SITE.base + file);
     }
+    for (const [, file] of doc.matchAll(/data-load="([^"]+)"/g)) expect(new URL(file, here).pathname).toMatch(/^\/bonacci\/assets\/[\w-]+\.js$/);
   });
-  it('選ばれているメニューは 1 つ', () => {
+  it('選ばれているメニューは 1 つ (設定では 0)', () => {
     const nav = /<nav aria-label="メニュー">([\s\S]*?)<\/nav>/.exec(doc)![1];
     expect(count(nav, /<a /g)).toBe(MENU.length);
-    expect([...nav.matchAll(/<a [^>]*aria-current="page"[^>]*>(?:<svg[\s\S]*?<\/svg>)?([^<]+)/g)].map((m) => m[1])).toEqual([MENU.find(([to]) => to === page.menu)![1]]);
+    expect([...nav.matchAll(/<a [^>]*aria-current="page"[^>]*>(?:<svg[\s\S]*?<\/svg>)?([^<]+)/g)].map((m) => m[1])).toEqual(page.hidden ? [] : [MENU.find(([to]) => to === page.menu)![1]]);
   });
   it('絵には、読み上げの名前があるか、飾りの印がある', () => {
     for (const [tag] of doc.matchAll(/<svg[^>]*>/g)) expect(tag).toMatch(/aria-hidden="true"|role="img" aria-label="[^"]+"/);
@@ -63,13 +78,13 @@ describe.each(PAGES.map((p) => [p.path || '(ホーム)', p] as const))('%s', (_,
     const cited = new Set([...doc.matchAll(/href="#s(\d+)"/g)].map((m) => Number(m[1])));
     const listed = ids(doc).filter((id) => /^s\d+$/.test(id)).map((id) => Number(id.slice(1)));
     expect([...cited].sort((a, b) => a - b)).toEqual(listed);
-    if (page.article || page.path === 'themes/tally/') expect(listed.length).toBeGreaterThanOrEqual(3);
+    if (page.path === 'themes/tally/' || READINGS.some((r) => r.path === page.path)) expect(listed.length).toBeGreaterThanOrEqual(3);
   });
 });
 
 describe('サイト全体', () => {
   it('題と説明が、ページごとに違う', () => {
-    for (const key of ['path', 'title', 'description'] as const) expect(new Set(PAGES.map((p) => p[key])).size).toBe(PAGES.length);
+    for (const key of ['path', 'title', 'description'] as const) expect(PAGES.map((p) => p[key]).filter((v, i, all) => all.indexOf(v) !== i)).toEqual([]);
   });
   it('数の図鑑の話に、行き先がある', () => {
     // 開くまで HTML に出ないので、ページごとのリンクの検査では見えない
@@ -95,7 +110,7 @@ describe('サイト全体', () => {
     expect(shapes(readFileSync('public/favicon.svg', 'utf-8'))).toEqual(logo.slice(0, 2));
   });
   it('sitemap に全部のページがある', () => {
-    expect([...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual(PAGES.map((p) => SITE.origin + SITE.base + p.path));
+    expect([...sitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual(PAGES.filter((p) => !p.hidden).map((p) => SITE.origin + SITE.base + p.path));
   });
   it('404 は、どの深さからでも同じ所を指し、検索に出ない', () => {
     const doc = render(NOT_FOUND.path, assets)!;
@@ -105,14 +120,40 @@ describe('サイト全体', () => {
     expect(inside.every((to) => to.startsWith(SITE.base))).toBe(true);
     expect(render('nothing/', assets)).toBeNull();
   });
-  it('開けるテーマには、ページがある', () => {
-    const open = STAGES.flatMap((s) => s.themes).flatMap((t) => (t.path ? [t.path] : []));
-    expect(open.every((p) => p in html)).toBe(true);
-    expect(PAGES.filter((p) => /^themes\/.+/.test(p.path)).map((p) => p.path)).toEqual(open);
-    const themes = plain(html['themes/']);
-    expect(themes).toContain(`${STAGES.reduce((n, s) => n + s.themes.length, 0)} のテーマのうち、いま開けるのは ${open.length} つ`);
-    expect(count(html['themes/'], /stroke="#(?:e0391c|8a734b)"/g)).toBe(STAGES.reduce((n, s) => n + s.themes.length, 0));
-    expect(count(html['themes/'], /stroke="#e0391c"/g)).toBe(open.length);
+});
+
+describe('練習と読み物のつながり', () => {
+  it('どの単元の練習からも読み物へ、読み物からも練習へ行ける', () => {
+    expect(OPEN.length).toBeGreaterThan(0);
+    for (const u of OPEN) {
+      const reads = u.read.filter((id) => `readings/${id}/` in html);
+      expect(reads.length, u.id).toBeGreaterThan(0);
+      for (const id of reads) {
+        expect(linksOf(`practice/${u.id}/`), `${u.id} → ${id}`).toContain(`readings/${id}/`);
+        expect(linksOf(`readings/${id}/`), `${id} → ${u.id}`).toContain(`practice/${u.id}/`);
+      }
+    }
+  });
+  it('読み物には、開ける練習が 1 つはある', () => {
+    for (const id of DOCS.keys()) expect(unitsOf(id).some((u) => isOpen(u.id)), `${id}: 対応する練習のファイルが無い`).toBe(true);
+  });
+  it('練習の一覧に、開ける単元が全部ある。グラフの一覧は、グラフの問題のある単元だけ', () => {
+    const units = (path: string) => [...linksOf(path)].flatMap((to) => /^practice\/([\w-]+)\/$/.exec(to)?.[1] ?? []).filter((id) => UNITS.some((u) => u.id === id));
+    expect(units('practice/')).toEqual(OPEN.map((u) => u.id));
+    expect(units('practice/graphs/')).toEqual(OPEN.filter(hasGraph).map((u) => u.id));
+  });
+  it('地図に、全部の単元がある。開くのは、ページのあるものだけ', () => {
+    const map = html['themes/'];
+    for (const u of UNITS) {
+      const tag = new RegExp(`<a id="${u.id}"[^>]*>`).exec(map)?.[0];
+      expect(tag, u.id).toBeDefined();
+      const ready = isOpen(u.id) || (!!u.path && u.path in html);
+      expect(/href="([^"]+)"/.exec(tag!)![1], u.id).toBe(ready ? `../${u.path ?? `practice/${u.id}/`}` : `#${u.id}`);
+    }
+  });
+  it('読み物の題と、練習の一覧の問いが、全部ちがう', () => {
+    const all = [...DOCS.keys()].map((id) => words(titleOf(id)));
+    expect(all.filter((v, i) => all.indexOf(v) !== i)).toEqual([]);
   });
 });
 

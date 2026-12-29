@@ -1,5 +1,5 @@
-// 出典。本文では <Cite id="…" /> で引く。使っていない出典があると、検査 (tests/pages.test.tsx) が落ちる
-export const SOURCES = {
+// 「数の始まり」と、先に書いた 3 本の読み物の出典
+export default {
   ishango: { title: 'Ishango bone', by: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Ishango_bone' },
   lebombo: { title: 'Lebombo bone', by: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Lebombo_bone' },
   tallyMarks: { title: 'Tally marks', by: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tally_marks' },
@@ -23,5 +23,3 @@ export const SOURCES = {
   roman: { title: 'Roman numerals', by: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Roman_numerals' },
   sequence: { title: 'Fibonacci sequence', by: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Fibonacci_sequence' },
 } as const;
-
-export type SourceId = keyof typeof SOURCES;

@@ -1,0 +1,66 @@
+import { renderToString } from 'preact-render-to-string';
+import { expect, test } from 'vitest';
+import { UNITS } from '../src/content/units';
+import { M, parse, plain, spoken, T } from '../src/lib/math';
+
+const html = (s: string) => renderToString(<T s={s} />);
+const text = (s: string) => html(s).replace(/<span class="vh">.*?<\/span>/g, '').replace(/<[^>]+>/g, '');
+
+test('式を、ふつうの文字にする', () => {
+  expect(plain('${1|2}$ と ${2|4}$')).toBe('1/2 と 2/4');
+  expect(plain('$(a + b)^2$')).toBe('(a + b)²');
+  expect(plain('$2^{−1}$, $x^{10}$, $e^x$')).toBe('2⁻¹, x¹⁰, e^x');
+  expect(plain('${sin x|x}$')).toBe('(sin x)/x');
+  expect(plain('$√{−16} = 4i$')).toBe('√(−16) = 4i');
+  expect(plain('$_{10}C_5$')).toBe('10C5');
+  expect(plain('$~a + ~{AB}$')).toBe('a + AB');
+  expect(plain('**強く** [^zero]')).toBe('強く ');
+});
+
+test('読み上げの文は、形が無くても伝わる', () => {
+  expect(spoken('${3|4}$')).toBe('4 分の 3');
+  expect(spoken('$x^2 + 1$')).toBe('x の 2 乗 + 1');
+  expect(spoken('$√2$')).toBe('ルート 2');
+  expect(spoken('$~a$')).toBe('ベクトル a');
+  // 形のない式には、読み上げの文を足さない
+  expect(html('$8 + 5 = 13$')).not.toContain('vh');
+  expect(html('${3|4}$')).toContain('<span class="vh">4 分の 3</span><span aria-hidden="true">');
+});
+
+test('変数は斜体、数と関数の名前は立てる', () => {
+  expect(renderToString(<M s="3x + sin θ" />)).toBe('<span class="m short"><span>3</span><i>x</i> <span>+</span> <span class="fn">sin</span> <i>θ</i></span>');
+  expect(renderToString(<M s="△ABC" />)).not.toContain('<i>');
+});
+
+test('かっこの対応と、分数の入ったかっこ', () => {
+  expect(html('$({1|2})^{10}$')).toContain('class="big"');
+  expect(html('$(x + 2)(x + 3)$')).not.toContain('class="big"');
+  expect(() => parse('{1|2')).toThrow('閉じていない');
+  expect(() => parse('(a + b')).toThrow('閉じていない');
+  expect(() => parse('{1|2|3}')).toThrow('| が多い');
+  expect(() => parse('x^')).toThrow('相手が無い');
+});
+
+test('行列は、; で行を分ける', () => {
+  const [m] = parse('[1 −2; 3 a]');
+  expect(m).toMatchObject({ t: 'matrix' });
+  expect(m.t === 'matrix' && m.rows.map((r) => r.length)).toEqual([2, 2]);
+  expect(parse('[0, 1]')[0]).toMatchObject({ t: 'text' });
+});
+
+test('文の中のリンクと、強める印', () => {
+  expect(html('[[area-triangle|面積]]')).toBe('<a href="./practice/area-triangle/">面積</a>');
+  expect(html('[[r:stack|積む話]]')).toBe('<a href="./readings/stack/">積む話</a>');
+  expect(html('**$3 × 4$ が大事**')).toMatch(/^<b><span class="m short">.*<\/span> が大事<\/b>$/);
+  // 長い式は、途中で折ってよい
+  expect(html('$1 + 2 + 3 + 4 + 5 + 6$')).toMatch(/^<span class="m">/);
+});
+
+test('単元の文は、全部描ける', () => {
+  for (const u of UNITS) {
+    for (const s of [u.name, u.ask, ...u.ex.flat().filter((x): x is string => !!x)]) {
+      expect(text(s), `${u.id}: ${s}`).not.toMatch(/[${}^~¯¦]|\*\*|undefined/);
+      expect(plain(s)).not.toMatch(/[$~]|\*\*/);
+    }
+  }
+});
