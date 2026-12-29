@@ -4,17 +4,21 @@ import { UNITS } from '../../content/units';
 import { Play } from '../../islands';
 import { A, Words } from '../../lib/link';
 import { T } from '../../lib/math';
+import { phrase } from '../../lib/phrase';
 import { Blocks } from '../../lib/reading';
 import { Title } from '../parts';
 import { gradeOf, UnitLink } from '../Unit';
 import { READINGS } from './older';
 
 /** 学校ごとの読み物。単元の順に並べる */
-const LISTS = SCHOOLS.map((school) => ({ school, list: [...new Set(UNITS.filter((u) => gradeOf(u)?.school === school).map((u) => u.read[0]))].filter((id) => READS.includes(id) && gradeOf(unitsOf(id)[0])!.school === school) }));
+const LISTS = SCHOOLS.map((school, i) => ({ school, at: ['elementary', 'junior', 'high'][i], list: [...new Set(UNITS.filter((u) => gradeOf(u)?.school === school).map((u) => u.read[0]))].filter((id) => READS.includes(id) && gradeOf(unitsOf(id)[0])!.school === school) })).filter(({ list }) => list.length);
 
 export const Readings = () => (
   <>
-    <Title name="読み物"><p>「なぜそうなる？」に、図で答えます。どれも、練習の単元とつながっています。</p></Title>
+    <Title name="読み物">
+      <p>「なぜそうなる？」に、図で答えます。どれも、練習の単元とつながっています。</p>
+      {LISTS.length > 1 && <nav class="tabs" aria-label="学校">{LISTS.map(({ school, at }) => <a key={at} href={`#${at}`}>{school}</a>)}</nav>}
+    </Title>
     <section class="band">
       <ul class="in cards">
         {READINGS.map((r) => (
@@ -26,12 +30,12 @@ export const Readings = () => (
         ))}
       </ul>
     </section>
-    {LISTS.map(({ school, list }) => list.length > 0 && (
-      <section key={school} class="band flush">
+    {LISTS.map(({ school, at, list }) => (
+      <section key={at} id={at} class="band flush">
         <div class="in">
           <h2>{school}</h2>
           <ul class="asks">
-            {list.map((id) => <li key={id}><A to={`readings/${id}/`}><T s={titleOf(id)} /></A><small>{gradeOf(unitsOf(id)[0])!.short}・<T s={unitsOf(id)[0].name} /></small></li>)}
+            {list.map((id) => <li key={id}><A to={`readings/${id}/`}><T s={phrase(titleOf(id))} /></A><small>{gradeOf(unitsOf(id)[0])!.short}・<T s={unitsOf(id)[0].name} /></small></li>)}
           </ul>
         </div>
       </section>
@@ -44,7 +48,7 @@ export const docPage = (id: string) => () => {
   const doc = DOCS.get(id)!;
   return (
     <article>
-      <section class="title band"><div class="in"><h1><T s={titleOf(id)} /></h1><p><T s={doc.lead} /></p></div></section>
+      <section class="title band"><div class="in"><h1><T s={phrase(titleOf(id))} /></h1><p><T s={doc.lead} /></p></div></section>
       <div class="band near prose">
         <Play file={id} />
         <Blocks body={doc.body} />
