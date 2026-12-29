@@ -1,5 +1,5 @@
 import { SCHOOLS } from '../../content/curriculum';
-import { DOCS, titleOf, unitsOf } from '../../content/open';
+import { DOCS, READS, titleOf, unitsOf } from '../../content/open';
 import { UNITS } from '../../content/units';
 import { Play } from '../../islands';
 import { A, Words } from '../../lib/link';
@@ -10,7 +10,7 @@ import { gradeOf, UnitLink } from '../Unit';
 import { READINGS } from './older';
 
 /** 学校ごとの読み物。単元の順に並べる */
-const LISTS = SCHOOLS.map((school) => ({ school, list: [...new Set(UNITS.filter((u) => gradeOf(u)?.school === school).map((u) => u.read[0]))].filter((id) => DOCS.has(id) && gradeOf(unitsOf(id)[0])!.school === school) }));
+const LISTS = SCHOOLS.map((school) => ({ school, list: [...new Set(UNITS.filter((u) => gradeOf(u)?.school === school).map((u) => u.read[0]))].filter((id) => READS.includes(id) && gradeOf(unitsOf(id)[0])!.school === school) }));
 
 export const Readings = () => (
   <>

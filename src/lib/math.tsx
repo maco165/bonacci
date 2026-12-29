@@ -1,6 +1,6 @@
 // 式と、文の中の印。文はどこでも、ただの文字列で書く
 //   $…$      式。{a|b} 分数、^ 右上、_ 右下、√ 根号、~a ベクトル、¯x 上の線、[1 0; 0 1] 行列、¦a¦ 分数の中の絶対値
-//            ^ _ √ ~ ¯ の相手は、続く数字か 1 文字。長いときは { } で囲む
+//            ^ _ √ ~ ¯ の相手は、続く数字か 1 文字。長いときは { } で囲む。1{1|4} は帯分数
 //   **…**    強める
 //   [[単元]] / [[単元|文字]]  その単元の練習へのリンク。[[r:読み物|文字]] は読み物へ
 //   [^出典]  出典の番号 (src/content/sources.ts の名前)
@@ -107,6 +107,8 @@ export function parse(s: string): Node[] {
   return out;
 }
 
+/** 帯分数の分数の所か。1{1|4} のように、数のすぐ後ろに分数が来る */
+export const mixed = (nodes: Node[], i: number) => { const [before, n] = [nodes[i - 1], nodes[i]]; return n.t === 'frac' && before?.t === 'text' && /\d$/.test(before.s); };
 /** 分数や行列の入る、背の高い部分か */
 const tall = (nodes: Node[]): boolean => nodes.some((n) => n.t === 'frac' || n.t === 'matrix' || ('a' in n && tall(n.a)));
 
@@ -150,11 +152,11 @@ function draw(nodes: Node[]): ComponentChildren {
 /** 読み上げの文。目で見る形が無いと伝わらない式だけに添える */
 const say = (nodes: Node[]): string =>
   nodes
-    .map((n) => {
+    .map((n, i) => {
       switch (n.t) {
         case 'text': case 'var': case 'fn': return n.s;
         case 'group': return say(n.a);
-        case 'frac': return `${say(n.b)} 分の ${say(n.a)}`;
+        case 'frac': return `${mixed(nodes, i) ? ' と ' : ''}${say(n.b)} 分の ${say(n.a)}`;
         case 'root': return `ルート ${say(n.a)}`;
         case 'vec': return `ベクトル ${say(n.a)}`;
         case 'bar': return `${say(n.a)} バー`;
@@ -171,14 +173,14 @@ const UP: Record<string, string> = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '�
 /** 式を、ふつうの文字だけで書く。ページの題や説明に使う */
 const flat = (nodes: Node[]): string =>
   nodes
-    .map((n) => {
+    .map((n, i) => {
       switch (n.t) {
         case 'text': case 'var': case 'fn': return n.s;
         case 'group': return flat(n.a);
         case 'frac': {
           const [a, b] = [flat(n.a), flat(n.b)];
           const wrap = (s: string) => (/ /.test(s) ? `(${s})` : s);
-          return `${wrap(a)}/${wrap(b)}`;
+          return `${mixed(nodes, i) ? 'と' : ''}${wrap(a)}/${wrap(b)}`;
         }
         case 'root': { const s = flat(n.a); return `√${s.length > 1 && !/^\d+$/.test(s) ? `(${s})` : s}`; }
         case 'vec': case 'bar': return flat(n.a);

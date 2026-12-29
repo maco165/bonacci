@@ -1,6 +1,6 @@
 // 図の土台。幅 340 の紙に描き、置いた所の幅に合わせて広がる
 import type { ComponentChildren } from 'preact';
-import { parse, spoken, type Node } from './math';
+import { mixed, parse, spoken, type Node } from './math';
 
 export const C = { blue: 'var(--c1)', red: 'var(--c2)', green: 'var(--c3)', gold: 'var(--c4)', purple: 'var(--c5)', ink: 'var(--ink)', soft: 'var(--soft)', line: 'var(--line)', bone: 'var(--bone)', face: 'var(--face)', on: 'var(--on)' };
 export type Color = keyof typeof C;
@@ -25,12 +25,12 @@ export function Tx({ x, y, s, at = 'middle', c = 'ink', size = 14, bold, halo }:
     for (const ch of text) wide += (/[ -~×÷−±√]/.test(ch) ? 0.56 : 1) * size * (small ? 0.7 : 1);
   };
   const walk = (nodes: Node[], dy = 0, small = false) => {
-    for (const n of nodes) {
+    for (const [i, n] of nodes.entries()) {
       if (n.t === 'text' || n.t === 'fn' || n.t === 'var') put(n.s, n.t === 'var' ? 'mt mi' : 'mt', dy, small);
       else if (n.t === 'script') {
         if (n.down) walk(n.down, dy + size * 0.24, true);
         if (n.up) walk(n.up, dy - size * 0.38, true);
-      } else if (n.t === 'frac') { walk(n.a, dy, small); put('/', 'mt', dy, small); walk(n.b, dy, small); }
+      } else if (n.t === 'frac') { if (mixed(nodes, i)) put('と', undefined, dy, small); walk(n.a, dy, small); put('/', 'mt', dy, small); walk(n.b, dy, small); }
       else if (n.t === 'matrix') throw new Error('図の字に行列は書けない');
       else {
         if (n.t === 'root') put('√', 'mt', dy, small);

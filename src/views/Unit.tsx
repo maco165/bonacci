@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { FIELDS, GRADES } from '../content/curriculum';
-import { DOCS, isOpen, OLDER, OPEN, pathOf, titleOf } from '../content/open';
+import { DOCS, isOpen, OLDER, OPEN, pathOf, READS, titleOf } from '../content/open';
 import { needsOf, nextOf, UNIT, type Unit } from '../content/units';
 import { Drill, DRILLS } from '../islands';
 import { isGraph, makeSet } from '../lib/drill';
@@ -64,7 +64,7 @@ const leadOf = (reading: string) => DOCS.get(reading)?.lead ?? READINGS.find((r)
 export const unitPage = (unit: Unit) => () => {
   const at = OPEN.indexOf(unit);
   const [prev, next] = [OPEN[at - 1], OPEN[at + 1]] as (Unit | undefined)[];
-  const reads = unit.read.filter((id) => DOCS.has(id) || OLDER.includes(id));
+  const reads = unit.read.filter((id) => READS.includes(id) || OLDER.includes(id));
   const after = [...nextOf(unit.id).filter((u) => isOpen(u.id)), ...(next ? [next] : [])];
   const go = [...new Set(after)].slice(0, 2).map((u) => ({ to: `practice/${u.id}/`, name: u.name }));
   return (

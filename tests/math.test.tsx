@@ -15,10 +15,13 @@ test('式を、ふつうの文字にする', () => {
   expect(plain('$_{10}C_5$')).toBe('10C5');
   expect(plain('$~a + ~{AB}$')).toBe('a + AB');
   expect(plain('**強く** [^zero]')).toBe('強く ');
+  // 帯分数は、11/4 に読めないように分ける
+  expect(plain('$1{1|4} + 2{3|4}$')).toBe('1と1/4 + 2と3/4');
 });
 
 test('読み上げの文は、形が無くても伝わる', () => {
   expect(spoken('${3|4}$')).toBe('4 分の 3');
+  expect(spoken('$1{1|4}$')).toBe('1 と 4 分の 1');
   expect(spoken('$x^2 + 1$')).toBe('x の 2 乗 + 1');
   expect(spoken('$√2$')).toBe('ルート 2');
   expect(spoken('$~a$')).toBe('ベクトル a');

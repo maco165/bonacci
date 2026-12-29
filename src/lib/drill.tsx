@@ -151,9 +151,19 @@ export function judge(q: Num | Frac, typed: string[]): boolean | string {
   if (!same(a * q.ans[1], q.ans[0] * b)) return false;
   return !Number.isInteger(a) || !Number.isInteger(b) || gcd(a, b) > 1 ? '大きさは合っています。もっと約分できます。' : true;
 }
+const isMath = (s: string) => /^(\$[^$]*\$)?$/.test(s);
+/** 欄が 2 つ以上ある答え。前後の字が全部式なら、1 つの式にまとめる (y = □x + □ → y = 3x − 2) */
+const joined = (parts: [string, string?][], ans: number[]) => {
+  const all = parts.map(([a, b = ''], i) => [a, show(ans[i]), b]);
+  if (parts.length > 1 && parts.every(([a, b = '']) => isMath(a) && isMath(b))) {
+    const math = all.map(([a, v, b], i) => `${i ? (a ? ', ' : ' ') : ''}${a.replaceAll('$', '')} ${b && v === '1' ? '' : b && v === '−1' ? '−' : v}${b.replaceAll('$', '')}`.trimEnd()).join('');
+    return `$${math.trim().replace(/\+ +−/g, '− ').replace(/ +/g, ' ')}$`;
+  }
+  return all.map(([a, v, b]) => `${a} ${v}${/^\$?[√π]/.test(b) ? '' : ' '}${b}`.trim()).join('、');
+};
 /** 答えを、文に出す形にする */
 export const answer = (q: Q): string =>
-  q.t === 'num' ? (q.parts ? q.parts.map(([a, b = ''], i) => `${a} ${show(q.ans[i])} ${b}`.trim()).join('、').replace(/\$ \$/g, ' ') : `${show(q.ans[0])}${q.unit ? ` ${q.unit}` : ''}`)
+  q.t === 'num' ? (q.parts ? joined(q.parts, q.ans) : `${show(q.ans[0])}${q.unit ? ` ${q.unit}` : ''}`)
   : q.t === 'frac' ? `$${q.ans[0] < 0 ? '−' : ''}{${Math.abs(q.ans[0])}|${q.ans[1]}}$`
   : q.t === 'pick' ? q.opts[q.ans]
   : q.t === 'look' ? `${'①②③④⑤⑥'[q.ans]}`

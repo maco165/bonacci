@@ -392,7 +392,7 @@ footer p{max-width:52em}
 /* 練習 (src/islands/Drill.tsx) */
 .q .fig>:is(.draw,.tab,.pair,.lines){flex:1 1 100%}
 .q>small{color:var(--soft);font-weight:700}
-.q h2{line-height:1.5;word-break:normal;text-wrap:pretty}
+.q h2{line-height:1.5;word-break:normal;word-break:auto-phrase;text-wrap:pretty}
 .q h2.long{font-size:19px}
 .q input:disabled{color:var(--ink);opacity:1}
 .part{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:18px}

@@ -6,6 +6,7 @@ import { STORIES } from '../src/content/stories';
 import { BONE, BONE_TOTAL, CLOCK, CLOCK_SECONDS, ERAS, since, SPANS } from '../src/content/tally';
 import { DOCS, isOpen, OPEN, titleOf, unitsOf } from '../src/content/open';
 import { UNITS } from '../src/content/units';
+import { DRILLS } from '../src/islands';
 import { plain as words } from '../src/lib/math';
 import { NOT_FOUND, PAGES } from '../src/pages';
 import { render, sitemap } from '../src/render';
@@ -134,8 +135,13 @@ describe('練習と読み物のつながり', () => {
       }
     }
   });
-  it('読み物には、開ける練習が 1 つはある', () => {
-    for (const id of DOCS.keys()) expect(unitsOf(id).some((u) => isOpen(u.id)), `${id}: 対応する練習のファイルが無い`).toBe(true);
+  it('読み物には、対応する練習が 1 つはある', () => {
+    for (const id of DOCS.keys()) expect(unitsOf(id).some((u) => `./drills/${u.id}.tsx` in DRILLS), `${id}: 対応する練習のファイルが無い`).toBe(true);
+  });
+  it('まだ公開していない学校の単元と読み物には、ページも、リンクも無い', () => {
+    const shut = UNITS.filter((u) => !isOpen(u.id) && !u.path);
+    for (const u of shut) expect(`practice/${u.id}/` in html, u.id).toBe(false);
+    for (const id of DOCS.keys()) if (!unitsOf(id).some((u) => isOpen(u.id))) expect(`readings/${id}/` in html, id).toBe(false);
   });
   it('練習の一覧に、開ける単元が全部ある。グラフの一覧は、グラフの問題のある単元だけ', () => {
     const units = (path: string) => [...linksOf(path)].flatMap((to) => /^practice\/([\w-]+)\/$/.exec(to)?.[1] ?? []).filter((id) => UNITS.some((u) => u.id === id));

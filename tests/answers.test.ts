@@ -1,7 +1,8 @@
 // 答え合わせのしかたと、書き方のまちがいさがし
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { judge, readNumber } from '../src/lib/drill';
+import { answer, expr, judge, num as asked, rat, readNumber, surd } from '../src/lib/drill';
+import { plain } from '../src/lib/math';
 import { broken, wrong } from './marks';
 
 describe('答え合わせ', () => {
@@ -18,6 +19,21 @@ describe('答え合わせ', () => {
     expect(judge(num([3]), [''])).toBe('数字で入れてください。');
     expect(judge(num([3, 4]), ['3', ''])).toBe('欄を全部うめてください。');
     expect([judge(num([3, 4]), ['3', '4']), judge(num([3, 4]), ['4', '3'])]).toEqual([true, false]);
+  });
+  it('答えを、文に出す形', () => {
+    const say = (ans: number[], parts?: [string, string?][], unit?: string) => plain(answer(asked('', ans, '', { parts, unit })));
+    const line: [string, string?][] = [['$y =$', '$x +$'], ['']];
+    expect([say([3, 2], line), say([-1, -4], line), say([1, 5], line)]).toEqual(['y = 3x + 2', 'y = −x − 4', 'y = x + 5']);
+    expect(say([3, -5], [['$x =$'], ['$y =$']])).toBe('x = 3, y = −5');
+    expect(say([12], [['', 'π cm²']])).toBe('12π cm²');
+    expect(say([4], [['', '$√3$']])).toBe('4√3');
+    expect(say([7, -3], [['極大値'], ['極小値']])).toBe('極大値 7、極小値 −3');
+    expect(say([8], undefined, 'cm')).toBe('8 cm');
+  });
+  it('式の書き出し', () => {
+    expect([expr([3, -2, 1]), expr([1, 0]), expr([-1, 0, 4]), expr([0, 0]), expr([2, -1], 't')]).toEqual(['3x^2 − 2x + 1', 'x', '−x^2 + 4', '0', '2t − 1']);
+    expect([rat(2, -4), rat(6, 3), rat(-9, 6)]).toEqual(['−{1|2}', '2', '−{3|2}']);
+    expect([surd(12), surd(9), surd(8, 3), surd(7), surd(18, -1)]).toEqual(['2√3', '3', '6√2', '√7', '−3√2']);
   });
   it('分数の答え', () => {
     expect(judge(frac(3, 4), ['3', '4'])).toBe(true);

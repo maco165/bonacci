@@ -284,14 +284,25 @@ export type PlaneProps = {
   label: string;
 };
 
-/** 座標平面。1 目もりが 1 ます */
-export function plane({ x, y, h }: Pick<PlaneProps, 'x' | 'y' | 'h'>, small?: boolean) {
+type Field = Pick<PlaneProps, 'x' | 'y' | 'h' | 'num' | 'xt' | 'yt'>;
+/** 軸の目もりの字。[x 軸, y 軸] */
+const ticksOf = ({ x, y, num: every = Math.max(x[1] - x[0], y[1] - y[0]) > 7 ? 5 : 1, xt, yt }: Field) =>
+  ([[x, xt], [y, yt]] as const).map(([[a, b], own]): [number, string][] => own ?? (every ? range(Math.ceil(a / every) * every, b, every).filter((v) => v !== 0).map((v) => [v, num(v)]) : []));
+/** 座標平面の置き方。軸が端にあるときは、目もりの字の分だけ余白を取る */
+export function plane(g: Field, small?: boolean) {
+  const { x, y, h } = g;
   const W = small ? 200 : 340;
-  const [l, t, w] = [12, 14, W - 26];
+  const size = small ? 15 : 13;
+  const [xs, ys] = ticksOf(g);
+  const part = ([a, b]: P2) => (Math.min(Math.max(0, a), b) - a) / (b - a); // 端から軸までの割合
+  const letters = Math.max(0, ...ys.map(([, s]) => plain(s).length)) * size * 0.62;
+  const l = Math.max(12, Math.min((letters || (x[0] === 0 ? size * 0.8 : 0)) + 10, 60) - part(x) * (W - 40));
+  const [t, w] = [14, W - 14 - l];
   const tall = h ?? Math.min((w * (y[1] - y[0])) / (x[1] - x[0]), 340);
+  const low = Math.max(14, (xs.length || y[0] === 0 ? size + 9 : 0) - part(y) * tall);
   const wide = h ? w : (tall * (x[1] - x[0])) / (y[1] - y[0]);
   const left = l + (w - wide) / 2;
-  return { W, H: tall + 28, X: (v: number) => r1(left + ((v - x[0]) / (x[1] - x[0])) * wide), Y: (v: number) => r1(t + tall - ((v - y[0]) / (y[1] - y[0])) * tall) };
+  return { W, H: r1(t + tall + low), X: (v: number) => r1(left + ((v - x[0]) / (x[1] - x[0])) * wide), Y: (v: number) => r1(t + tall - ((v - y[0]) / (y[1] - y[0])) * tall) };
 }
 /** 範囲の外で切って、線にする */
 function trace(pts: P2[], x: P2, y: P2, X: (v: number) => number, Y: (v: number) => number) {
@@ -320,8 +331,7 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
   const { x, y, curves = [], points = [], segs = [], fill = [], polys = [], region, names = ['$x$', '$y$'] } = g;
   const { W, H, X, Y } = plane(g, small);
   const [gx, gy] = Array.isArray(g.grid) ? g.grid : [g.grid ?? 1, g.grid ?? 1];
-  const every = g.num ?? (Math.max(x[1] - x[0], y[1] - y[0]) > 7 ? 5 : 1);
-  const ticks = ([a, b]: P2, own?: [number, string][]): [number, string][] => own ?? (every ? range(Math.ceil(a / every) * every, b, every).filter((v) => v !== 0).map((v) => [v, num(v)]) : []);
+  const [xs, ys] = ticksOf(g);
   const [ox, oy] = [Math.min(Math.max(0, x[0]), x[1]), Math.min(Math.max(0, y[0]), y[1])];
   const size = small ? 15 : 13;
   const cells = small ? 26 : 60;
@@ -345,8 +355,8 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
         return <path key={i} d={`M${[...xs.map((v) => `${X(v)} ${Y(clip(f(v)))}`), ...xs.reverse().map((v) => `${X(v)} ${Y(clip(low(v)))}`)].join('L')}z`} fill={C[c]} opacity="0.25" />;
       })}
       <path d={`M${X(x[0]) - 4} ${Y(oy)}H${X(x[1]) + 8}l-6-3.500m6 3.500l-6 3.500M${X(ox)} ${Y(y[0]) + 4}V${Y(y[1]) - 8}l-3.500 6m3.500-6l3.500 6`} fill="none" stroke={C.ink} stroke-width="1.300" />
-      {ticks(x, g.xt).map(([v, s]) => <g key={v}><path d={`M${X(v)} ${Y(oy) - 3}v6`} stroke={C.ink} /><Tx x={X(v)} y={Y(oy) + size + 3} s={s} size={size} halo /></g>)}
-      {ticks(y, g.yt).map(([v, s]) => <g key={v}><path d={`M${X(ox) - 3} ${Y(v)}h6`} stroke={C.ink} /><Tx x={X(ox) - 6} y={Y(v) + 4.500} s={s} at="end" size={size} halo /></g>)}
+      {xs.map(([v, s]) => <g key={v}><path d={`M${X(v)} ${Y(oy) - 3}v6`} stroke={C.ink} /><Tx x={X(v)} y={Y(oy) + size + 3} s={s} size={size} halo /></g>)}
+      {ys.map(([v, s]) => <g key={v}><path d={`M${X(ox) - 3} ${Y(v)}h6`} stroke={C.ink} /><Tx x={X(ox) - 6} y={Y(v) + 4.500} s={s} at="end" size={size} halo /></g>)}
       {x[0] <= 0 && y[0] <= 0 && <Tx x={X(0) - 5} y={Y(0) + size + 1} s="$O$" at="end" size={size} halo />}
       <Tx x={X(x[1]) + 6} y={Y(oy) - 8} s={names[0]} at="end" size={size + 1} halo /><Tx x={X(ox) + 7} y={Y(y[1]) + 1} s={names[1]} at="start" size={size + 1} halo />
       {curves.map((c, i) => {
@@ -359,7 +369,7 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
         const right = mark && X(mark.p[0]) < 120; // 字を点の右に置くか
         const rise = mark && near && (near[1] - mark.p[1]) * (near[0] - mark.p[0]) > 0; // 右上がりか
         // 右に置くとき、右上がりの線なら下に、右下がりなら上に置くと、線に重ならない
-        const low = mark && right === rise && Y(mark.p[1]) + 18 < H - 12;
+        const low = mark && right === rise && Y(mark.p[1]) + 18 < Y(y[0]);
         return (
           <g key={i}>
             <path d={trace(pts, x, y, X, Y)} fill="none" stroke={C[color]} stroke-width={small ? 3 : 2.500} stroke-linejoin="round" stroke-dasharray={c.dash ? '5 4' : undefined} />

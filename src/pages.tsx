@@ -1,5 +1,5 @@
 import type { ComponentType } from 'preact';
-import { DOCS, OPEN, titleOf } from './content/open';
+import { DOCS, OPEN, READS, titleOf } from './content/open';
 import { plain } from './lib/math';
 import { Home } from './views/Home';
 import { NotFound } from './views/NotFound';
@@ -97,7 +97,7 @@ export const PAGES: Page[] = [
     Body: Readings,
   },
   ...READINGS.map((r) => ({ path: r.path, menu: 'readings/', title: `${r.title} | Bonacci`, description: r.lead, Body: readingPage(r), article: true })),
-  ...[...DOCS].map(([id, doc]) => ({ path: `readings/${id}/`, menu: 'readings/', title: `${plain(titleOf(id))} | Bonacci`, description: plain(doc.lead), Body: docPage(id), article: true })),
+  ...READS.map((id) => ({ path: `readings/${id}/`, menu: 'readings/', title: `${plain(titleOf(id))} | Bonacci`, description: plain(DOCS.get(id)!.lead), Body: docPage(id), article: true })),
   {
     path: 'settings/',
     title: '設定 | Bonacci',
