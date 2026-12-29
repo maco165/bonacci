@@ -379,7 +379,7 @@ export function Sum({ rows, small, label }: { rows: string[]; small?: string; la
   const [cw, lh] = [22, 30];
   let y = small ? 14 : 2;
   const W = Math.max(digits * cw + 24, 120);
-  const put = (s: string, top: number, size: number, c?: Color) => [...s].reverse().map((ch, i) => ch !== ' ' && <Tx key={`${top}-${i}`} x={r1(W - 14 - (i + 0.5) * cw)} y={top} s={ch} size={size} c={c} />);
+  const put = (s: string, top: number, size: number, c?: Color) => [...s].reverse().map((ch, i) => ch !== ' ' && <Tx key={`${top}-${i}`} x={r1(W - 14 - (i + 0.5) * cw)} y={top} s={ch} size={ch === '□' ? 19 : size} c={c} />); // □ は幅いっぱいの字なので、となりと離す
   const body = rows.map((r) => {
     if (r === '―') { y += 5; return <path key={y} d={`M10 ${y}H${W - 8}`} stroke={C.ink} stroke-width="2" />; }
     y += lh;
