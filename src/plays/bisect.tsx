@@ -68,15 +68,15 @@ export default play({
     const foot = polar(O, 4 * Math.cos(half), deg / 2);
     const k = Math.cos((fold * Math.PI) / 100);
     const now: P2 = [foot[0] + (P[0] - foot[0]) * k, foot[1] + (P[1] - foot[1]) * k];
-    // 字は、折るほうの辺では右側、もう一方の辺では左側に置く。重なったときも、ぶつからない
-    const beside = ([x, y]: P2, by: number): P2 => [(y / Math.hypot(x, y)) * by, (-x / Math.hypot(x, y)) * by];
+    // 字は、折るほうの辺では右側、もう一方の辺では左側に置く。重なったときも、ぶつからない。out は、辺の先のほうへずらす量
+    const beside = ([x, y]: P2, by: number, out = 0): P2 => [(y * by + x * out) / Math.hypot(x, y), (y * out - x * by) / Math.hypot(x, y)];
     return (
       <Geo box={[-4.7, -0.7, 8.7, 5.9]} label={`${deg}° の角 XOY。O から同じ距離に P と Q、P と Q から同じ距離に R がある。三角形 OPR を、OR を折り目にして ${fold === 100 ? 'すっかり折り、P が Q に重なった' : `${fold}% まで折った`}図`} items={[
         arc(O, 4, -7, deg + 7, { c: 'soft', w: 1.3 }),
         ...[P, Q].map((p) => { const [o, r, from, to] = swing(p, R, 11); return arc(o, r, from, to, { c: 'soft', w: 1.3 }); }),
         seg(O, polar(O, 5.6, 0), { c: 'soft', dash: true, w: 1.3 }), poly([O, P, R], { c: 'red', dash: true, w: 1.3 }),
         seg(O, polar(O, 5.6, deg), { w: 2.4 }), seg(O, [now[0] * 1.4, now[1] * 1.4], { w: 2.4 }),
-        pt(polar(O, 5.6, deg), 'Y', { none: true, d: beside(Q, -12) }), pt([now[0] * 1.4, now[1] * 1.4], fold === 100 ? undefined : 'X', { none: true, d: beside(now, 12) }),
+        pt(polar(O, 5.6, deg), 'Y', { none: true, d: beside(Q, -12) }), pt([now[0] * 1.4, now[1] * 1.4], fold === 100 ? undefined : 'X', { none: true, d: beside(now, 12, 8) }),
         poly([O, Q, R], { c: 'blue', fill: 'blue' }),
         poly([O, now, R], { c: 'red', fill: 'red' }),
         seg(O, Q, { c: 'blue', ticks: 1 }), seg(Q, R, { c: 'blue', ticks: 2 }), seg(O, now, { c: 'red', ticks: fold === 50 ? 0 : 1 }), seg(now, R, { c: 'red', ticks: fold === 50 ? 0 : 2 }),

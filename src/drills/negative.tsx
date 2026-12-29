@@ -18,7 +18,7 @@ export default [
     const high = r.int(low + 2, 4, [0]);
     const [a, b] = r.shuffle([low, high]);
     const big = r.pick([true, false]);
-    return num(`数直線の点 A と点 B のうち、${big ? '大きい' : '小さい'}方の数は？`, big ? high : low, `数直線では、右にある数ほど大きくなります。A は ${n(a)}、B は ${n(b)} なので、${big ? '大きい' : '小さい'}方は ${n(big ? high : low)} です。`, { neg: true, fig: <NumLine from={-10} to={10} step={1} label={5} points={[[a, 'A'], [b, 'B']]} /> });
+    return num(`数直線の点 A と点 B のうち、${big ? '大きい' : '小さい'}ほうの数は？`, big ? high : low, `数直線では、右にある数ほど大きくなります。A は ${n(a)}、B は ${n(b)} なので、${big ? '大きい' : '小さい'}ほうは ${n(big ? high : low)} です。`, { neg: true, fig: <NumLine from={-10} to={10} step={1} label={5} points={[[a, 'A'], [b, 'B']]} /> });
   },
   // 絶対値は、0 からの距離
   (r) => {
@@ -47,10 +47,10 @@ export default [
   (r) => {
     const { ask, unit, base: bases } = r.pick(GOALS);
     const [base, mean] = [r.pick(bases), r.signed(4)];
-    const gaps = r.shuffle(r.pick([[-6, -2, 1, 3, 4], [-5, -3, 0, 2, 6], [-4, -1, 0, 2, 3], [-7, 1, 1, 2, 3], [-3, -2, -1, 1, 5]])).map((v) => v + mean);
-    return num(`${ask}は、${base} ${unit}です。表は、目標との差です。5 日間の平均は、1 日に何${unit}？`, base + mean, `差の平均は、$(${n(gaps[0])}${gaps.slice(1).map((v) => term(v)).join('')}) ÷ 5 = ${n(mean)}$。目標より ${Math.abs(mean)} ${unit}${mean > 0 ? '多い' : '少ない'}ので、$${base}${term(mean)} = ${base + mean}$`, {
+    const gaps = r.shuffle(r.pick([[-6, 1, 2, 3], [-5, -1, 2, 4], [-4, 0, 1, 3], [-3, -2, 1, 4], [-2, -1, 0, 3]])).map((v) => v + mean);
+    return num(`${ask}は、${base} ${unit}です。表は、目標との差です。4 日間の平均は、1 日に何${unit}？`, base + mean, `差の平均は、$(${n(gaps[0])}${gaps.slice(1).map((v) => term(v)).join('')}) ÷ 4 = ${n(mean)}$。目標より ${Math.abs(mean)} ${unit}${mean > 0 ? '多い' : '少ない'}ので、$${base}${term(mean)} = ${base + mean}$`, {
       unit,
-      fig: <Tab head={['曜日', '月', '火', '水', '木', '金']} rows={[[`差 (${unit})`, ...gaps.map((v) => (v > 0 ? `+${v}` : n(v)))]]} />,
+      fig: <Tab head={['曜日', '月', '火', '水', '木']} rows={[['差', ...gaps.map((v) => (v > 0 ? `+${v}` : n(v)))]]} label={`目標との差の表。単位は${unit}`} />,
     });
   },
 ] satisfies Drill;
