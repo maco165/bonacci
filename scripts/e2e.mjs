@@ -12,6 +12,10 @@ const browser = await chromium.launch();
 const failures = [];
 let checks = 0;
 
+const ready = () => !document.querySelector('[data-island]:not([data-ready])');
+/** 問題文へキーボードの位置が移るのを待つ。その前に打つと、Enter が答えの欄に届かない */
+const asked = (page) => page.waitForFunction(() => document.activeElement.matches('.q h2, .q h3'));
+
 /**
  * 1 つの場面。ページのエラーも、失敗として数える。書体は、大きさや位置を見る場面 (fonts: true) だけで読む。
  * Chromium は、上の高さが変わっても見ている所を保つ。その働きが無いブラウザーでの位置を見る場面では切る (keeps: false)
@@ -23,6 +27,12 @@ async function scene(name, { fonts = false, keeps = true, ...options }, run) {
   if (!keeps) await context.addInitScript(() => addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: '*{overflow-anchor:none}' }))));
   const page = await context.newPage();
   page.setDefaultTimeout(20000);
+  // ページを開き、動く部品が全部動き始めるのを待つ
+  const open = async (to) => {
+    const res = await page.goto(base + to);
+    await page.waitForFunction(ready);
+    return res;
+  };
   const ok = (what, got, want = true) => {
     checks++;
     if (JSON.stringify(got) !== JSON.stringify(want)) failures.push(`${name}: ${what}: ${JSON.stringify(got)} ではなく ${JSON.stringify(want)}`);
@@ -30,7 +40,7 @@ async function scene(name, { fonts = false, keeps = true, ...options }, run) {
   page.on('pageerror', (e) => failures.push(`${name}: エラー: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && !/fonts\.g|404/.test(m.text() + m.location().url) && failures.push(`${name}: エラー: ${m.text()}`));
   try {
-    await run(page, ok);
+    await run(page, ok, open);
   } catch (e) {
     failures.push(`${name}: 途中で止まった: ${e.message.split('\n')[0]}`);
   }
@@ -124,9 +134,9 @@ const jobs = [];
 
 // 195 は、スマホで 200% に拡大したときの幅。844×390 は、横向きのスマホ
 for (const [width, height] of [[195, 350], [320, 568], [390, 700], [768, 1024], [844, 390], [1280, 800]]) {
-  jobs.push(() => scene(`幅 ${width}`, { fonts: true, viewport: { width, height } }, async (page, ok) => {
+  jobs.push(() => scene(`幅 ${width}`, { fonts: true, viewport: { width, height } }, async (page, ok, open) => {
     for (const to of paths) {
-      await page.goto(base + to);
+      await open(to);
       const got = await page.evaluate(() => {
         const nav = document.querySelector('header nav');
         const box = nav.getBoundingClientRect();
@@ -149,17 +159,17 @@ for (const [width, height] of [[195, 350], [320, 568], [390, 700], [768, 1024], 
 }
 
 for (const [colorScheme, width] of [['light', 390], ['dark', 390], ['light', 1280], ['dark', 1280]]) {
-  jobs.push(() => scene(`文字と枠の濃さ (${colorScheme}、幅 ${width})`, { colorScheme, viewport: { width, height: 700 } }, async (page, ok) => {
+  jobs.push(() => scene(`文字と枠の濃さ (${colorScheme}、幅 ${width})`, { colorScheme, viewport: { width, height: 700 } }, async (page, ok, open) => {
     for (const to of paths) {
-      await page.goto(base + to);
+      await open(to);
       await page.keyboard.press('Tab'); // キーボードを使うと、枠が出るようになる
       ok(to || 'ホーム', await page.evaluate(faint), []);
     }
   }));
 }
 
-jobs.push(() => scene('ホームの最初の画面と羊', { fonts: true }, async (page, ok) => {
-  await page.goto(base);
+jobs.push(() => scene('ホームの最初の画面と羊', { fonts: true }, async (page, ok, open) => {
+  await open('');
   const notches = () => page.evaluate(() => [...document.querySelectorAll('.notch')].filter((e) => e.style.opacity === '1').length);
   const out = page.getByRole('button', { name: '羊を 1 匹出す' });
   ok('題・羊・ボタン・説明が、メニューの上に見える', [await page.evaluate(seen, 'h1'), await page.evaluate(seen, '.scene svg'), await page.evaluate(seen, '.ctl'), await page.evaluate(seen, '.say')], [true, true, true, true]);
@@ -183,8 +193,8 @@ jobs.push(() => scene('ホームの最初の画面と羊', { fonts: true }, asyn
 }));
 
 for (const [width, height] of [[320, 568], [667, 375], [844, 390], [840, 700], [768, 1024], [1920, 1080]]) {
-  jobs.push(() => scene(`ホームの最初の画面 (${width}×${height})`, { fonts: true, viewport: { width, height } }, async (page, ok) => {
-    await page.goto(base);
+  jobs.push(() => scene(`ホームの最初の画面 (${width}×${height})`, { fonts: true, viewport: { width, height } }, async (page, ok, open) => {
+    await open('');
     ok('羊の図とボタンが見える', [await page.evaluate(seen, '.scene svg'), await page.evaluate(seen, '.ctl')], [true, true]);
     ok('2 つの丘が、帯の両端まで届く', await page.evaluate(() => {
       const band = document.querySelector('.hero').getBoundingClientRect();
@@ -193,8 +203,8 @@ for (const [width, height] of [[320, 568], [667, 375], [844, 390], [840, 700], [
   }));
 }
 
-jobs.push(() => scene('4 つの書き方', {}, async (page, ok) => {
-  await page.goto(base + 'themes/tally/');
+jobs.push(() => scene('4 つの書き方', {}, async (page, ok, open) => {
+  await open('themes/tally/');
   const counts = () => page.locator('.cnt .num').allInnerTexts();
   await page.getByRole('button', { name: '999', exact: true }).click();
   ok('999', await counts(), ['999', '200', '27', '3']);
@@ -204,12 +214,13 @@ jobs.push(() => scene('4 つの書き方', {}, async (page, ok) => {
   ok('つまみで 132', [await counts(), await page.locator('.pick output').innerText()], [['132', '27', '6', '3'], '132']);
 }));
 
-jobs.push(() => scene('問題', {}, async (page, ok) => {
-  await page.goto(base + 'practice/');
+jobs.push(() => scene('問題', {}, async (page, ok, open) => {
+  await open('practice/');
   const go = async (name) => page.getByRole('button', { name, exact: true }).click();
   const next = async () => {
     await page.waitForFunction(() => document.activeElement.matches('.next')); // 答えたあと、次へのボタンに移る
     await page.locator('.next').click();
+    await asked(page);
   };
   await page.getByLabel('答え').fill('十七');
   await go('答える');
@@ -242,22 +253,22 @@ jobs.push(() => scene('JavaScript が遅れて届くとき', {}, async (page, ok
   await page.goto(base + 'practice/', { waitUntil: 'commit' });
   await page.getByLabel('答え').fill('17');
   arrive();
-  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(ready);
   await page.getByRole('button', { name: '答える' }).click();
   ok('届く前に打った答えも読む', await page.locator('.res').innerText().then((t) => t.split('\n')[0]), '正解です');
 }));
 
 /** 時計を止めて開く。ここからは、進めた分だけ時間がたつ (検査が遅れても、見せている図が消えない) */
-const freeze = async (page, to) => {
+const freeze = async (page, open, to) => {
   await page.clock.install({ time: 0 });
-  await page.goto(base + to);
+  await open(to);
   await page.clock.pauseAt(60000);
 };
 /** 図の線の数を数えて答える */
 const lines = (page) => page.evaluate(() => (document.querySelector('.stage path')?.getAttribute('d').match(/M/g) ?? []).length);
 
-jobs.push(() => scene('ひと目で (4 回)', {}, async (page, ok) => {
-  await freeze(page, 'readings/why-four/');
+jobs.push(() => scene('ひと目で (4 回)', {}, async (page, ok, open) => {
+  await freeze(page, open, 'readings/why-four/');
   for (const n of [3, 8, 4, 8]) {
     await page.locator('.flash button').click();
     ok('見せる本数', await lines(page), n);
@@ -267,8 +278,8 @@ jobs.push(() => scene('ひと目で (4 回)', {}, async (page, ok) => {
   ok('結果', await page.locator('.flash li').allInnerTexts(), ['3 本: 5 本と答えました', '8 本: 5 本と答えました', '4 本: 5 本と答えました', '8 本 (5 本の束つき): 5 本と答えました']);
 }));
 
-jobs.push(() => scene('ひと目で (見せる長さ)', {}, async (page, ok) => {
-  await freeze(page, 'practice/glance/');
+jobs.push(() => scene('ひと目で (見せる長さ)', {}, async (page, ok, open) => {
+  await freeze(page, open, 'practice/glance/');
   await page.getByRole('button', { name: '0.4 秒だけ見る' }).click();
   ok('押したら見える', (await lines(page)) > 0);
   await page.clock.runFor(380);
@@ -277,8 +288,8 @@ jobs.push(() => scene('ひと目で (見せる長さ)', {}, async (page, ok) => 
   ok('0.46 秒では消えている', [await lines(page), await page.locator('.stage').innerText()], [0, '何本ありましたか']);
 }));
 
-jobs.push(() => scene('ひと目で (16 回)', {}, async (page, ok) => {
-  await freeze(page, 'practice/glance/');
+jobs.push(() => scene('ひと目で (16 回)', {}, async (page, ok, open) => {
+  await freeze(page, open, 'practice/glance/');
   for (let i = 0; i < 16; i++) {
     await page.locator('.flash button').click();
     const n = await lines(page);
@@ -289,12 +300,13 @@ jobs.push(() => scene('ひと目で (16 回)', {}, async (page, ok) => {
   ok('本数ごとの当たり', await page.locator('.hits .hit').count(), 10);
 }));
 
-jobs.push(() => scene('書きかえ', {}, async (page, ok) => {
+jobs.push(() => scene('書きかえ', {}, async (page, ok, open) => {
   const read = { '刻み目を読む': (s) => s[1] * 5 + s[2], 'エジプトの数字を読む': (s) => s[1] * 100 + s[3] * 10 + s[5] };
   for (const name of ['刻み目を読む', 'エジプトの数字を読む', 'バビロニアの数字を読む', 'エジプトの数字で書く']) {
-    await page.goto(base + 'practice/rewrite/');
+    await open('practice/rewrite/');
     await page.getByRole('button', { name }).click();
     for (let i = 0; i < 10; i++) {
+      await asked(page);
       if (name === 'エジプトの数字で書く') {
         const n = Number(await page.locator('.q h2 .num').innerText());
         for (const v of [100, 10, 1]) for (let k = Math.floor(n / v) % 10; k > 0; k--) await page.getByRole('button', { name: `${v} を 1 つ足す` }).click();
@@ -313,8 +325,8 @@ jobs.push(() => scene('書きかえ', {}, async (page, ok) => {
   }
 }));
 
-jobs.push(() => scene('数の図鑑', { fonts: true }, async (page, ok) => {
-  await page.goto(base + 'numbers/');
+jobs.push(() => scene('数の図鑑', { fonts: true }, async (page, ok, open) => {
+  await open('numbers/');
   const cell = (n) => page.locator(`#n${n}`);
   const top = (n) => cell(n).evaluate((e) => Math.round(e.getBoundingClientRect().top));
   const shown = () => page.locator('.panel .lead b').innerText();
@@ -341,8 +353,8 @@ jobs.push(() => scene('数の図鑑', { fonts: true }, async (page, ok) => {
   }
 }));
 
-jobs.push(() => scene('数の図鑑で、上の説明が閉じるとき', { fonts: true, keeps: false }, async (page, ok) => {
-  await page.goto(base + 'numbers/');
+jobs.push(() => scene('数の図鑑で、上の説明が閉じるとき', { fonts: true, keeps: false }, async (page, ok, open) => {
+  await open('numbers/');
   // 閉じた分だけ戻せるように、先に下へ送っておく (ページの先頭では、戻す余地が無い)
   await page.locator('#n45').evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
   const top = () => page.locator('#n45').evaluate((e) => Math.round(e.getBoundingClientRect().top));
@@ -351,16 +363,16 @@ jobs.push(() => scene('数の図鑑で、上の説明が閉じるとき', { font
   ok('押した 45 の場所が動かない', [await page.locator('.panel .lead b').innerText(), Math.abs((await top()) - before) <= 1], ['45', true]);
 }));
 
-jobs.push(() => scene('図鑑の 60 へのリンク', { fonts: true, keeps: false }, async (page, ok) => {
-  await page.goto(base + 'readings/clock-60/');
+jobs.push(() => scene('図鑑の 60 へのリンク', { fonts: true, keeps: false }, async (page, ok, open) => {
+  await open('readings/clock-60/');
   await page.getByRole('link', { name: '60 を図鑑で引く' }).click();
   await page.waitForFunction(() => document.querySelector('.lead b')?.textContent === '60');
   await page.waitForTimeout(700);
   ok('60 が開いて、画面に見える', [await page.evaluate(seen, '#n60'), await page.evaluate(seen, '.lead b')], [true, true]);
 }));
 
-jobs.push(() => scene('図鑑を開いたまま # だけが変わるとき', { fonts: true, keeps: false, viewport: { width: 844, height: 390 } }, async (page, ok) => {
-  await page.goto(base + 'numbers/#n87');
+jobs.push(() => scene('図鑑を開いたまま # だけが変わるとき', { fonts: true, keeps: false, viewport: { width: 844, height: 390 } }, async (page, ok, open) => {
+  await open('numbers/#n87');
   for (const n of [3, 95, 12]) {
     await page.evaluate((v) => (location.hash = `#n${v}`), n);
     await page.waitForFunction((v) => document.querySelector('.lead b').textContent === `${v}`, n);
@@ -370,8 +382,8 @@ jobs.push(() => scene('図鑑を開いたまま # だけが変わるとき', { f
 }));
 
 for (const width of [320, 390, 840, 1280]) {
-  jobs.push(() => scene(`図鑑の説明 (幅 ${width})`, { fonts: true, viewport: { width, height: 800 } }, async (page, ok) => {
-    await page.goto(base + 'numbers/');
+  jobs.push(() => scene(`図鑑の説明 (幅 ${width})`, { fonts: true, viewport: { width, height: 800 } }, async (page, ok, open) => {
+    await open('numbers/');
     for (const n of [28, 59, 89, 97, 99, 100]) {
       await page.locator(`#n${n}`).click();
       ok(`${n} の図が切れず、文字が重ならない`, [await page.locator('.panel .lead b').innerText(), await page.evaluate(cut), await page.evaluate(piled)], [`${n}`, [], []]);
@@ -389,8 +401,8 @@ jobs.push(() => scene('JavaScript が動かないとき', { javaScriptEnabled: f
   ok('メニューで移れる', new URL(page.url()).pathname, '/bonacci/readings/');
 }));
 
-jobs.push(() => scene('無いページ', {}, async (page, ok) => {
-  const res = await page.goto(base + 'themes/nothing/here');
+jobs.push(() => scene('無いページ', {}, async (page, ok, open) => {
+  const res = await open('themes/nothing/here');
   ok('404 を返し、見た目も付いている', [res.status(), await page.locator('h1').innerText(), await page.evaluate(() => getComputedStyle(document.querySelector('header')).backgroundColor)], [404, 'ページが見つかりません', 'rgb(35, 64, 184)']);
   await page.getByRole('link', { name: 'ホームへ' }).click();
   ok('ホームへ戻れる', new URL(page.url()).pathname, '/bonacci/');

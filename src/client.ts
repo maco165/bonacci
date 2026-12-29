@@ -7,5 +7,6 @@ const parts = import.meta.glob<{ default: ComponentType<any> }>('./islands/*.tsx
 for (const el of document.querySelectorAll<HTMLElement>('[data-island]')) {
   parts[`./islands/${el.dataset.island}.tsx`]().then(({ default: Part }) => {
     hydrate(h(Root.Provider, { value: document.documentElement.dataset.root!, children: h(Part, JSON.parse(el.dataset.props!)) }), el);
+    el.dataset.ready = ''; // 動き始めた印。ブラウザーの検査は、これを待ってから押す
   });
 }
