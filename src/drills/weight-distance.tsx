@@ -41,7 +41,7 @@ export default [
     const [big, small] = r.pick([['km', 'm'], ['kg', 'g']]);
     if (r.int(1, 4) === 1) return num(`${k} t は何 kg？`, k * 1000, `1 t は 1000 kg です。${k} t は 1000 kg が ${k} つなので、${k * 1000} kg です。`, { unit: 'kg' });
     return r.pick([true, false])
-      ? num(`${k} ${big} ${m} ${small}は何 ${small}？`, v, `1 ${big} は 1000 ${small} なので、${k} ${big} は ${k * 1000} ${small} です。$${k * 1000} + ${m} = ${v}$`, { unit: small })
+      ? num(`${k} ${big} ${m} ${small} は何 ${small}？`, v, `1 ${big} は 1000 ${small} なので、${k} ${big} は ${k * 1000} ${small} です。$${k * 1000} + ${m} = ${v}$`, { unit: small })
       : num(`${v} ${small} は何 ${big} 何 ${small}？`, [k, m], `1000 ${small} が 1 ${big} です。${v} は、1000 が ${k} つと ${m} なので、${k} ${big} ${m} ${small} です。`, { parts: [['', big], ['', small]] });
   },
   // はかりを読む
@@ -49,7 +49,7 @@ export default [
     const [max, step, big] = r.pick([[1000, 10, 100], [2000, 20, 200], [4000, 50, 500]]);
     const [part, k] = [r.int(0, max / big - 1), r.int(1, big / step - 1)];
     const g = part * big + k * step;
-    return num('はかりの針が指す重さは何 g？', g, `字の付いた目もりは ${big} g ごとで、その間が ${big / step} に分かれているので、1 目もりは ${step} g です。${part * big} g から ${k} 目もり進んで、${g} g です。`, { unit: 'g', fig: <Dial g={g} max={max} step={step} big={big} /> });
+    return num('はかりの針が指す重さは何 g？', g, `字の付いた目もりは ${big} g ごとで、その間が ${big / step} に分かれているので、1 目もりは ${step} g です。${part ? '' : 'いちばん上の '}${part * big} g から ${k} 目もり進んで、${g} g です。`, { unit: 'g', fig: <Dial g={g} max={max} step={step} big={big} /> });
   },
   // 道のりを足す
   (r) => {

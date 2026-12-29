@@ -20,7 +20,7 @@ function Balls({ count, wide }: { count: number; wide: number }) {
 const Chain = ({ count, radius }: { count: number; radius: number }) => (
   <Geo
     max={170}
-    box={[-1, -1, count, 1]}
+    box={[-1.15, -1, count + 0.15, 1]}
     label={`半径 ${radius} cm の円が ${count} つ、横に重なって並ぶ。どの円も、となりの円の中心を通る。アは左の端、イは右の端`}
     items={[
       ...range(0, count - 1).map((i) => circ([i, 0], 1, { c: 'blue' })),
