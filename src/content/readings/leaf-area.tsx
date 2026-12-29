@@ -9,7 +9,7 @@ const short = (v: number) => +v.toFixed(1);
 const rows = [[2, '2 cm'], [1, '1 cm'], [0.5, '5 mm'], [0.25, '2.5 mm']].map(([s, name]) => { const { low, gap } = areas(s as number); return [name, short(low), short(low + gap), short(gap)]; });
 
 export default {
-  lead: '方眼にのせて、ますを数えます。全部入るますは 1 つ分、一部だけ入るますは半分と数えます。ますを細かくするほど、本当の面積に近い数になります。',
+  lead: '方眼にのせて、ますを数えます。全部入るますは 1 つ分、一部だけ入るますは半分と数えます。ますを細かくするほど、本当の面積とのずれを小さくおさえられます。',
   body: [
     h('本当の面積は、2 つの数の間'),
     `葉を、1 ますが 1 cm² の方眼にのせます。全部入るます (青) は ${full} 個なので、葉の面積は ${full} cm² より大きいはずです。一部だけ入るます (赤) は ${part} 個です。`,
