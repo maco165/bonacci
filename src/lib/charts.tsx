@@ -56,6 +56,31 @@ export function Bars({ data, hi, names, untold, h = 170, ...axis }: Axis & { dat
   );
 }
 
+/** パレート図。多い順に並べた棒と、左からの割合の合計の折れ線。左の目もり (数) と右の目もり (%) は、同じ線を使う */
+export function Pareto({ rows, unit, h = 170 }: { rows: [string, number][]; unit: string; h?: number }) {
+  const total = rows.reduce((s, [, v]) => s + v, 0);
+  const end = RIGHT - 40;
+  const slot = (end - LEFT) / rows.length;
+  const x = (i: number) => r1(LEFT + slot * (i + 0.5));
+  const y = (v: number) => r1(TOP + h - (v / total) * h);
+  const sums = rows.map((_, i) => rows.slice(0, i + 1).reduce((s, [, v]) => s + v, 0));
+  return (
+    <Svg h={TOP + h + 26} label={`パレート図。棒は、多い順に${rows.map(([name, v]) => `${name} ${amount(v, unit)}`).join('、')}。割合の合計の折れ線は、左から ${sums.map((v) => `${num((v / total) * 100)}%`).join('、')}`}>
+      {range(0, 5).map((k) => <g key={k}><path d={`M${LEFT} ${y((total * k) / 5)}H${end}`} stroke={C.line} stroke-width="1.500" /><Tx x={LEFT - 6} y={y((total * k) / 5) + 4.500} s={num((total * k) / 5)} at="end" size={13} c="soft" /><Tx x={end + 6} y={y((total * k) / 5) + 4.500} s={`${k * 20}%`} at="start" size={13} c="soft" /></g>)}
+      <Tx x={LEFT - 6} y={12} s={`(${unit})`} at="end" size={12} c="soft" />
+      {rows.map(([name, v], i) => (
+        <g key={name}>
+          <rect x={r1(x(i) - slot * 0.32)} y={y(v)} width={r1(slot * 0.64)} height={r1(TOP + h - y(v))} fill={C.blue} />
+          <Tx x={x(i)} y={TOP + h + 18} s={name} size={Math.min(13, (slot / name.length) * 0.920)} />
+        </g>
+      ))}
+      <path d={`M${LEFT} ${TOP - 6}V${TOP + h}H${end}V${TOP - 6}`} stroke={C.ink} stroke-width="1.500" fill="none" />
+      <path d={`M${sums.map((v, i) => `${x(i)} ${y(v)}`).join('L')}`} fill="none" stroke={C.red} stroke-width="2.500" stroke-linejoin="round" />
+      {sums.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="4.500" fill={C.red} stroke={C.face} stroke-width="1.500" />)}
+    </Svg>
+  );
+}
+
 /** 折れ線グラフ。線が 2 本からは、右の端に名前が付く */
 export function Lines({ x, series, h = 170, ...axis }: Axis & { x: (string | number)[]; series: { name?: string; values: number[] }[]; h?: number }) {
   const a = yAxis(axis, h);
@@ -231,7 +256,7 @@ export function Boxes({ rows, ...rule }: Rule & { rows: { name?: string; five: [
   );
 }
 
-/** 数直線。points は [値, 名前, 白丸か]、spans は [左の端, 右の端, 左が白丸か, 右が白丸か]。端に null を書くと、先へ続く矢印。name は、「数直線」を習う前の学年で使う呼び方 */
+/** 数直線。points は [値, 名前, 空いた丸か]、spans は [左の端, 右の端, 左が空いた丸か, 右が空いた丸か]。端に null を書くと、先へ続く矢印。name は、「数直線」を習う前の学年で使う呼び方 */
 export function NumLine({ points = [], spans = [], name: what = '数直線', fmt, ...rule }: Rule & { points?: [number, string?, boolean?][]; spans?: [number | null, number | null, boolean?, boolean?][]; name?: string; fmt?: (v: number) => string }) {
   const y = spans.length ? 52 : points.some((p) => p[1]) ? 38 : 20;
   const { from, to, step, label = step, unit = '' } = rule;
@@ -244,7 +269,7 @@ export function NumLine({ points = [], spans = [], name: what = '数直線', fmt
     const ticks = Math.round((v - left) / step);
     return every > 1 && ticks ? `${num(left)} から右へ ${ticks} 目もり` : num(v);
   });
-  const end = (v: number, open?: boolean) => `${at(v)} の${open ? '白丸' : '黒丸'}`;
+  const end = (v: number, open?: boolean) => `${at(v)} の${open ? '空いた丸' : '塗った丸'}`;
   const say = [
     `${what}。${num(from)} から ${amount(to, unit)} まで`,
     every > 1 ? `${amount(label, unit)}ごとに数字があって、その間は ${every} 目もり` : `1 目もり ${amount(step, unit)}`,
@@ -275,7 +300,7 @@ export function Scatter({ points, x, y, xname, yname, xstep, ystep, line }: { po
   const px = (v: number) => r1(LEFT + ((v - x[0]) / (x[1] - x[0])) * (RIGHT - LEFT - 6));
   const py = (v: number) => r1(TOP + h - ((v - y[0]) / (y[1] - y[0])) * h);
   return (
-    <Svg h={TOP + h + 40} label={`散布図。横は${xname}、縦は${yname}。点は ${points.length} 個`}>
+    <Svg h={TOP + h + 40} label={`散布図。横は${xname}、縦は${yname}。点は ${points.length} 個で、(横, 縦) は、${[...points].sort((p, q) => p[0] - q[0] || p[1] - q[1]).map(([a, b]) => `(${num(a)}, ${num(b)})`).join('、')}`}>
       {range(x[0], x[1], xstep).map((v) => <g key={v}><path d={`M${px(v)} ${TOP}v${h}`} stroke={C.line} /><Tx x={px(v)} y={TOP + h + 17} s={num(v)} size={12.500} c="soft" /></g>)}
       {range(y[0], y[1], ystep).map((v) => <g key={v}><path d={`M${LEFT} ${py(v)}H${RIGHT - 6}`} stroke={C.line} /><Tx x={LEFT - 6} y={py(v) + 4.500} s={num(v)} at="end" size={12.500} c="soft" /></g>)}
       <path d={`M${LEFT} ${TOP}v${h}H${RIGHT - 6}`} fill="none" stroke={C.ink} stroke-width="1.500" />
@@ -374,6 +399,8 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
   const crossed = (side: 1 | -1, below: 1 | -1) => lines.some((pts) => pts.some(([a, b]) => { const [dx, dy] = [(X(a) - X(0)) * side, (Y(b) - Y(0)) * below]; return dx > 3 && dx < size + 5 && dy > 2 && dy < size + 4; }));
   const right = crossed(-1, 1) && !crossed(1, 1);
   const up = crossed(-1, 1) && crossed(1, 1) && !crossed(-1, -1) && ys.every(([v]) => v < 0 || Y(0) - Y(v) > size + 8);
+  // x 軸の −1 が、左下の O とくっついて −10 に見えるときは、−1 の字を書かない
+  const stuck = (v: number, s: string) => v < 0 && x[0] <= 0 && y[0] <= 0 && !right && !up && X(0) - X(v) < (plain(s).length * size * 0.62) / 2 + size * 1.500;
   return (
     <Svg w={W} h={H} label={g.label}>
       {gx > 0 && range(Math.ceil(x[0] / gx) * gx, x[1], gx).map((v) => <path key={v} d={`M${X(v)} ${Y(y[0])}V${Y(y[1])}`} stroke={C.line} stroke-width="0.900" />)}
@@ -414,7 +441,7 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
         );
       })}
       {/* 軸の字は、曲線が横切っても読めるように、曲線より上に描く */}
-      {xs.map(([v, s]) => <Tx key={v} x={X(v)} y={Y(oy) + size + 3} s={s} size={size} halo />)}
+      {xs.map(([v, s]) => !stuck(v, s) && <Tx key={v} x={X(v)} y={Y(oy) + size + 3} s={s} size={size} halo />)}
       {ys.map(([v, s]) => <Tx key={v} x={X(ox) - 6} y={Y(v) + 4.500} s={s} at="end" size={size} halo />)}
       {x[0] <= 0 && y[0] <= 0 && <Tx x={X(0) + (right ? 5 : -5)} y={Y(0) + (up ? -5 : size + 1)} s={g.zero ? '0' : '$O$'} at={right ? 'start' : 'end'} size={size} halo />}
       <Tx x={X(x[1]) + 6} y={Y(oy) - 8} s={names[0]} at="end" size={size + 1} halo /><Tx x={X(ox) + 7} y={Y(y[1]) + 1} s={names[1]} at="start" size={size + 1} halo />

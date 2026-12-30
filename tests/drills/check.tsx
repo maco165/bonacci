@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import '../../src/content/open';
 import { UNIT } from '../../src/content/units';
 import DrillPart from '../../src/islands/Drill';
+import type { Curve } from '../../src/lib/charts';
 import { answer, gcd, graphsOf, isGraph, judge, makeSet, rand, type Drill, type Q } from '../../src/lib/drill';
 import { plain, T } from '../../src/lib/math';
 import { num } from '../../src/lib/svg';
@@ -21,6 +22,12 @@ const show = (s: string) => renderToString(<T s={s} />);
 const face = (q: Q) => JSON.stringify([q.ask, q.fig?.props, q.t === 'look' ? q.opts.map((o) => JSON.stringify(o.props)).sort() : q.t === 'pick' ? [...q.opts].sort() : 0]);
 /** 計算や書き方のまちがいで出る字。前後の文も返す */
 const odd = (seen: string) => { const m = /NaN|undefined|Infinity|\[object|\$/.exec(seen); return m && seen.slice(Math.max(m.index - 80, 0), m.index + 40); };
+/** 線が、格子の点 (x, y) を通るか。媒介変数の線と、点を囲む小さい円は、細かく刻んで近さで見る */
+const meets = (c: Curve, x: number, y: number) => {
+  if ('f' in c) return Math.abs(c.f(x) - y) < 1e-6;
+  const [from, to] = c.t;
+  return Array.from({ length: 401 }, (_, i) => c.p(from + ((to - from) * i) / 400)).some(([a, b]) => Math.hypot(a - x, b - y) < 0.3);
+};
 
 function check(q: Q, draw: boolean) {
   expect([q.ask, q.why].flatMap(broken)).toEqual([]);
@@ -62,7 +69,7 @@ function check(q: Q, draw: boolean) {
     expect(hits.length, `${q.ask}: 打てる点が足りない`).toBeGreaterThanOrEqual(q.need);
     expect(hits.length).toBeLessThan(all.length / 3);
     // 答え合わせで見せる線が、正しい点を通る
-    for (const [x, y] of hits) expect(q.show.some((c) => ('f' in c ? Math.abs(c.f(x) - y) < 1e-6 : true)), `${q.ask}: 見せる線が (${x}, ${y}) を通らない`).toBe(true);
+    for (const [x, y] of hits) expect(q.show.some((c) => meets(c, x, y)), `${q.ask}: 見せる線が (${x}, ${y}) を通らない`).toBe(true);
   } else {
     expect(q.ans.length).toBe(q.names.length);
     for (const v of q.ans) expect(v >= 0 && v <= q.max && Number.isInteger(+(v / q.step).toFixed(6)), `${q.ask}: ${v} の高さにできない`).toBe(true);

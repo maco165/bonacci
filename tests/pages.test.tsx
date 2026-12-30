@@ -5,7 +5,7 @@ import { FILES, SOURCES, type Source } from '../src/content/sources';
 import { STORIES } from '../src/content/stories';
 import { BONE, BONE_TOTAL, CLOCK, CLOCK_SECONDS, ERAS, since, SPANS } from '../src/content/tally';
 import { GRADES } from '../src/content/curriculum';
-import { DOCS, isOpen, OLDER, OPEN, PUBLIC, titleOf, unitsOf } from '../src/content/open';
+import { DOCS, isOpen, OLDER, OPEN, titleOf, unitsOf } from '../src/content/open';
 import { UNITS } from '../src/content/units';
 import { DRILLS } from '../src/islands';
 import { plain as words } from '../src/lib/math';
@@ -88,6 +88,9 @@ describe('サイト全体', () => {
   it('題と説明が、ページごとに違う', () => {
     for (const key of ['path', 'title', 'description'] as const) expect(PAGES.map((p) => p[key]).filter((v, i, all) => all.indexOf(v) !== i)).toEqual([]);
   });
+  it('題の数字や記号と、日本語の間が空いている', () => {
+    expect(PAGES.map((p) => p.title).filter((t) => /[\w)²][ぁ-んァ-ヶ一-龥]|[ぁ-んァ-ヶ一-龥][\w(]/.test(t))).toEqual([]);
+  });
   it('数の図鑑の話に、行き先がある', () => {
     // 開くまで HTML に出ないので、ページごとのリンクの検査では見えない
     for (const [n, { to }] of Object.entries(STORIES)) {
@@ -99,7 +102,7 @@ describe('サイト全体', () => {
   });
   it('使っていない出典が無い', () => {
     const all = Object.values(html).join('');
-    // まだ公開していない学校の読み物は、ページが無いので、本文の印を見る
+    // まだ開いていない読み物は、ページが無いので、本文の印を見る
     const marks = JSON.stringify([...DOCS.values()].map((d) => [d.lead, d.body.map((b) => (typeof b === 'object' && 'fig' in b ? b.cap : b))]));
     for (const [id, s] of Object.entries(SOURCES)) expect(all.includes(`<a href="${s.url}">`) || marks.includes(`[^${id}]`), id).toBe(true);
   });
@@ -146,13 +149,13 @@ describe('練習と読み物のつながり', () => {
   it('読み物には、対応する練習が 1 つはある', () => {
     for (const id of DOCS.keys()) expect(unitsOf(id).some((u) => `./drills/${u.id}.tsx` in DRILLS), `${id}: 対応する練習のファイルが無い`).toBe(true);
   });
-  it('公開した学校の単元が全部開いていて、README の数と合う', () => {
-    const mine = UNITS.filter((u) => !u.path && PUBLIC.some((school) => school === GRADES.find((g) => g.id === u.grade)?.school));
+  it('学校の単元が全部開いていて、README の数と合う', () => {
+    const mine = UNITS.filter((u) => GRADES.some((g) => g.id === u.grade));
     expect(mine.filter((u) => !isOpen(u.id)).map((u) => u.id)).toEqual([]);
     expect(mine.flatMap((u) => u.read).filter((id) => !DOCS.has(id) && !OLDER.includes(id))).toEqual([]);
     expect(/の (\d+) 単元/.exec(readFileSync('README.md', 'utf-8'))![1]).toBe(`${OPEN.length}`);
   });
-  it('まだ公開していない学校の単元と読み物には、ページも、リンクも無い', () => {
+  it('まだ開いていない単元と読み物には、ページも、リンクも無い', () => {
     const shut = UNITS.filter((u) => !isOpen(u.id) && !u.path);
     for (const u of shut) expect(`practice/${u.id}/` in html, u.id).toBe(false);
     for (const id of DOCS.keys()) if (!unitsOf(id).some((u) => isOpen(u.id))) expect(`readings/${id}/` in html, id).toBe(false);

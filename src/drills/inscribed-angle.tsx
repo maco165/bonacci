@@ -13,7 +13,7 @@ const X = { name: '$x$', c: 'blue' as const, n: 2 };
 export default [
   // 中心角と円周角
   (r) => {
-    const half = r.int(6, 16) * 5; // 円周角
+    const half = r.int(7, 16) * 5; // 円周角。30° だと、P の角の字が O の字に重なる
     const [a, b, p] = [270 - half, 270 + half, 90 + r.pick([-30, -20, 0, 20, 30])];
     const up = r.pick([true, false]); // 円周角を求めるか
     return num('図の $∠x$ は何度？ 点 $O$ は円の中心です。', up ? half : half * 2, up ? `円周角は、同じ弧に対する中心角の半分です。$${half * 2} ÷ 2 = ${half}$` : `中心角は、同じ弧に対する円周角の 2 倍です。$${half} × 2 = ${half * 2}$`, {

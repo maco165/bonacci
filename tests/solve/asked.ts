@@ -23,7 +23,7 @@ export type Asked = {
   figs: Shown[];
 };
 
-export const numbers = (s: string) => [...s.replaceAll(',', '').matchAll(/(?<![\d)a-z] ?)−?\d+(?:\.\d+)?|\d+(?:\.\d+)?/g)].map((m) => Number(m[0].replace('−', '-')));
+export const numbers = (s: string) => [...s.replace(/(?<=\d),(?=\d{3})/g, '').matchAll(/(?<![\d)a-z] ?)−?\d+(?:\.\d+)?|\d+(?:\.\d+)?/g)].map((m) => Number(m[0].replace('−', '-')));
 
 /** 書き出した HTML から、読み上げの説明を取り出す */
 const spoken = (v: VNode) => [...renderToString(v).matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1].replaceAll('&lt;', '<').replaceAll('&quot;', '"').replaceAll('&amp;', '&')).join(' / ');

@@ -2,7 +2,6 @@
 import { DRILLS } from '../islands';
 import { names, plain } from '../lib/math';
 import type { Doc } from '../lib/reading';
-import { GRADES, SCHOOLS } from './curriculum';
 import { UNIT, UNITS, type Unit } from './units';
 
 const files = import.meta.glob<{ default: Doc }>('./readings/*.tsx', { eager: true });
@@ -10,10 +9,8 @@ export const DOCS = new Map(Object.entries(files).map(([file, mod]) => [/([\w-]+
 /** 前から別の形で書いてある読み物 (src/views/readings/) */
 export const OLDER = ['why-four', 'clock-60', 'fibonacci'];
 
-/** 公開した学校。ほかの学校の単元は、ファイルがあっても「これから」のままにする */
-export const PUBLIC: (typeof SCHOOLS)[number][] = ['小学校', '中学校'];
 /** 練習と読み物がそろっている単元。学ぶ順 */
-export const OPEN: Unit[] = UNITS.filter((u) => PUBLIC.some((school) => school === GRADES.find((g) => g.id === u.grade)?.school) && DRILLS[`./drills/${u.id}.tsx`] && u.read.some((id) => DOCS.has(id) || OLDER.includes(id)));
+export const OPEN: Unit[] = UNITS.filter((u) => DRILLS[`./drills/${u.id}.tsx`] && u.read.some((id) => DOCS.has(id) || OLDER.includes(id)));
 /** ページのある読み物 */
 export const READS = [...DOCS.keys()].filter((id) => OPEN.some((u) => u.read.includes(id)));
 const hasReading = (id: string) => READS.includes(id) || OLDER.includes(id);
@@ -24,8 +21,8 @@ export const pathOf = (u: Unit): string | null => {
   if (reading && !hasReading(reading)) return null;
   return u.path ?? (isOpen(u.id) ? `practice/${u.id}/` : null);
 };
-/** その読み物で分かる単元 */
-export const unitsOf = (reading: string) => UNITS.filter((u) => u.read.includes(reading));
+/** その読み物で分かる単元。その読み物を 1 本目に結んでいる単元が先 */
+export const unitsOf = (reading: string) => UNITS.filter((u) => u.read.includes(reading)).sort((a, b) => a.read.indexOf(reading) - b.read.indexOf(reading));
 /** 読み物の題。書いていなければ、最初の単元の問い */
 export const titleOf = (reading: string) => {
   const title = DOCS.get(reading)?.title ?? unitsOf(reading)[0]?.ask;
