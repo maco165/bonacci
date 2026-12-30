@@ -1,4 +1,4 @@
-import { Hist, Lines } from '../lib/charts';
+import { DotPlot, Hist, Lines } from '../lib/charts';
 import { n, num, pick, type Drill, type Rand } from '../lib/drill';
 import { Tab } from '../lib/shapes';
 import { range, tidy } from '../lib/svg';
@@ -29,8 +29,15 @@ export default [
       parts: [['階級の幅', unit], ['度数', '人']], fig: <Hist from={from} width={width} counts={counts} xunit={unit} {...axis} />,
     });
   },
-  // 最頻値を、階級値で答える
+  // 最頻値を、階級値で答える。3 回に 1 回は、範囲を求める
   (r) => {
+    if (r.int(0, 2) === 0) {
+      const [low, high] = [r.int(1, 4), r.int(7, 10)];
+      const values = [low, high, ...Array.from({ length: 8 }, () => r.int(low, high))];
+      return num('図は、10 人の小テストの点数です。点数の範囲は？', high - low, `範囲は、いちばん大きい値から、いちばん小さい値を引いた数です。$${high} − ${low} = ${high - low}$ 点。データの広がりを、1 つの数で表します。`, {
+        unit: '点', fig: <DotPlot values={values} from={0} to={10} step={1} unit="点" />,
+      });
+    }
     const [[name, unit, from, width], { counts, top }] = [r.pick(TOPICS), hill(r)];
     const [a, b] = [from + top * width, from + (top + 1) * width];
     return num(`図は、あるクラスの${name}です。最頻値を、階級値で答えてください。`, (a + b) / 2, `度数がいちばん大きいのは、${of(a, unit)}以上 ${of(b, unit)}未満の階級です。階級値は、その階級の真ん中の値なので、$(${a} + ${b}) ÷ 2 = ${n((a + b) / 2)}$ ${unit}。`, {

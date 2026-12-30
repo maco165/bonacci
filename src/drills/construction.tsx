@@ -42,8 +42,20 @@ export default [
       fig: <Construct kind={kind} v={kind === 'angle' ? r.pick([50, 60, 70, 80, 90, 100]) : r.pick([5, 6])} turn={r.pick([-15, 0, 15])} label={label} />,
     });
   },
-  // 垂直二等分線の上の点は、両端から同じ距離
+  // 垂直二等分線の上の点は、両端から同じ距離。3 回に 1 回は、円の弦で同じことを見る
   (r) => {
+    if (r.int(0, 2) === 0) {
+      const [half, far, long] = r.pick([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [9, 12, 15], [12, 9, 15]]);
+      const [O, A, B, M]: P2[] = [[0, 0], [-half, -far], [half, -far], [0, -far]];
+      const e = long * 0.08;
+      return num('円 O の周の上に、2 点 A、B があります。O から弦 AB に垂直な線を引き、AB との交点を M としました。AB と OB の長さは？', [half * 2, long], `円周の 2 点を結ぶ線分を、弦といいます。半径なので、OB は OA と等しく ${long} cm です。O は A と B から同じ距離にあるので、OM は AB の垂直二等分線です。$${half} × 2 = ${half * 2}$ cm`, {
+        parts: [['AB', 'cm'], ['OB', 'cm']],
+        fig: <Geo box={[-long - e, -long - e, long + e, long + e]} max={270} label={`円 O の中に、弦 AB がある。O から AB に垂直に下ろした線と、AB との交点が M。OA は ${long} cm、AM は ${half} cm`} items={[
+          circ(O, long, { c: 'ink' }), seg(O, M, { c: 'red' }), seg(A, M, { w: 2.4, name: `${half} cm`, side: -1 }), seg(M, B, { w: 2.4 }), seg(O, A, { c: 'blue', name: `${long} cm`, side: 1 }), seg(O, B, { c: 'blue' }),
+          pt(O, 'O', { d: [0, 13] }), pt(A, 'A', { d: [-12, -8] }), pt(B, 'B', { d: [12, -8] }), pt(M, 'M', { d: [12, 11] }),
+        ]} />,
+      });
+    }
     const am = r.int(3, 6);
     const pa = am + r.int(1, 4);
     const high = Math.sqrt(pa ** 2 - am ** 2);
