@@ -34,6 +34,6 @@ export default [
     const p = r.int(1, 3);
     const c = r.signed(9);
     const [max, min] = [2 * p ** 3 + c, -2 * p ** 3 + c];
-    return num(`$f(x) = ${expr([1, 0, -3 * p * p, c])}$ の極大値と極小値は？`, [max, min], `$f′(x) = 3x^2 − ${3 * p * p} = 3(x + ${p})(x − ${p})$ の符号を見ると、$f(x)$ は $x = −${p}$ まで増え、$x = ${p}$ まで減り、そのあと増えます。だから、$x = −${p}$ で極大、$x = ${p}$ で極小です。$f(−${p}) = ${n(max)}$, $f(${p}) = ${n(min)}$`, { neg: true, parts: [['極大値'], ['極小値']] });
+    return num(`$f(x) = ${expr([1, 0, -3 * p * p, c])}$ の極大値と極小値は？`, [max, min], `$f′(x) = 3x^2 − ${3 * p * p} = 3(x + ${p})(x − ${p})$ です。この符号から、$f(x)$ は $x = −${p}$ まで増え、$x = ${p}$ まで減り、そのあと増えます。極大値は $f(−${p}) = ${n(max)}$、極小値は $f(${p}) = ${n(min)}$`, { neg: true, parts: [['極大値'], ['極小値']] });
   },
 ] satisfies Drill;

@@ -18,7 +18,7 @@ export default [
     const a = r.signed(4);
     const inner = `x ${a < 0 ? '−' : '+'} ${Math.abs(a)}`;
     const sq = (v: number) => (v < 0 ? `(${n(v)})` : `${v}`);
-    return num(`$(${inner})^3$ を展開すると？`, [3 * a, 3 * a * a, a ** 3], `$(x + a)^3 = x^3 + 3ax^2 + 3a^2x + a^3$ で、$a = ${n(a)}$ です。$3 × ${sq(a)} = ${n(3 * a)}$、$3 × ${sq(a)}^2 = ${3 * a * a}$、$${sq(a)}^3 = ${n(a ** 3)}$ なので、$${expr([1, 3 * a, 3 * a * a, a ** 3])}$`, { neg: true, parts: [['$x^3 +$', '$x^2 +$'], ['', '$x +$'], ['']] });
+    return num(`$(${inner})^3$ を展開すると？`, [3 * a, 3 * a * a, a ** 3], `$(x + a)^3 = x^3 + 3ax^2 + 3a^2x + a^3$ で、$a = ${n(a)}$ です。$3 × ${sq(a)} = ${n(3 * a)}$、$3 × ${sq(a)}^2 = ${3 * a * a}$、$${sq(a)}^3 = ${n(a ** 3)}$ です。合わせると、$${expr([1, 3 * a, 3 * a * a, a ** 3])}$`, { neg: true, parts: [['$x^3 +$', '$x^2 +$'], ['', '$x +$'], ['']] });
   },
   // 二項定理の係数
   (r) => {
@@ -63,7 +63,7 @@ export default [
     const [k, edge] = [r.int(2, 9), r.pick([true, false])];
     const [w, h] = [1.35 * k, k / 1.35];
     const area = k * k;
-    return num(edge ? `面積が ${area} cm² の長方形で、まわりの長さがいちばん短いのは何 cm？` : `面積が ${area} の長方形で、たて $x$ と横 $y$ の和 $x + y$ の最小値は？`, edge ? 4 * k : 2 * k, `$x > 0$, $y > 0$ なので、相加平均と相乗平均の関係から $x + y ≥ 2√{xy} = 2√{${area}} = ${2 * k}$ です。$x = y = ${k}$ の正方形のとき、いちばん小さくなります。${edge ? `まわりの長さは $2 × ${2 * k} = ${4 * k}$ cm` : `最小値は ${2 * k}`}`, {
+    return num(edge ? `面積が ${area} cm² の長方形で、まわりの長さがいちばん短いのは何 cm？` : `面積が ${area} の長方形で、たて $x$ と横 $y$ の和 $x + y$ の最小値は？`, edge ? 4 * k : 2 * k, `$x$ も $y$ も正の数なので、相加平均と相乗平均の関係が使えます。$x + y ≥ 2√{xy} = 2√{${area}} = ${2 * k}$ で、$x = y = ${k}$ の正方形のとき、いちばん小さくなります。${edge ? `まわりの長さは $2 × ${2 * k} = ${4 * k}$ cm` : `最小値は ${2 * k}`}`, {
       ...(edge ? { unit: 'cm' } : {}),
       fig: <Geo box={[0, 0, w, h]} max={170} label={`たて x、横 y、面積 ${area} の長方形`} items={[poly([[0, 0], [w, 0], [w, h], [0, h]], { fill: 'blue', c: 'blue' }), seg([0, 0], [w, 0], { name: '$y$', c: 'blue' }), seg([0, h], [0, 0], { name: '$x$', c: 'blue' }), txt([w / 2, h / 2], `面積 ${area}`)]} />,
     });

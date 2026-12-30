@@ -43,7 +43,7 @@ export default [
     const [a, R] = [r.signed(3), r.int(1, 3)];
     const [turn, big] = [a > 0 ? 2.200 : 0.950, 2 * R];
     const [A, P]: P2[] = [[2 * a, 0], [big * Math.cos(turn), big * Math.sin(turn)]];
-    return num(`点 $P$ が円 $x^2 + y^2 = ${big * big}$ の上を動きます。$A${at(A)}$ と $P$ の中点 $M$ がえがく円の、中心の $x$ 座標と半径は？`, [a, R], `$P(s, t)$, $M(x, y)$ とすると、$x = ${fr(`s${term(2 * a)}`, 2)}$, $y = ${fr('t', 2)}$ なので、$s = 2x${term(-2 * a)}$, $t = 2y$。$s^2 + t^2 = ${big * big}$ に入れると、$(x${term(-a)})^2 + y^2 = ${R * R}$ です。中心の $x$ 座標は ${n(a)}、半径は ${R}`, {
+    return num(`点 $P$ が円 $x^2 + y^2 = ${big * big}$ の上を動きます。$A${at(A)}$ と $P$ の中点 $M$ がえがく円の、中心の $x$ 座標と半径は？`, [a, R], `$P(s, t)$, $M(x, y)$ とすると、$x = ${fr(`s${term(2 * a)}`, 2)}$, $y = ${fr('t', 2)}$ です。$s = 2x${term(-2 * a)}$, $t = 2y$ を $s^2 + t^2 = ${big * big}$ に入れて、$(x${term(-a)})^2 + y^2 = ${R * R}$ です。中心の $x$ 座標は ${n(a)}、半径は ${R}`, {
       neg: true, parts: [['中心の $x$ 座標は'], ['半径は']],
       fig: <Plane x={[-9, 9]} y={[-6.500, 6.500]} num={0} grid={0} curves={[ring(big)]} segs={[{ a: A, b: P, c: 'soft' }]} points={[{ at: A, name: '$A$', c: 'ink', d: [0, 6] }, { at: P, name: '$P$', c: 'blue', d: [a > 0 ? -8 : 8, -6] }, { at: [(A[0] + P[0]) / 2, P[1] / 2], name: '$M$', d: [a > 0 ? 8 : -8, -6] }]} label="原点を中心とする円の上の点 $P$ と、$x$ 軸の上の点 $A$ を結び、その中点に $M$ がある図" />,
     });

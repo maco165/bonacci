@@ -35,7 +35,7 @@ export default [
     const [B, P] = inside ? [go(m + k), go(m)] : [go(Math.abs(m - k)), go(m > k ? m : -m)];
     const [a, by] = inside ? [`${k}`, `${m} + ${k}`] : [`(−${k})`, `${m} − ${k}`];
     const sum = (i: 0 | 1) => fr(`${a} × ${par(A[i])} + ${m} × ${par(B[i])}`, by);
-    return num(`$A${at(A)}$, $B${at(B)}$ を結ぶ線分を、$${m} : ${k}$ に${inside ? '内分' : '外分'}する点の座標は？`, P, `$A$ の座標に ${inside ? k : `−${k}`}、$B$ の座標に ${m} を掛けて足し、$${by}$ で割ります。$x = ${sum(0)} = ${n(P[0])}$, $y = ${sum(1)} = ${n(P[1])}$`, { neg: true, parts: [['$x =$'], ['$y =$']] });
+    return num(`$A${at(A)}$, $B${at(B)}$ を結ぶ線分を、$${m} : ${k}$ に${inside ? '内分' : '外分'}する点の座標は？`, P, `$A$ の座標に ${inside ? k : `−${k}`}、$B$ の座標に ${m} を掛けて足し、$${by}$ で割ります。$x = ${sum(0)} = ${n(P[0])}$ です。同じように、$y = ${sum(1)} = ${n(P[1])}$`, { neg: true, parts: [['$x =$'], ['$y =$']] });
   },
   // 平行な直線と、垂直な直線をかく
   (r) => {

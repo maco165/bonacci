@@ -33,7 +33,7 @@ export default [
     const a2 = next(a, 1);
     const a3 = next(a2, 2);
     const a4 = next(a3, 3);
-    return num(`$a_1 = ${a}$, $a_{n+1} = ${times ? `${co(p)}a_n` : `a_n${term(p, 'n')}`}${term(q)}$ のとき、$a_4$ の値は？`, a4, `前の項から、順に決めていきます。$a_2 = ${say(a, 1)} = ${n(a2)}$、$a_3 = ${say(a2, 2)} = ${n(a3)}$、$a_4 = ${say(a3, 3)} = ${n(a4)}$`, { neg: true });
+    return num(`$a_1 = ${a}$, $a_{n+1} = ${times ? `${co(p)}a_n` : `a_n${term(p, 'n')}`}${term(q)}$ のとき、$a_4$ の値は？`, a4, `前の項から、順に決めていきます。$a_2 = ${say(a, 1)} = ${n(a2)}$、$a_3 = ${say(a2, 2)} = ${n(a3)}$ です。だから、$a_4 = ${say(a3, 3)} = ${n(a4)}$`, { neg: true });
   },
   // 一般項を選ぶ
   (r) => {
@@ -42,7 +42,7 @@ export default [
     const c = r.int(1 - k, 4, [0]);
     const [a, q] = [k + c, c - p * c];
     const form = (m: number, e: string, v: number) => `$a_n = ${m === 1 ? '' : `${m} × `}${p}^${e}${term(v)}$`;
-    return pick(`$a_1 = ${a}$, $a_{n+1} = ${p}a_n${term(q)}$ で決まる数列の一般項は？`, [form(k, '{n−1}', c), form(k, 'n', c), form(a, '{n−1}', 0), form(a, '{n−1}', q)], `$a_{n+1}$ も $a_n$ も $x$ と置いた $x = ${p}x${term(q)}$ を解くと、$x = ${n(c)}$ です。もとの式の両辺から ${n(c)} を引くと $a_{n+1}${term(-c)} = ${p}(a_n${term(-c)})$ となり、$a_n${term(-c)}$ は初項 ${k}、公比 ${p} の等比数列です。だから、${form(k, '{n−1}', c)}`);
+    return pick(`$a_1 = ${a}$, $a_{n+1} = ${p}a_n${term(q)}$ で決まる数列の一般項は？`, [form(k, '{n−1}', c), form(k, 'n', c), form(a, '{n−1}', 0), form(a, '{n−1}', q)], `$a_{n+1}$ も $a_n$ も $x$ と置いた $x = ${p}x${term(q)}$ を解くと、$x = ${n(c)}$ です。もとの式の両辺から ${n(c)} を引くと、$a_{n+1}${term(-c)} = ${p}(a_n${term(-c)})$ です。$a_n${term(-c)}$ は初項 ${k}、公比 ${p} の等比数列なので、${form(k, '{n−1}', c)}`);
   },
   // 場面を、漸化式にする
   (r) => {
@@ -64,7 +64,7 @@ export default [
     const s = r.pick(SUMS);
     const math = (v: string) => `$${v}$`;
     if (r.pick([true, false])) return pick(`$${s.left} = ${s.right}$ を、数学的帰納法で示します。$n = k$ の式の両辺に、何を足すと $n = k + 1$ の左辺になる？`, [s.next, ...s.notNext].map(math), `$n = k$ の左辺は、$k$ 番目の項までの和です。$n = k + 1$ の左辺にするには、$k + 1$ 番目の項の $${s.next}$ を足します。`);
-    return pick(`$${s.left} = ${s.right}$ を、数学的帰納法で示します。$n = k + 1$ のときの右辺は？`, [s.goal, ...s.notGoal].map(math), `右辺の $n$ を、全部 $k + 1$ に置きかえます。$n = k + 1$ のときの右辺は $${s.goal}$ なので、左辺がこれと等しくなることを示します。`);
+    return pick(`$${s.left} = ${s.right}$ を、数学的帰納法で示します。$n = k + 1$ のときの右辺は？`, [s.goal, ...s.notGoal].map(math), `右辺の $n$ を、全部 $k + 1$ に置きかえます。$n = k + 1$ のときの右辺は $${s.goal}$ です。左辺がこれと等しくなることを示します。`);
   },
   // 2 つの条件から、どの番号まで言えるか
   (r) => {

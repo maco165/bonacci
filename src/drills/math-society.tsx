@@ -70,6 +70,6 @@ export default [
     }
     const [i, lg] = r.pick([[5, 0.0223], [10, 0.0458], [15, 0.0706], [20, 0.0969], [30, 0.1549]]);
     const [rate, need] = [tidy(1 - i / 100), 0.301 / lg];
-    return num(`例として、値段が毎年 ${i}% ずつ下がる中古の車があります。初めて元の半分より安くなるのは何年後？ $log_{10} 2 = 0.3010$, $log_{10} ${rate} = −${lg.toFixed(4)}$ とします。`, Math.floor(need) + 1, `$${rate}^n < ${fr(1, 2)}$ の両辺の対数を取ると、$−${lg.toFixed(4)}n < −0.3010$ です。負の数で割ると不等号の向きが変わり、$n > 0.3010 ÷ ${lg.toFixed(4)} ≒ ${need.toFixed(1)}$ なので、初めて半分より安くなるのは ${Math.floor(need) + 1} 年後です。`, { unit: '年後' });
+    return num(`例として、値段が毎年 ${i}% ずつ下がる中古の車があります。初めて元の半分より安くなるのは何年後？ $log_{10} 2 = 0.3010$, $log_{10} ${rate} = −${lg.toFixed(4)}$ とします。`, Math.floor(need) + 1, `$${rate}^n < ${fr(1, 2)}$ の両辺の対数を取ると、$−${lg.toFixed(4)}n < −0.3010$ です。負の数で割ると不等号の向きが変わり、$n > 0.3010 ÷ ${lg.toFixed(4)} ≒ ${need.toFixed(1)}$ です。初めて半分より安くなるのは ${Math.floor(need) + 1} 年後です。`, { unit: '年後' });
   },
 ] satisfies Drill;

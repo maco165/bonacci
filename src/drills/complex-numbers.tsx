@@ -14,7 +14,7 @@ export default [
     const [p, q] = [a * c - b * d, a * d + b * c];
     if (r.pick([true, false])) return num(`$(${z(a, b)})(${z(c, d)})$ を $a + bi$ の形にすると、$a$ と $b$ は？`, [p, q], `文字の式のように展開して、$i^2$ を −1 に置きかえます。$${n(a * c)}${term(q, 'i')}${term(b * d, 'i^2')} = ${z(p, q)}$ なので、$a = ${n(p)}$, $b = ${n(q)}$`, { neg: true, parts: [['$a =$'], ['$b =$']] });
     const size = c * c + d * d;
-    return num(`$${fr(z(p, q), z(c, d))}$ を $a + bi$ の形にすると、$a$ と $b$ は？`, [a, b], `分母と分子に、符号を変えた $${z(c, -d)}$ を掛けます。分母は $${c}^2 + ${Math.abs(d)}^2 = ${size}$ になり、$${fr(z(a * size, b * size), size)} = ${z(a, b)}$ なので、$a = ${n(a)}$, $b = ${n(b)}$`, { neg: true, parts: [['$a =$'], ['$b =$']] });
+    return num(`$${fr(z(p, q), z(c, d))}$ を $a + bi$ の形にすると、$a$ と $b$ は？`, [a, b], `分母と分子に、符号を変えた $${z(c, -d)}$ を掛けます。分母は $${c}^2 + ${Math.abs(d)}^2 = ${size}$ になります。$${fr(z(a * size, b * size), size)} = ${z(a, b)}$ なので、$a = ${n(a)}$, $b = ${n(b)}$`, { neg: true, parts: [['$a =$'], ['$b =$']] });
   },
   // 判別式と解の種類
   (r) => {
@@ -42,7 +42,7 @@ export default [
     const size = p * p + q * q;
     const rest = expr([1, -2 * p, size]);
     const by = `x${term(-root)}`;
-    return num(`図は $y = f(x)$ のグラフで、$f(x) = ${expr([1, -(root + 2 * p), size + 2 * p * root, -root * size])}$ です。$f(x) = 0$ の虚数解を $p ± qi$ ($q > 0$) とすると、$p$ と $q$ は？`, [p, q], `グラフから $f(${n(root)}) = 0$ なので、$f(x)$ は $${by}$ で割り切れます (因数定理)。$(${by})(${rest}) = 0$ となり、$${rest} = 0$ を解くと $x = ${p ? `${n(p)} ± ` : '±'}${q === 1 ? '' : q}i$ です。$p = ${n(p)}$, $q = ${q}$`, {
+    return num(`図は $y = f(x)$ のグラフで、$f(x) = ${expr([1, -(root + 2 * p), size + 2 * p * root, -root * size])}$ です。$f(x) = 0$ の虚数解を $p ± qi$ ($q > 0$) とすると、$p$ と $q$ は？`, [p, q], `グラフから $f(${n(root)}) = 0$ なので、$f(x)$ は $${by}$ で割り切れます (因数定理)。$(${by})(${rest}) = 0$ となります。$${rest} = 0$ を解くと $x = ${p ? `${n(p)} ± ` : '±'}${q === 1 ? '' : q}i$ なので、$p = ${n(p)}$, $q = ${q}$`, {
       neg: true, parts: [['$p =$'], ['$q =$']],
       fig: <Plane x={[-4, 4]} y={[-25, 25]} h={210} num={1} yt={[]} grid={[1, 5]} curves={[{ f: (x) => (x - root) * ((x - p) ** 2 + q * q), c: 'blue' }]} points={[{ at: [root, 0] }]} label={`3 次関数 $y = f(x)$ のグラフ。$x$ 軸とは $x = ${n(root)}$ の 1 点だけで交わる`} />,
     });
