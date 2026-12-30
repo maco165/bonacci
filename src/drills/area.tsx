@@ -20,7 +20,7 @@ export default [
     const b = r.int(5, 12);
     const a = r.int(3, 11, [b]);
     const up = r.pick([true, false]);
-    return num(`長方形の面積は ${a * b} cm² です。□ に入る数は？`, up ? a : b, `たて × 横 = 面積 なので、わかっている辺の長さで割ります。$${a * b} ÷ ${up ? b : a} = ${up ? a : b}$`, { fig: <Geo box={[-b * EDGE, 0, b, a]} max={200} label={`面積が ${a * b} cm² の長方形。${up ? `横は ${b} cm、たては □ cm` : `たては ${a} cm、横は □ cm`}`} items={[poly(box(b, a), { c: 'blue', fill: 'blue' }), txt([b / 2, a / 2], `${a * b} cm²`, { bold: true }), seg([0, a], [0, 0], { c: 'blue', name: `${up ? '□' : a} cm` }), seg([0, 0], [b, 0], { c: 'blue', name: `${up ? b : '□'} cm` })]} /> });
+    return num(`長方形の面積は ${a * b} cm² です。□ に入る数は？`, up ? a : b, `たて × 横 = 面積 なので、分かっている辺の長さで割ります。$${a * b} ÷ ${up ? b : a} = ${up ? a : b}$`, { fig: <Geo box={[-b * EDGE, 0, b, a]} max={200} label={`面積が ${a * b} cm² の長方形。${up ? `横は ${b} cm、たては □ cm` : `たては ${a} cm、横は □ cm`}`} items={[poly(box(b, a), { c: 'blue', fill: 'blue' }), txt([b / 2, a / 2], `${a * b} cm²`, { bold: true }), seg([0, a], [0, 0], { c: 'blue', name: `${up ? '□' : a} cm` }), seg([0, 0], [b, 0], { c: 'blue', name: `${up ? b : '□'} cm` })]} /> });
   },
   // でこぼこの形は、分けるか引く
   (r) => {
@@ -56,6 +56,6 @@ export default [
     const half = r.int(6, 9);
     const gaps = r.some(4, 0, 4).sort((p, q) => p - q);
     const sizes = gaps.map((d): P2 => [half - d, half + d]);
-    return look(`まわりの長さは、どれも ${half * 4} cm です。面積がいちばん大きい長方形は？`, sizes.map(([a, b]) => <Geo key={a} w={190} box={[0, 0, 13, half]} label={`たて ${a} cm、横 ${b} cm の長方形`} items={[poly(box(b, a), { c: 'blue', fill: 'blue' }), txt([b / 2, a / 2], `${a} × ${b}`, { size: 17 })]} />), `面積は、${sizes.map(([a, b]) => `$${a} × ${b} = ${a * b}$`).join('、')} (cm²) です。まわりが同じなら、たてと横の差が小さいほど、面積は大きくなっています。`);
+    return look(`まわりの長さは、どれも ${half * 4} cm です。面積がいちばん大きいのは？`, sizes.map(([a, b]) => <Geo key={a} w={190} box={[0, 0, 13, half]} label={`たて ${a} cm、横 ${b} cm の${a === b ? '正方形' : '長方形'}`} items={[poly(box(b, a), { c: 'blue', fill: 'blue' }), txt([b / 2, a / 2], `${a} × ${b}`, { size: 17 })]} />), `面積は、${sizes.map(([a, b]) => `$${a} × ${b} = ${a * b}$`).join('、')} (cm²) です。まわりが同じなら、たてと横の差が小さいほど、面積は大きくなっています。`);
   },
 ] satisfies Drill;

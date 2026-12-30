@@ -64,12 +64,12 @@ export default [
     if (cube) return num(`1 辺が ${a} cm の立方体を、ひごで作ります。ひごは、全部で何 cm 要る？`, a * 12, `立方体の辺は 12 本で、長さはどれも同じです。$${a} × 12 = ${a * 12}$`, { unit: 'cm', fig: <Solid kind="box" size={[a, a, a]} names={[`${a} cm`]} label={`1 辺が ${a} cm の立方体`} /> });
     return num('この直方体を、ひごで作ります。ひごは、全部で何 cm 要る？', (a + b + c) * 4, `直方体の辺は 12 本で、同じ長さの辺が 4 本ずつあります。$(${a} + ${b} + ${c}) × 4 = ${(a + b + c) * 4}$`, { unit: 'cm', fig: <Solid kind="box" size={[a, b, c]} names={[`${a} cm`, `${b} cm`, `${c} cm`]} label={`たて ${b} cm、横 ${a} cm、高さ ${c} cm の直方体`} /> });
   },
-  // 辺と辺の、平行と垂直
+  // 辺と辺の、平行と垂直。離れた辺まで数えないように、垂直は「交わる」辺だけを聞く
   (r) => {
     const e = r.pick(EDGES);
     const para = r.pick([true, false]);
     const list = EDGES.filter((v) => v !== e && (para ? v.way === e.way : v.way !== e.way && [...v.name].some((k) => e.name.includes(k)))).map((v) => v.name);
-    return num(`辺 ${e.name} に${para ? '平行' : '垂直'}な辺は、いくつある？`, list.length, para
+    return num(`辺 ${e.name} ${para ? 'に平行な' : 'と垂直に交わる'}辺は、いくつある？`, list.length, para
       ? `直方体では、同じ向きの辺が 4 つずつあり、たがいに平行です。辺 ${e.name} と平行なのは、辺 ${list.join('、辺 ')} の ${list.length} つです。`
       : `辺 ${e.name} の両はしの頂点で、2 つずつの辺が垂直に交わります。辺 ${list.join('、辺 ')} の ${list.length} つです。`, { unit: 'つ', fig: <Box size={sizeOf(r)} /> });
   },
