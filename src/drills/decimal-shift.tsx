@@ -11,7 +11,7 @@ export default [
     const [d, k] = [[r.int(1, 9), r.int(1, 9), r.int(1, 9)], r.int(1, 3)];
     const v = d[0] * 100 + d[1] * 10 + d[2];
     const [times, ans] = [10 ** k, (v * 10 ** k) / 100];
-    return num(`${n(v / 100)} を ${times} 倍した数は？`, ans, `${times} 倍すると、どの数字も左へ ${k} けた動きます。${k === 3 ? '空いた一の位には 0 を書きます。' : ''}$${n(v / 100)} × ${times} = ${n(ans)}$`, {
+    return num(`${n(v / 100)} を ${times} 倍した数は？`, ans, `${times} 倍すると、どの数字も左へ ${k} けた動きます。小数点は、右へ ${k} けた移ったように見えます。${k === 3 ? '空いた一の位には 0 を書きます。' : ''}$${n(v / 100)} × ${times} = ${n(ans)}$`, {
       fig: <Tab head={['', '千', '百', '十', '一', TENTH, HUNDREDTH]} rows={[['もとの数', '', '', '', ...d]]} label={`位の表。もとの数は、一の位が ${d[0]}、10 分の 1 の位が ${d[1]}、100 分の 1 の位が ${d[2]}`} />,
     });
   },
@@ -19,7 +19,7 @@ export default [
   (r) => {
     const [v, k] = [r.int(12, 987, Array.from({ length: 98 }, (_, i) => (i + 1) * 10)), r.int(1, 2)];
     const times = 10 ** k;
-    return num(`${n(v / 10)} を ${k === 1 ? TENTH : HUNDREDTH} にした数は？`, v / 10 / times, `${times} で割るのと同じです。どの数字も右へ ${k} けた動きます。$${n(v / 10)} ÷ ${times} = ${n(v / 10 / times)}$`);
+    return num(`${n(v / 10)} を ${k === 1 ? TENTH : HUNDREDTH} にした数は？`, v / 10 / times, `${times} で割るのと同じです。どの数字も右へ ${k} けた動きます。小数点は、左へ ${k} けた移ったように見えます。$${n(v / 10)} ÷ ${times} = ${n(v / 10 / times)}$`);
   },
   // 2 つの数を見て、何倍したかを当てる
   (r) => {

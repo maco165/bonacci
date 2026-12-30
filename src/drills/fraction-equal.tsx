@@ -39,7 +39,7 @@ export default [
     const b = r.int(3, 9);
     const a = r.pick(range(1, b - 1).filter((v) => gcd(v, b) === 1));
     const { ask, unit } = r.pick(SHARED);
-    return frac(`${ask(a, b)}分数で答えます。`, [a, b], `わり算の答えは、割られる数を分子、割る数を分母にした分数で表せます。$${a} ÷ ${b} = ${fr(a, b)}$ ${unit}`);
+    return frac(`${ask(a, b)} 分数で答えます。`, [a, b], `わり算の答えは、割られる数を分子、割る数を分母にした分数で表せます。$${a} ÷ ${b} = ${fr(a, b)}$ ${unit}`);
   },
   // 小数から分数へ
   (r) => {
