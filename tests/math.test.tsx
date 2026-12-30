@@ -59,6 +59,7 @@ test('変数は斜体、数と関数の名前は立てる', () => {
 test('数と単位、lim とその相手の間では、行を折らない', () => {
   expect(html('調べました。16 時は 8 kg で、x が 3 から 6 まで')).toBe('調べました。16\u00a0時は 8\u00a0kg で、x が 3\u00a0から 6\u00a0まで');
   expect(html('1 + 2 は 3、A 4 枚')).toBe('1 + 2\u00a0は 3、A 4\u00a0枚');
+  expect(html('何 % 増えれば、長さは何 cm？')).toBe('何\u00a0% 増えれば、長さは何\u00a0cm？');
   expect(html('$lim_{n→∞} {n|n + 1} + 1$')).toMatch(/<\/sub>\u00a0<span class="fr">/);
 });
 
