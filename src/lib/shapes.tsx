@@ -324,9 +324,10 @@ export function Protractor({ deg }: { deg: number }) {
     <Svg h={176} label={`分度器。数字は 10 度ごとで、その間は 10 目もり。角の 1 つの辺は 0、もう 1 つの辺は ${past(Math.floor(deg / 10) * 10, deg % 10)}`}>
       <path d={`M${at(0, 138)}A138 138 0 0 0 ${at(180, 138)}z`} fill={C.bone} stroke="#8a734b" />
       {range(0, 180).map((d) => <path key={d} d={`M${at(d, d % 10 ? (d % 5 ? 131 : 127) : 122)}L${at(d, 137)}`} stroke="#14172b" stroke-width={d % 10 ? 0.600 : 1.300} />)}
-      {range(0, 180, 10).map((d) => { const [x, y] = at(d, 111).split(' ').map(Number); return <text key={d} class="tx" x={x} y={y + 4} text-anchor="middle" font-size="11" fill="#14172b">{d}</text>; })}
       <path d={`M${at(0, 150)}L170 160L${at(deg, 150)}`} fill="none" stroke="#c92d14" stroke-width="3" stroke-linejoin="round" />
       <path d={`M${at(0, 34)}A34 34 0 0 0 ${at(deg, 34)}`} fill="none" stroke="#c92d14" stroke-width="1.800" />
+      {/* 数字は赤い線より後に、板の色のふちを付けて描く。0 と 180 は底の線の上に置く (下だと、板の外で地の色に消える) */}
+      {range(0, 180, 10).map((d) => { const [x, y] = at(d, 111).split(' ').map(Number); return <text key={d} class="tx" x={x} y={y + (d % 180 ? 4 : -4)} text-anchor="middle" font-size="11" fill="#14172b" stroke={C.bone} stroke-width="3" paint-order="stroke">{d}</text>; })}
     </Svg>
   );
 }

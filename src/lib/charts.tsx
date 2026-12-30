@@ -366,6 +366,13 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
   const [ox, oy] = [Math.min(Math.max(0, x[0]), x[1]), Math.min(Math.max(0, y[0]), y[1])];
   const size = small ? 15 : 13;
   const cells = small ? 26 : 60;
+  const drawn = curves.map((c) => (
+    'f' in c ? range(0, 240).map((k): P2 => { const v = (c.from ?? x[0]) + (((c.to ?? x[1]) - (c.from ?? x[0])) * k) / 240; return [v, c.f(v)]; }) : range(0, 240).map((k) => c.p(c.t[0] + ((c.t[1] - c.t[0]) * k) / 240))
+  ));
+  // 原点の字は左下に置く。曲線や線がそこを通り、右下があいていれば、右下に置く
+  const lines = [...drawn, ...segs.map(({ a, b }) => range(0, 60).map((k): P2 => [a[0] + ((b[0] - a[0]) * k) / 60, a[1] + ((b[1] - a[1]) * k) / 60]))];
+  const crossed = (side: 1 | -1) => lines.some((pts) => pts.some(([a, b]) => { const [dx, dy] = [(X(a) - X(0)) * side, Y(b) - Y(0)]; return dx > 3 && dx < size + 5 && dy > 2 && dy < size + 4; }));
+  const right = crossed(-1) && !crossed(1);
   return (
     <Svg w={W} h={H} label={g.label}>
       {gx > 0 && range(Math.ceil(x[0] / gx) * gx, x[1], gx).map((v) => <path key={v} d={`M${X(v)} ${Y(y[0])}V${Y(y[1])}`} stroke={C.line} stroke-width="0.900" />)}
@@ -388,10 +395,10 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
       <path d={`M${X(x[0]) - 4} ${Y(oy)}H${X(x[1]) + 8}l-6-3.500m6 3.500l-6 3.500M${X(ox)} ${Y(y[0]) + 4}V${Y(y[1]) - 8}l-3.500 6m3.500-6l3.500 6`} fill="none" stroke={C.ink} stroke-width="1.300" />
       {xs.map(([v, s]) => <g key={v}><path d={`M${X(v)} ${Y(oy) - 3}v6`} stroke={C.ink} /><Tx x={X(v)} y={Y(oy) + size + 3} s={s} size={size} halo /></g>)}
       {ys.map(([v, s]) => <g key={v}><path d={`M${X(ox) - 3} ${Y(v)}h6`} stroke={C.ink} /><Tx x={X(ox) - 6} y={Y(v) + 4.500} s={s} at="end" size={size} halo /></g>)}
-      {x[0] <= 0 && y[0] <= 0 && <Tx x={X(0) - 5} y={Y(0) + size + 1} s={g.zero ? '0' : '$O$'} at="end" size={size} halo />}
+      {x[0] <= 0 && y[0] <= 0 && <Tx x={X(0) + (right ? 5 : -5)} y={Y(0) + size + 1} s={g.zero ? '0' : '$O$'} at={right ? 'start' : 'end'} size={size} halo />}
       <Tx x={X(x[1]) + 6} y={Y(oy) - 8} s={names[0]} at="end" size={size + 1} halo /><Tx x={X(ox) + 7} y={Y(y[1]) + 1} s={names[1]} at="start" size={size + 1} halo />
       {curves.map((c, i) => {
-        const pts = 'f' in c ? range(0, 240).map((k): P2 => { const v = (c.from ?? x[0]) + (((c.to ?? x[1]) - (c.from ?? x[0])) * k) / 240; return [v, c.f(v)]; }) : range(0, 240).map((k) => c.p(c.t[0] + ((c.t[1] - c.t[0]) * k) / 240));
+        const pts = drawn[i];
         const color = c.c ?? TURNS[i % 5];
         // 名前は、図の中に入る点のうち、at にいちばん近い所に付ける
         const want = (c.at ?? 0.9) * 240;

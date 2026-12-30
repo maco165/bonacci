@@ -163,7 +163,7 @@ export default {
 | `Hist` ヒストグラム | `from={10} width={5} counts={[2, 5, 3]} xunit="m" max step minor hi poly`。poly で度数分布多角形 |
 | `DotPlot` ドットプロット | `values={[3, 5, 5]} from={0} to={10} step={1} unit="点"` |
 | `Boxes` 箱ひげ図 | `rows={[{ name, five: [最小, Q1, 中央, Q3, 最大] }]} from to step label unit`。label は字の付く間隔 |
-| `NumLine` 数直線 | `from to step label points={[[値, '名前', 白丸か], …]} spans={[[左, 右, 左が白丸か, 右が白丸か], …]} fmt`。spans の端が null なら、先へ続く |
+| `NumLine` 数直線 | `from to step label points={[[値, '名前', 白丸か], …]} spans={[[左, 右, 左が白丸か, 右が白丸か], …]} name fmt`。spans の端が null なら、先へ続く。「数直線」を習う前は `name="数の線"`。fmt (読み上げの言い方) は、目もりの上に無い点だけに使う |
 | `Scatter` 散布図 | `points={[[1, 2], …]} x={[0, 10]} y={[0, 10]} xstep ystep xname yname line={(x) => …}` |
 | `Plane` 座標平面 | `x={[-5, 5]} y={[-5, 5]} curves points segs fill region polys label small zero`。小学校の単元では `zero` を付ける。下を参照 |
 
