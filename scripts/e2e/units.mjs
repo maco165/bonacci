@@ -173,6 +173,20 @@ if (drawn) {
   });
 }
 
+const joined = OPEN.flatMap(({ id }) => { const at = setOf(id).findIndex((q) => q.line); return at < 0 ? [] : [{ id, at }]; })[0];
+if (joined) {
+  scene('折れ線の点を合わせると、線がつながる', { still: true }, async (page, ok, open) => {
+    await open(`practice/${joined.id}/`);
+    const set = setOf(joined.id);
+    for (let i = 0; i < joined.at; i++) { await solve(page, set[i]); await page.locator('.go-next').click(); await asked(page); }
+    const q = set[joined.at];
+    await solve(page, q);
+    // 青い線は打った点、赤い線は答え。合っていれば、同じ形になる
+    const lines = await page.locator('.pad svg > path[fill=none][stroke-width="2.6"]').evaluateAll((els) => els.map((e) => e.getAttribute('d')));
+    ok('正解で、2 本の線が重なる', [await page.locator('.res b').innerText(), lines.length, lines[0] === lines[1], lines[0].split('L').length], ['正解です', 2, true, q.ans.length]);
+  });
+}
+
 const dotted = OPEN.flatMap(({ id }) => { const at = setOf(id).findIndex((q) => q.t === 'plot'); return at < 0 ? [] : [{ id, at }]; })[0];
 if (dotted) {
   scene('点を、キーボードで打つ', { still: true }, async (page, ok, open) => {
