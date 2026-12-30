@@ -1,7 +1,7 @@
 // 練習の問題。単元ごとの作り方は src/drills/<単元>.tsx に書く
 import type { VNode } from 'preact';
 import { Band, Bars, Boxes, DotPlot, Hist, Lines, NumLine, Pics, Pie, Plane, Scatter, type Curve, type P2 } from './charts';
-import { num as show } from './svg';
+import { num as show, range } from './svg';
 
 type Base = {
   /** 問いの文。$…$ で式を書ける */
@@ -14,8 +14,8 @@ export type Num = Base & { t: 'num'; ans: number[]; unit?: string; parts?: [stri
 export type Frac = Base & { t: 'frac'; ans: [number, number]; neg?: boolean };
 export type Pick = Base & { t: 'pick'; opts: string[]; ans: number };
 export type Look = Base & { t: 'look'; opts: VNode[]; ans: number };
-export type Plot = Base & { t: 'plot'; x: P2; y: P2; need: number; on: (x: number, y: number) => boolean; show: Curve[] };
-export type Rods = Base & { t: 'rods'; names: string[]; ans: number[]; max: number; step: number; unit?: string };
+export type Plot = Base & { t: 'plot'; x: P2; y: P2; need: number; on: (x: number, y: number) => boolean; show: Curve[]; zero?: boolean };
+export type Rods = Base & { t: 'rods'; names: string[]; ans: number[]; max: number; step: number; unit?: string; line?: boolean };
 export type Q = Num | Frac | Pick | Look | Plot | Rods;
 /** 問題を 1 つ作る。呼ぶたびに、ちがう数にする */
 export type Maker = (r: Rand) => Q;
@@ -34,9 +34,9 @@ export const pick = (ask: string, opts: (string | number)[], why: string, more: 
 /** 図から選ぶ。先頭が正解 */
 export const look = (ask: string, opts: VNode[], why: string, more: More = {}): Look => ({ t: 'look', ask, opts, ans: 0, why, ...more });
 /** 座標平面に点を打つ。need 個の点が、全部 on に合えば正解。need が 2 なら、2 点を通る直線を引く。show は答え合わせで見せるグラフ */
-export const plot = (ask: string, at: Pick2<Plot, 'x' | 'y' | 'need' | 'on' | 'show'>, why: string, more: More = {}): Plot => ({ t: 'plot', ask, why, ...at, ...more });
+export const plot = (ask: string, at: Pick2<Plot, 'x' | 'y' | 'need' | 'on' | 'show' | 'zero'>, why: string, more: More = {}): Plot => ({ t: 'plot', ask, why, ...at, ...more });
 /** 棒の高さを合わせて、棒グラフを作る */
-export const rods = (ask: string, at: Pick2<Rods, 'names' | 'ans' | 'max' | 'step' | 'unit'>, why: string, more: More = {}): Rods => ({ t: 'rods', ask, why, ...at, ...more });
+export const rods = (ask: string, at: Pick2<Rods, 'names' | 'ans' | 'max' | 'step' | 'unit' | 'line'>, why: string, more: More = {}): Rods => ({ t: 'rods', ask, why, ...at, ...more });
 type Pick2<T, K extends keyof T> = { [P in K]: T[P] };
 
 /** 乱数。同じ種からは、同じ問題ができる */
@@ -152,14 +152,25 @@ export function judge(q: Num | Frac, typed: string[]): boolean | string {
   return !Number.isInteger(a) || !Number.isInteger(b) || gcd(a, b) > 1 ? '大きさは合っています。もっと約分できます。' : true;
 }
 const isMath = (s: string) => /^(\$[^$]*\$)?$/.test(s);
+/** 後ろに文字が続く欄か。1x は x と書くが、1 : 3 や 1 < x の 1 は残す */
+const letter = (after: string) => /^\$[a-zπ√(]/i.test(after);
 /** 欄が 2 つ以上ある答え。前後の字が全部式なら、1 つの式にまとめる (y = □x + □ → y = 3x − 2) */
 const joined = (parts: [string, string?][], ans: number[]) => {
   const all = parts.map(([a, b = ''], i) => [a, show(ans[i]), b]);
   if (parts.length > 1 && parts.every(([a, b = '']) => isMath(a) && isMath(b))) {
-    const math = all.map(([a, v, b], i) => `${i ? (a ? ', ' : ' ') : ''}${a.replaceAll('$', '')} ${b && v === '1' ? '' : b && v === '−1' ? '−' : v}${b.replaceAll('$', '')}`.trimEnd()).join('');
+    const math = all.map(([a, v, b], i) => `${i ? (a ? ', ' : ' ') : ''}${a.replaceAll('$', '')} ${letter(b) && v === '1' ? '' : letter(b) && v === '−1' ? '−' : v}${b.replaceAll('$', '')}`.trimEnd()).join('');
     return `$${math.trim().replace(/\+ +−/g, '− ').replace(/ +/g, ' ')}$`;
   }
-  return all.map(([a, v, b]) => `${a} ${v}${/^\$?[√π]/.test(b) ? '' : ' '}${b}`.trim()).join('、');
+  // 「6 cm 2 mm」「午前 8 時 35 分」のように、名前の無い欄は、前の単位にそのまま続ける
+  return all.map(([a, v, b], i) => {
+    const glued = /^\$?[√π]/.test(b); // 4√3、12π cm²。1√3 は √3 と書く
+    return `${i ? (a ? '、' : ' ') : ''}${`${a} ${glued && v === '1' ? '' : v}${glued ? '' : ' '}${b}`.trim()}`;
+  }).join('');
+};
+/** 点を打つ問題で、正解の点が need 個だけのとき、その座標。ほかにもあるなら、線で見せる */
+const spots = (q: Plot) => {
+  const all = range(Math.ceil(q.x[0]), q.x[1]).flatMap((x) => range(Math.ceil(q.y[0]), q.y[1]).filter((y) => q.on(x, y)).map((y) => `$(${show(x)}, ${show(y)})$`));
+  return all.length === q.need ? all.join('、') : '赤い線のとおり';
 };
 /** 答えを、文に出す形にする */
 export const answer = (q: Q): string =>
@@ -168,4 +179,4 @@ export const answer = (q: Q): string =>
   : q.t === 'pick' ? q.opts[q.ans]
   : q.t === 'look' ? `${'①②③④⑤⑥'[q.ans]}`
   : q.t === 'rods' ? q.names.map((name, i) => `${name} ${show(q.ans[i])}`).join('、')
-  : '赤い線のとおり';
+  : spots(q);

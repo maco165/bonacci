@@ -12,6 +12,9 @@ export const Svg = ({ w = 340, h, label, children }: { w?: number; h: number; la
   <svg class="draw" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={spoken(label)} style={`max-width:${Math.round(w * 1.35)}px`}>{children}</svg>
 );
 
+/** 字 1 つの、およその幅 (字の大きさに対する割合) */
+const broad = (ch: string) => (/[ ,.|/()fijlt]/.test(ch) ? 0.28 : /[A-Zmw]/.test(ch) ? 0.7 : /[×÷−±√+=<>]/.test(ch) ? 0.56 : /[!-~α-ω]/.test(ch) ? 0.5 : 1);
+
 type Props = { x: number; y: number; s: string | number; at?: 'start' | 'middle' | 'end'; c?: Color; size?: number; bold?: boolean; halo?: boolean };
 /** 図の中の字。文と同じように $…$ で式を書ける (分数は 1/2 の形になる) */
 export function Tx({ x, y, s, at = 'middle', c = 'ink', size = 14, bold, halo }: Props) {
@@ -22,7 +25,7 @@ export function Tx({ x, y, s, at = 'middle', c = 'ink', size = 14, bold, halo }:
   const put = (text: string, cls?: string, dy = 0, small = false) => {
     out.push({ text, cls, dy: dy - shift || undefined, size: small ? size * 0.7 : undefined });
     shift = dy;
-    for (const ch of text) wide += (/[ -~×÷−±√]/.test(ch) ? 0.56 : 1) * size * (small ? 0.7 : 1);
+    for (const ch of text) wide += broad(ch) * size * (small ? 0.7 : 1);
   };
   const walk = (nodes: Node[], dy = 0, small = false) => {
     for (const [i, n] of nodes.entries()) {

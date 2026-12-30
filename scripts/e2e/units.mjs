@@ -20,7 +20,9 @@ export const setOf = (id, count = 5) => makeSet(DRILLS[`./drills/${id}.tsx`].def
 /** 座標平面の (x, y) を押す */
 const tap = async (page, q, [x, y]) => {
   const { W, H, X, Y } = plane(q);
-  const box = await page.locator('.pad svg').boundingBox();
+  const pad = page.locator('.pad svg');
+  await pad.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); // 下のメニューに隠れた点を押さない
+  const box = await pad.boundingBox();
   await page.mouse.click(box.x + (X(x) / W) * box.width, box.y + (Y(y) / H) * box.height);
 };
 /** 正解になる格子点 */
@@ -170,6 +172,20 @@ if (drawn) {
     await page.keyboard.press('Tab');
     await page.getByRole('button', { name: '答える', exact: true }).click();
     ok('ほかの棒が 0 のままなら、まちがい', (await page.locator('.res b').innerText()).startsWith('答えは'));
+  });
+}
+
+const joined = OPEN.flatMap(({ id }) => { const at = setOf(id).findIndex((q) => q.line); return at < 0 ? [] : [{ id, at }]; })[0];
+if (joined) {
+  scene('折れ線の点を合わせると、線がつながる', { still: true }, async (page, ok, open) => {
+    await open(`practice/${joined.id}/`);
+    const set = setOf(joined.id);
+    for (let i = 0; i < joined.at; i++) { await solve(page, set[i]); await page.locator('.go-next').click(); await asked(page); }
+    const q = set[joined.at];
+    await solve(page, q);
+    // 青い線は打った点、赤い線は答え。合っていれば、同じ形になる
+    const lines = await page.locator('.pad svg > path[fill=none][stroke-width="2.6"]').evaluateAll((els) => els.map((e) => e.getAttribute('d')));
+    ok('正解で、2 本の線が重なる', [await page.locator('.res b').innerText(), lines.length, lines[0] === lines[1], lines[0].split('L').length], ['正解です', 2, true, q.ans.length]);
   });
 }
 

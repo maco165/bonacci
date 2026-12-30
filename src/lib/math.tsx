@@ -134,7 +134,7 @@ function draw(nodes: Node[]): ComponentChildren {
       case 'bar': return <span key={i} class="ov">{draw(n.a)}</span>;
       case 'paren': {
         const big = tall(n.a) ? 'big' : undefined;
-        return <span key={i} class={big && 'pr'}><span class={big}>{n.open}</span>{draw(n.a)}<span class={big}>{n.close}</span></span>;
+        return <span key={i} class={big ? 'pa pr' : 'pa'}><span class={big}>{n.open}</span>{draw(n.a)}<span class={big}>{n.close}</span></span>;
       }
       case 'script':
         return n.up && n.down

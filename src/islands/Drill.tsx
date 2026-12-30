@@ -7,6 +7,8 @@ import { plain, T } from '../lib/math';
 import { addResult, load, PASS, save, stamp, today } from '../lib/store';
 import { C, num, r1, range, Svg, Tx } from '../lib/svg';
 
+/** 答えの線は、赤で見せる */
+const red = (show: Plot['show']) => show.map((c) => ({ c: 'red' as const, ...c }));
 /** 座標平面に点を打つ。押すか、矢印キーと Enter */
 function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean; onDots: (change: (d: P2[]) => P2[]) => void }) {
   const [at, setAt] = useState<P2 | null>(null);
@@ -41,25 +43,28 @@ function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean
       }}
       onBlur={() => move(null)}
     >
-      <Plane x={q.x} y={q.y} label="点を打つ座標平面" curves={done ? q.show.map((c) => ({ c: 'red' as const, ...c })) : line} points={[...dots.map((d) => ({ at: d, c: 'blue' as const })), ...(at ? [{ at, open: true, c: 'gold' as const }] : [])]} />
+      <Plane x={q.x} y={q.y} zero={q.zero} label="点を打つ座標平面" curves={done ? red(q.show) : line} points={[...dots.map((d) => ({ at: d, c: 'blue' as const })), ...(at ? [{ at, open: true, c: 'gold' as const }] : [])]} />
     </div>
   );
 }
 
 /** 棒の高さ。まだ触っていない棒は 0 */
 const heights = (q: Rods, tall: number[]) => q.names.map((_, i) => tall[i] ?? 0);
-/** 棒の高さを合わせる。押すか、上下の矢印キー */
+/** 棒の高さか、折れ線の点の高さを合わせる。押すか、上下の矢印キー */
 function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: boolean; onTall: (change: (t: number[]) => number[]) => void }) {
   const [left, h] = [36, 168];
   const slot = 296 / q.names.length;
   const y = (v: number) => r1(16 + h - (v / q.max) * h);
   const set = (i: number, to: (was: number) => number) => !done && onTall((now) => now.map((t, k) => (k === i ? Math.min(Math.max(to(t), 0), q.max) : t)));
   const big = q.max / q.step > 10 ? q.step * 5 : q.max / q.step > 6 ? q.step * 2 : q.step;
+  const mid = (i: number) => r1(left + slot * (i + 0.5));
+  const join = (v: number[], c: string) => <path d={v.map((t, i) => `${i ? 'L' : 'M'}${mid(i)} ${y(t)}`).join('')} fill="none" stroke={c} stroke-width="2.600" />;
   return (
     <div class="pad">
-      <Svg h={h + 46} label="高さを合わせる棒グラフ">
+      <Svg h={h + 46} label={`高さを合わせる${q.line ? '折れ線' : '棒'}グラフ`}>
         {range(0, q.max, q.step).map((v) => <path key={v} d={`M${left} ${y(v)}H332`} stroke={C.line} stroke-width={v % big ? 0.800 : 1.500} />)}
         {range(0, q.max, big).map((v) => <Tx key={v} x={left - 6} y={y(v) + 5} s={num(v)} at="end" size={13} c="soft" />)}
+        {q.line && <>{join(tall, C.blue)}{done && join(q.ans, C.red)}</>}
         {q.names.map((name, i) => {
           const x = left + slot * i;
           return (
@@ -83,9 +88,15 @@ function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: bool
               }}
             >
               <rect x={r1(x)} y="6" width={r1(slot)} height={h + 36} fill="transparent" />
-              {tall[i] > 0 && <rect x={r1(x + slot * 0.24)} y={y(tall[i])} width={r1(slot * 0.52)} height={r1(16 + h - y(tall[i]))} fill={C.blue} />}
-              {done && <path d={`M${r1(x + slot * 0.14)} ${y(q.ans[i])}h${r1(slot * 0.72)}`} stroke={C.red} stroke-width="4" />}
-              <path d={`M${r1(x + slot * 0.24)} ${y(tall[i])}h${r1(slot * 0.52)}`} stroke={C.ink} stroke-width="3" />
+              {q.line ? (
+                <><circle cx={mid(i)} cy={y(tall[i])} r="7" fill={C.blue} />{done && <circle cx={mid(i)} cy={y(q.ans[i])} r="4.500" fill={C.red} />}</>
+              ) : (
+                <>
+                  {tall[i] > 0 && <rect x={r1(x + slot * 0.24)} y={y(tall[i])} width={r1(slot * 0.52)} height={r1(16 + h - y(tall[i]))} fill={C.blue} />}
+                  {done && <path d={`M${r1(x + slot * 0.14)} ${y(q.ans[i])}h${r1(slot * 0.72)}`} stroke={C.red} stroke-width="4" />}
+                  <path d={`M${r1(x + slot * 0.24)} ${y(tall[i])}h${r1(slot * 0.52)}`} stroke={C.ink} stroke-width="3" />
+                </>
+              )}
               <Tx x={r1(x + slot / 2)} y={h + 35} s={name} size={Math.min(14, (slot / name.length) * 1.050)} />
             </g>
           );
@@ -167,15 +178,27 @@ export default function Drill({ unit, name, data, read, next }: Props) {
       <div class="q" ref={box}>
         <h2 tabIndex={-1}>{set.length} 問中 {right} 問、正解でした</h2>
         <p class="sub">{graph ? 'グラフの問題だけを解きました。' : pass ? <>「<T s={name} />」に、「できた」の印を付けました。{!kept && 'ただし、このブラウザーでは記録を残せませんでした。'}</> : `${PASS}% から上なら、「できた」の印が付きます。`}</p>
-        {right < set.length && (
-          <ul class="missed">{set.map((x, i) => !results[i] && <li key={i}><p><T s={x.ask} /></p><p><b>答え <T s={answer(x)} /></b>　<T s={x.why} /></p></li>)}</ul>
-        )}
         <div class="acts">
           <button class="go-on" onClick={() => { moved.current = true; start(graph); }}>ちがう数でもう一度</button>
           {graph && <button onClick={() => { moved.current = true; start(false); }}>全部の問題を解く</button>}
           {read && <a class="button" href={href(read.to)}>なぜかを読む</a>}
         </div>
         {next.length > 0 && <p class="after"><span>次は</span>{next.map((n) => <a key={n.to} href={href(n.to)}><T s={n.name} /></a>)}</p>}
+        {right < set.length && (
+          <>
+            <h3>まちがえた問題</h3>
+            <ul class="missed">{set.map((x, i) => !results[i] && (
+              <li key={i}>
+                <p><T s={x.ask} /></p>
+                {x.fig && <div class="fig">{x.fig}</div>}
+                <p><b>答え {x.t !== 'look' && <T s={answer(x)} />}</b></p>
+                {x.t === 'look' && <div class="fig">{x.opts[x.ans]}</div>}
+                {x.t === 'plot' && <div class="fig"><Plane x={x.x} y={x.y} zero={x.zero} label="答えの図" curves={red(x.show)} /></div>}
+                <p><T s={x.why} /></p>
+              </li>
+            ))}</ul>
+          </>
+        )}
       </div>
     );
   }
