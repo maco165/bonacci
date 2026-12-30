@@ -41,7 +41,8 @@ export default play({
         <Step x={XS[2]} from={vs[1]} to={vs[2]} />
         <path d={`M${XS[2]} ${Y(100)}H299`} stroke={C.ink} stroke-dasharray="2 3" />
         <path d={`M302 ${Y(100)}V${Y(vs[2])}m-3 0h6M299 ${Y(100)}h6`} stroke={C.ink} stroke-width="1.5" fill="none" />
-        <Tx x={308} y={r1((Y(100) + Y(vs[2])) / 2 + 5)} s={`−${num(100 - vs[2])}`} at="start" size={14} bold halo />
+        {/* 差が小さくて印がつぶれるときは、字の − とくっつかないように、上に出す */}
+        <Tx x={100 - vs[2] < 5 ? 298 : 308} y={100 - vs[2] < 5 ? Y(100) - 8 : r1((Y(100) + Y(vs[2])) / 2 + 5)} s={`−${num(100 - vs[2])}`} at="start" size={14} bold halo />
         <path d={`M14 ${FLOOR}H326`} stroke={C.ink} stroke-width="1.5" />
         {names.map((s, i) => <g key={s}><Tx x={XS[i] + WIDE / 2} y={FLOOR + 18} s={s} size={13} /><Tx x={XS[i] + WIDE / 2} y={FLOOR + 38} s={num(vs[i])} size={17} bold /></g>)}
       </Svg>

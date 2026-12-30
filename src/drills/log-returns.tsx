@@ -29,7 +29,8 @@ export default [
   // 倍率を、対数収益率に直す
   (r) => {
     const { a, b, x } = r.pick(MOVES);
-    const xs = [x, tidy(1 / x), ...r.shuffle(TABLE)].filter((v, i, all) => all.indexOf(v) === i && ln(v) !== 0).slice(0, 5).sort(up);
+    // 逆数は、割り切れるときだけ表に入れる (1.5 の逆数は 0.666…)
+    const xs = [x, tidy(1 / x), ...r.shuffle(TABLE)].filter((v, i, all) => all.indexOf(v) === i && Number.isInteger(tidy(v * 1000))).slice(0, 5).sort(up);
     return num(`例として、資産が ${a} 万円から ${b} 万円になりました。対数収益率は？ 表を使ってください。対数収益率は、倍率の自然対数 $log_e x$ (ln とも書く) です。`, ln(x), `倍率は、あとの額 ÷ 前の額です。$${b} ÷ ${a} = ${x}$ なので、表から $log_e ${x} ≒ ${n(ln(x))}$ です。${x < 1 ? '減ったときは、負の数になります。' : '増えたときは、正の数になります。'}`, { neg: true, fig: <LogTab xs={xs} /> });
   },
   // 続けて起きた分は、足す
