@@ -396,6 +396,7 @@ footer p{max-width:52em}
 .q h2{line-height:1.5;word-break:normal;word-break:auto-phrase;text-wrap:pretty}
 .q h2.long{font-size:19px}
 .q input:disabled{color:var(--ink);opacity:1}
+.q form .go-on:disabled{opacity:1} /* 動き出す前。うすくすると、開くたびにちらつく */
 .part{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:18px}
 .field{display:inline-flex;gap:6px}
 .q .field input{width:6.2em}

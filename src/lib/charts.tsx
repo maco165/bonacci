@@ -16,7 +16,7 @@ const yAxis = ({ min = 0, max, step, minor = step, unit }: Axis, h: number) => {
           return <path key={v} d={`M${LEFT} ${y(v)}H${RIGHT}`} stroke={C.line} stroke-width={main ? 1.500 : 0.800} />;
         })}
         {range(min, max, step).map((v) => <Tx key={v} x={LEFT - 6} y={y(v) + 4.500} s={num(v)} at="end" size={13} c="soft" />)}
-        {unit && <Tx x={LEFT - 6} y={12} s={`(${unit})`} at="end" size={12} c="soft" />}
+        {unit && <Tx x={Math.max(LEFT - 6, unit.length * 12 + 8)} y={12} s={`(${unit})`} at="end" size={12} c="soft" />}
       </>
     ),
     base: <path d={`M${LEFT} ${TOP - 6}V${TOP + h}H${RIGHT}`} stroke={C.ink} stroke-width="1.500" fill="none" />,

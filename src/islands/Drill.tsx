@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { plane, Plane, type P2 } from '../lib/charts';
 import { answer, isGraph, judge, makeSet, seedOf, type Drill as Makers, type Plot, type Q, type Rods } from '../lib/drill';
 import { useHref } from '../lib/link';
-import { plain, T } from '../lib/math';
+import { plain, spoken, T } from '../lib/math';
 import { addResult, load, PASS, save, stamp, today } from '../lib/store';
 import { C, num, r1, range, Svg, Tx } from '../lib/svg';
 
@@ -25,7 +25,8 @@ function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean
       role="application"
       tabIndex={0}
       aria-label={`座標平面。矢印キーで動かし、Enter で点を打つ。いまの点は ${dots.length ? dots.map((d) => `(${num(d[0])}, ${num(d[1])})`).join(' と ') : 'まだ無い'}`}
-      onPointerDown={(e) => {
+      // 触れたときではなく離したときに打つ。図の上をなぞって画面を送っても、点が付かない
+      onClick={(e) => {
         if (done) return;
         const box = e.currentTarget.querySelector('svg')!.getBoundingClientRect();
         const [px, py] = [((e.clientX - box.x) / box.width) * W, ((e.clientY - box.y) / box.height) * H];
@@ -44,6 +45,7 @@ function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean
       onBlur={() => move(null)}
     >
       <Plane x={q.x} y={q.y} zero={q.zero} label="点を打つ座標平面" curves={done ? red(q.show) : line} points={[...dots.map((d) => ({ at: d, c: 'blue' as const })), ...(at ? [{ at, open: true, c: 'gold' as const }] : [])]} />
+      <span class="vh" aria-live="polite">{at && `(${num(at[0])}, ${num(at[1])})`}</span>
     </div>
   );
 }
@@ -77,7 +79,7 @@ function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: bool
               aria-valuemax={q.max}
               aria-valuenow={tall[i]}
               aria-orientation="vertical"
-              onPointerDown={(e) => {
+              onClick={(e) => {
                 const box = e.currentTarget.ownerSVGElement!.getBoundingClientRect();
                 const py = ((e.clientY - box.y) / box.height) * (h + 46);
                 set(i, () => Math.round((((16 + h - py) / h) * q.max) / q.step) * q.step);
@@ -107,6 +109,13 @@ function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: bool
   );
 }
 
+/** 欄の、読み上げる名前。前に字が無ければ、前の欄の後ろの字から続けて読む: 「□ x +」「x + □」 */
+const nameOf = (parts: [string, string?][], i: number) => {
+  const [before, after = ''] = parts[i];
+  const words = [before || parts[i - 1]?.[1] || '', after];
+  return words.join('') ? spoken(words.join(' □ ')).trim() : `${i + 1} つ目の答え`;
+};
+
 type Props = { unit: string; name: string; data: Makers; read?: { to: string; ask: string }; next: { to: string; name: string }[] };
 
 export default function Drill({ unit, name, data, read, next }: Props) {
@@ -120,6 +129,7 @@ export default function Drill({ unit, name, data, read, next }: Props) {
   const [dots, setDots] = useState<P2[]>([]);
   const [tall, setTall] = useState<number[]>([]);
   const [kept, setKept] = useState(true); // 記録を残せたか
+  const [live, setLive] = useState(false); // 動き出したか。前に「答える」を押すと、ページが開き直って、打った字が消える
   const box = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
 
@@ -138,8 +148,10 @@ export default function Drill({ unit, name, data, read, next }: Props) {
     setDots([]);
     setTall([]);
   };
-  // 解いたことのある単元は、開くたびに数を変える。#graph なら、グラフの問題だけにする
+  // 解いたことのある単元は、開くたびに数を変える。#graph なら、グラフの問題だけにする。もう答えを打ち始めていたら、変えない
   useEffect(() => {
+    setLive(true);
+    if ([...box.current!.querySelectorAll('input')].some((el) => el.value)) return;
     const store = load();
     const only = location.hash === '#graph';
     if (only || store.units[unit]) start(only);
@@ -207,6 +219,7 @@ export default function Drill({ unit, name, data, read, next }: Props) {
     e.preventDefault();
     if (done) return;
     if (q.t === 'plot') return dots.length < q.need ? setHint(`点を ${q.need} つ打ってください。`) : mark(dots.every(([x, y]) => q.on(x, y)));
+    if (q.t === 'rods' && !tall.length) return setHint(`${q.line ? '点' : '棒'}の高さを合わせてください。`);
     if (q.t === 'rods') return mark(heights(q, tall).every((v, i) => Math.abs(v - q.ans[i]) < 1e-9));
     if (q.t !== 'num' && q.t !== 'frac') return;
     // この部品が動き出す前に打たれた答えも読めるように、欄の中の字をそのまま読む
@@ -240,14 +253,14 @@ export default function Drill({ unit, name, data, read, next }: Props) {
         <div class="looks">{q.opts.map((o: VNode, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} onClick={() => mark(i === q.ans, i)}><span>{'①②③④⑤⑥'[i]}</span>{o}</button>)}</div>
       )}
       {q.t === 'plot' && <PlotPad q={q} dots={dots} done={done} onDots={(change) => { setDots(change); setHint(''); }} />}
-      {q.t === 'rods' && <RodPad q={q} tall={heights(q, tall)} done={done} onTall={(change) => setTall((now) => change(heights(q, now)))} />}
+      {q.t === 'rods' && <RodPad q={q} tall={heights(q, tall)} done={done} onTall={(change) => { setTall((now) => change(heights(q, now))); setHint(''); }} />}
       {q.t !== 'pick' && q.t !== 'look' && (
         <form onSubmit={submit}>
           {q.t === 'num' && (q.parts
-            ? q.parts.map(([before, after], i) => <label key={i} class="part"><T s={before} />{field(i, `${i + 1} つ目の答え`)}{after && <T s={after} />}</label>)
+            ? q.parts.map(([before, after = ''], i) => <span key={i} class="part"><T s={before} />{field(i, nameOf(q.parts!, i))}<T s={after} /></span>)
             : <span class="part">{field(0, '答え')}{q.unit}</span>)}
           {q.t === 'frac' && <span class="over">{field(0, '分子')}<i />{field(1, '分母')}</span>}
-          {!done && <button class="go-on">答える</button>}
+          {!done && <button class="go-on" disabled={!live}>答える</button>}
         </form>
       )}
       <div aria-live="polite">
@@ -256,7 +269,7 @@ export default function Drill({ unit, name, data, read, next }: Props) {
           <div class="res">
             <b class={results[at] ? 'y' : 'n'}>{results[at] ? '正解です' : <>答えは <T s={answer(q)} /></>}</b>
             <p><T s={q.why} /></p>
-            <div class="acts"><button class="go-on go-next" onClick={go}>{at + 1 < set.length ? '次の問題へ' : '結果を見る'}</button></div>
+            <div class="acts"><button class="go-on go-next" onClick={go} onKeyDown={(e) => e.repeat && e.preventDefault() /* Enter を押したままでも、説明を飛ばさない */}>{at + 1 < set.length ? '次の問題へ' : '結果を見る'}</button></div>
           </div>
         )}
       </div>

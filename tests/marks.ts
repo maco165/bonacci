@@ -48,10 +48,12 @@ const value = (js: string): number => {
   const safe = js.replace(/(^|[(*/+=\-\s])-(?=\s*[\d(M][^+\-*/=]*\*\*)/g, '$1-1*');
   try { return Function(`return (${safe})`)() as number; } catch { return NaN; }
 };
-/** 「8 × 4 ÷ 2 = 16」のような式の、等号の両側が合わないもの。まちがいの例として書いた文は見ない */
+/** 式のすぐ後ろで、「は、まちがいです」「ではありません」と言っているか */
+const denied = /^[^。$]{0,20}?(まちが|誤り|ではな|ではあり|にならな|になりませ|とはならな|とはなりませ|できな|できませ|成り立たな|成り立ちませ|おかし)/;
+/** 「8 × 4 ÷ 2 = 16」のような式の、等号の両側が合わないもの。すぐ後ろで、まちがいだと言っている式は見ない */
 export function wrong(s: string): string[] {
-  if (/ちが|誤|ではな|ならな|できな|成り立たな|おかし/.test(s)) return [];
-  return [...s.matchAll(/\$([^$]+)\$/g)].flatMap(([, math]) => {
+  return [...s.matchAll(/\$([^$]+)\$/g)].flatMap(({ 0: all, 1: math, index }) => {
+    if (denied.test(s.slice(index + all.length))) return [];
     const js = code(parse(math));
     if (!js?.includes('=')) return [];
     const sides = js.split('=').map((side) => (side.trim() ? value(side) : NaN));

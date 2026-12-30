@@ -134,10 +134,10 @@ export function makeSet(drill: Drill, seed: number, count: number): Q[] {
 /** 名前から決まる種。書き出した HTML と、開いた直後の画面を同じにする */
 export const seedOf = (name: string) => [...name].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 
-/** 打った字を数にする。全角・小数・負の数を受け取る。数でなければ null */
+/** 打った字を数にする。全角・小数・負の数・3 けたごとの「,」を受け取る。数でなければ null (0,5 や 3² を、ちがう数として読まない) */
 export function readNumber(typed: string): number | null {
-  const s = typed.normalize('NFKC').replace(/[−‐‑–—ー－]/g, '-').replace(/[\s,、]/g, '');
-  return /^[-+]?(\d+(\.\d+)?|\.\d+)$/.test(s) ? Number(s) : null;
+  const s = typed.replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[−‐‑–—ー]/g, '-').replace(/\s/g, '');
+  return /^[-+]?(\d+|\d{1,3}(,\d{3})+)?(\.\d+)?$/.test(s) && /\d/.test(s) ? Number(s.replaceAll(',', '')) : null;
 }
 const same = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 /** 答え合わせ。読めない・約分できるときは、まちがいにせず文で返す */
@@ -163,8 +163,8 @@ const joined = (parts: [string, string?][], ans: number[]) => {
   }
   // 「6 cm 2 mm」「午前 8 時 35 分」のように、名前の無い欄は、前の単位にそのまま続ける
   return all.map(([a, v, b], i) => {
-    const glued = /^\$?[√π]/.test(b); // 4√3、12π cm²。1√3 は √3 と書く
-    return `${i ? (a ? '、' : ' ') : ''}${`${a} ${glued && v === '1' ? '' : v}${glued ? '' : ' '}${b}`.trim()}`;
+    const glued = /^\$?[√π]/.test(b); // 4√3、12π cm²。1√3 は √3、−1√3 は −√3 と書く
+    return `${i ? (a ? '、' : ' ') : ''}${`${a} ${glued && /^−?1$/.test(v) ? v.replace('1', '') : v}${glued ? '' : ' '}${b}`.trim()}`;
   }).join('');
 };
 /** 点を打つ問題で、正解の点が need 個だけのとき、その座標。ほかにもあるなら、線で見せる */
@@ -174,7 +174,7 @@ const spots = (q: Plot) => {
 };
 /** 答えを、文に出す形にする */
 export const answer = (q: Q): string =>
-  q.t === 'num' ? (q.parts ? joined(q.parts, q.ans) : `${show(q.ans[0])}${q.unit ? ` ${q.unit}` : ''}`)
+  q.t === 'num' ? (q.parts ? joined(q.parts, q.ans) : `${show(q.ans[0])}${q.unit ? `${q.unit === '%' ? '' : ' '}${q.unit}` : ''}`)
   : q.t === 'frac' ? `$${q.ans[0] < 0 ? '−' : ''}{${Math.abs(q.ans[0])}|${q.ans[1]}}$`
   : q.t === 'pick' ? q.opts[q.ans]
   : q.t === 'look' ? `${'①②③④⑤⑥'[q.ans]}`

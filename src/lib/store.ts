@@ -1,4 +1,5 @@
 // 設定と、解いた記録。このブラウザーの中にだけ残す
+import { useEffect, useState } from 'preact/hooks';
 import { GRADES, type GradeId } from '../content/curriculum';
 
 export type Theme = 'system' | 'light' | 'dark';
@@ -43,6 +44,26 @@ export function save(store: Store) {
   } catch {
     return false;
   }
+}
+/** 記録を読む。「戻る」で前の画面がそのまま出たとき (ページは読み直されない) にも、読み直す */
+export function useStore() {
+  const [store, setStore] = useState(EMPTY);
+  useEffect(() => {
+    const read = () => setStore(load());
+    read();
+    addEventListener('pageshow', read);
+    return () => removeEventListener('pageshow', read);
+  }, []);
+  return [store, setStore] as const;
+}
+/** ファイルから読んだ記録を、いまの記録に合わせる。単元ごとに、良いほうの割合・多いほうの回数・新しいほうの日付を残す。もう選んである設定は変えない */
+export function merge(now: Store, more: Store): Store {
+  const units = { ...more.units };
+  for (const [id, a] of Object.entries(now.units)) {
+    const b = units[id];
+    units[id] = b ? { best: Math.max(a.best, b.best), n: Math.max(a.n, b.n), at: a.at > b.at ? a.at : b.at } : a;
+  }
+  return { grade: now.grade || more.grade, count: now.count === EMPTY.count ? more.count : now.count, theme: now.theme === EMPTY.theme ? more.theme : now.theme, units };
 }
 export const isDone = (store: Store, id: string) => (store.units[id]?.best ?? 0) >= PASS;
 /** 解き終えた結果を足す */
