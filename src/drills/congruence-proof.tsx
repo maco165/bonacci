@@ -36,6 +36,20 @@ const PROOFS: { say: string; goal: string; lines: [string, string][]; label: str
   },
 ];
 
+const [RECT, RHOMB, SQUARE, SAME] = ['長方形', 'ひし形', '正方形', '平行四辺形'];
+/** 平行四辺形に足す条件、いつも当てはまる、いちばんくわしい名前、そのわけ */
+const MORE: [string, string, string][] = [
+  ['$∠A = 90°$', RECT, '向かい合う角は等しく、となり合う角の和は 180° です。1 つが 90° なら 4 つとも 90° になるので、長方形です。'],
+  ['$AC = BD$', RECT, '△ABC と △DCB は、3 組の辺がそれぞれ等しいので合同です。$∠B = ∠C$ で、和は 180° なので、どちらも 90° です。だから、長方形です。'],
+  ['$AB = BC$', RHOMB, '向かい合う辺は等しいので、4 つの辺がすべて等しくなります。だから、ひし形です。'],
+  ['$AC ⊥ BD$', RHOMB, '対角線は、真ん中の O で交わります。△ABO と △CBO は、2 組の辺とその間の角が等しいので合同です。$AB = CB$ となり、ひし形です。'],
+  ['$AB = BC$, $∠A = 90°$', SQUARE, '$AB = BC$ なのでひし形、$∠A = 90°$ なので長方形です。両方に当てはまる四角形は、正方形です。'],
+  ['$AC = BD$, $AC ⊥ BD$', SQUARE, '対角線の長さが等しいので長方形、垂直に交わるのでひし形です。両方に当てはまる四角形は、正方形です。'],
+  ['$AB = DC$', SAME, '平行四辺形の向かい合う辺は、はじめから等しくなっています。条件が増えていないので、平行四辺形としかいえません。'],
+  ['$∠A = ∠C$', SAME, '平行四辺形の向かい合う角は、はじめから等しくなっています。条件が増えていないので、平行四辺形としかいえません。'],
+];
+const LEAN: P2[] = [[1.4, 3], [0, 0], [5, 0], [6.4, 3]];
+
 export default [
   // 合同条件を選ぶ
   (r) => {
@@ -95,8 +109,14 @@ export default [
       fig: <Geo box={[Math.min(0, A[0]) - 0.8, 0, Math.max(p, D[0]), A[1]]} max={190} label={`平行四辺形 ABCD。角 B は ${a}°、辺 AB は ${q} cm、辺 BC は ${p} cm。角 C が ∠x、辺 AD が y cm`} items={[poly([A, B, C, D], { c: 'blue', fill: 'blue' }), ang(C, B, A, { name: `${a}°` }), ang(D, C, B, { name: '$x$', c: 'blue', n: 2 }), seg(B, C, { c: 'blue', name: `${p} cm` }), seg(D, A, { c: 'blue', name: '$y$ cm' }), seg(A, B, { c: 'blue', name: `${q} cm` }), pt(A, 'A', { none: true, d: [-8, 11] }), pt(B, 'B', { none: true, d: [-11, -6] }), pt(C, 'C', { none: true, d: [10, -8] }), pt(D, 'D', { none: true, d: [11, 6] })]} />,
     });
   },
-  // 逆と反例
+  // 逆と反例。または、平行四辺形に条件を足すと、どの特別な形になるか
   (r) => {
+    if (r.int(0, 1)) {
+      const [more, ans, why] = r.pick(MORE);
+      return pick(`平行四辺形 ABCD が、${more} も満たします。いつも当てはまる、いちばんくわしい名前は？`, [ans, ...[RECT, RHOMB, SQUARE, SAME].filter((v) => v !== ans)], why, {
+        fig: <Geo box={[0, 0, 6.4, 3]} max={170} label="平行四辺形 ABCD に、対角線 AC と BD を引いた図。条件を足す前の形" items={[poly(LEAN, { c: 'blue', fill: 'blue' }), seg(LEAN[0], LEAN[2], { c: 'soft' }), seg(LEAN[1], LEAN[3], { c: 'soft' }), ...LEAN.map((p, i) => pt(p, 'ABCD'[i], { none: true, d: [i < 2 ? -11 : 11, i % 3 ? -8 : 8] }))]} />,
+      });
+    }
     const [p, q] = r.pick([[6, 2], [6, 3], [4, 2], [8, 4], [8, 2], [9, 3], [10, 5], [10, 2], [12, 4], [12, 6], [12, 3], [15, 5], [15, 3], [14, 7]]);
     const good = r.pick([1, 2, 3, 4, 5, 7].map((k) => q * k).filter((v) => v % p));
     const bad = [p * r.int(1, 4), ...r.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13].map((k) => k + q)).filter((v) => v % q && v !== good).slice(0, 2)];

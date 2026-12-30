@@ -15,6 +15,8 @@ const jobs = [];
 const shared = new Map();
 const failures = [];
 let checks = 0;
+/** 1 つの場面に使ってよい秒数。GitHub の機械では、長い場面でも 1 分ほどで終わる */
+const LIMIT = 240;
 
 /** 動く部品が、全部動き始めたか */
 export const ready = () => !document.querySelector('[data-island]:not([data-ready])');
@@ -60,11 +62,14 @@ export function scene(name, { shared: group, ...options }, run) {
     };
     page.on('pageerror', (e) => failures.push(`${name}: エラー: ${e.message}`));
     page.on('console', (m) => m.type() === 'error' && !/fonts\.g|404/.test(m.text() + m.location().url) && failures.push(`${name}: エラー: ${m.text()}`));
+    let timer;
+    const late = new Promise((_, fail) => { timer = setTimeout(() => fail(new Error(`${LIMIT} 秒たっても終わらない`)), LIMIT * 1000); });
     try {
-      await run(page, ok, open);
+      await Promise.race([run(page, ok, open), late]);
     } catch (e) {
       failures.push(`${name}: 途中で止まった: ${e.message.split('\n')[0]}`);
     }
+    clearTimeout(timer);
     await (group ? page : context).close();
   });
 }
