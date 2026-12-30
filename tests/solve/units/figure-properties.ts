@@ -43,8 +43,13 @@ const place = (v: number[]): P => [0, 1].map((i) => v.reduce((s, n, k) => s + n 
 const corner = (fig: Shown, size: number[]) => {
   const { lines, dots, words } = drawn(fig);
   const same = (p: P, q: P) => far(p, q) < 1e-6;
-  /** 点 r が、線 pq の上にあるか */
-  const within = (r: P, [p, q]: P[]) => Math.abs(far(p, r) + far(r, q) - far(p, q)) < 1e-6;
+  /** 点 r から、線 pq のいちばん近い所までの長さ */
+  const gap = (r: P, [p, q]: P[]) => {
+    const [u, w] = [[q[0] - p[0], q[1] - p[1]], [r[0] - p[0], r[1] - p[1]]];
+    const t = Math.min(Math.max((u[0] * w[0] + u[1] * w[1]) / (u[0] ** 2 + u[1] ** 2), 0), 1);
+    return far(r, [p[0] + t * u[0], p[1] + t * u[1]]);
+  };
+  const within = (r: P, l: P[]) => gap(r, l) < 1e-6;
   /** 字 s のそばにある、線の端か点 */
   const named = (s: string) => {
     const at = words.filter((w) => w.s === s);
@@ -67,6 +72,8 @@ const corner = (fig: Shown, size: number[]) => {
   must(dots.length === 1 && same(named('P'), dots[0]), '点 P が 1 つに決まらない');
   const hits = tops.filter((v) => same(place(v), dots[0]));
   must(hits.length === 1, `P と重なる頂点が ${hits.length} つある`);
+  // P を通らない線の、すぐそばに P があると、その線の上の点に見える (0.4 は、画面で 10 px くらい)
+  must(lines.every((l) => within(dots[0], l) || gap(dots[0], l) > 0.4), `P が、P を通らない線に重なって見える: ${size}`);
   const names = [...'ABC'].filter((_, k) => hits[0][k] > 0);
   const said = `O を頂点とする直方体。A は x 軸、B は y 軸、C は z 軸の上の頂点。P は、${names.length === 3 ? '直方体' : `O、${names.join('、')} を含む面`}の中で、O と向かい合う頂点`;
   must(fig.label === said, `図と説明が合わない。説明: ${fig.label}、図: ${said}`);
