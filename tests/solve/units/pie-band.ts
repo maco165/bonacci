@@ -14,6 +14,16 @@ const shares = (s: string) => {
 /** 帯グラフの行。「5 年前: …」ごとに分ける */
 const rows = (label: string) => label.replace('帯グラフ。', '').split('。').map(shares);
 
+/**
+ * 伝えたいことの言葉から、合うグラフを決める。
+ * 1 つの量が時間とともに変わる様子なら折れ線、全体の中の割合なら円、別々のものの数や長さそのものなら棒
+ */
+const FITS: Record<string, RegExp> = {
+  折れ線グラフ: /(の間に|から.+までに)どう(変わった|のびた)か/,
+  円グラフ: /割合|全体の何 %/,
+  棒グラフ: /^\d つの.+それぞれ何(さつ|人| km)/,
+};
+
 export default [
   // 目もりは 1 周で 100。区切りの始めと終わりの目もりの差を読む
   ({ ask, fig }) => {
@@ -35,8 +45,9 @@ export default [
     if (up === ask.includes('減り続けている') || !/^帯グラフ。10 年前: .+。5 年前: .+。今年: /.test(fig.label)) throw new Error(ask);
     return only(ask, opts.map((o) => { const [a, b, c] = [old, mid, now].map((r) => r.get(o)!); return up ? a < b && b < c : a > b && b > c; }));
   },
-  // 表の人数を、全体の何 % かに直して、3 つとも合うものを選ぶ
-  ({ ask, fig, figs }) => {
+  // 表の人数を、全体の何 % かに直して、3 つとも合うものを選ぶ。「○○を伝えます」は、当てはまるグラフがちょうど 1 つかも確かめる
+  ({ ask, fig, figs, opts }) => {
+    if (ask.endsWith('を伝えます。いちばん合うグラフは、どれ？')) return only(ask, opts.map((o) => FITS[o].test(ask)));
     const men = [...fig.label.matchAll(/([^、。]+) (\d+) 人/g)].map((m) => [m[1], Number(m[2])] as const);
     const all = men.reduce((s, m) => s + m[1], 0);
     return only(ask, figs.map((f) => { const part = shares(f.label); return men.length === part.size && men.every(([k, v]) => v * 100 === part.get(k)! * all); }));

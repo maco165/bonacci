@@ -13,6 +13,8 @@ const TRIPLES = ([[[2, 3, 4], 12], [[3, 4, 6], 12], [[4, 6, 12], 12], [[3, 5, 15
     const list = ([[a, p], [b, q], [c, s]] as [number, number][]).sort((x, y) => y[0] / y[1] - x[0] / x[1]);
     return { list, all, marks: list.map(([x, y]) => (x * all) / y) };
   }))).filter(({ marks: [x, y, z] }) => x > y && y > z && x - y <= all / 6));
+/** わり切れて、小数第三位までで終わる分数 */
+const ENDS = [2, 4, 5, 8, 20, 25].flatMap((b) => range(1, Math.min(2 * b, 40) - 1).filter((a) => gcd(a, b) === 1).map((a): [number, number] => [a, b]));
 const SHARED = [
   { ask: (a: number, b: number) => `${a} L のジュースを、${b} 人で等しく分けます。1 人分は何 L？`, unit: 'L' },
   { ask: (a: number, b: number) => `${a} m のリボンを、${b} 等分します。1 本は何 m？`, unit: 'm' },
@@ -34,8 +36,12 @@ export default [
     const g = r.int(2, 9);
     return frac(`$${fr(a * g, b * g)}$ を約分すると？`, [a, b], `${b * g} と ${a * g} の最大公約数は ${g} です。分母と分子を ${g} で割って、$${fr(a * g, b * g)} = ${fr(a, b)}$`);
   },
-  // わり算の答えを、1 つの分数で表す
+  // わり算の答えを、1 つの分数で表す。または、分数をわり算に戻して、小数で表す
   (r) => {
+    if (r.int(0, 1)) {
+      const [a, b] = r.pick(ENDS);
+      return num(`$${fr(a, b)}$ を小数で表すと？`, a / b, `分数は、分子を分母で割った数と同じ大きさです。$${a} ÷ ${b} = ${n(a / b)}$`);
+    }
     const b = r.int(3, 9);
     const a = r.pick(range(1, b - 1).filter((v) => gcd(v, b) === 1));
     const { ask, unit } = r.pick(SHARED);
