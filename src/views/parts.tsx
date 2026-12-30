@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { DEVICES, ERAS, since, SPANS } from '../content/tally';
+import { DEVICES, ERAS, since, SPANS, type Era } from '../content/tally';
 import { A, Words } from '../lib/link';
 
 export const SHEEP_NOTE = '羊の場面は、考え方を見せるための例で、特定の時代の記録ではありません。';
@@ -31,13 +31,13 @@ export const Span = () => (
   </div>
 );
 
-export const Eras = ({ full = false }: { full?: boolean }) => (
+export const Eras = ({ list = ERAS, full = false }: { list?: Era[]; full?: boolean }) => (
   <div class="eras">
-    {ERAS.map((e) => (
+    {list.map((e) => (
       <article class="era" key={e.id} id={full ? e.id : undefined}>
         <div>
           <p class="when">{e.when}</p>
-          <h3>{full ? e.name : <A to={`themes/tally/#${e.id}`}>{e.name}</A>}</h3>
+          <h3>{full ? <Words text={e.name} /> : <A to={`themes/tally/#${e.id}`}>{e.name}</A>}</h3>
           {full ? <dl><dt>困ったこと</dt><dd>{e.trouble}</dd><dt>考えたこと</dt><dd>{e.idea}</dd></dl> : <p>{e.short}</p>}
         </div>
         <figure class="fig">

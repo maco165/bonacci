@@ -222,8 +222,12 @@ export function M({ s }: { s: string }) {
 const soft = (s: string): ComponentChildren[] => s.replace(/(\d) (?=[a-zぁ-ヿ一-鿿])|何 (?=[%A-Za-z])/g, (m) => m.replace(' ', '\u00a0')).replaceAll('( )', '(\u00a0)').split('\u200b').flatMap((part, i) => (i ? [<wbr />, part] : [part]));
 
 const MARK = /\$([^$]+)\$|\*\*(.+?)\*\*|\[\[(r:)?([\w-]+)(?:\|([^\]]+))?\]\]|\[\^(\w+)\]/g;
-/** 単元と読み物の名前と、もう開けるか。src/content/open.ts が入れる (ここから一覧を読むと、動く部品まで重くなる) */
-export const names = { unit: (id: string) => id, reading: (id: string) => id, open: (_path: string) => true };
+/** 単元と読み物の名前と、ページの道 (まだ無ければ null)。src/content/open.ts が入れる (ここから一覧を読むと、動く部品まで重くなる) */
+export const names = {
+  unit: (id: string) => id,
+  reading: (id: string) => id,
+  to: (id: string, reading: boolean): string | null => `${reading ? 'readings' : 'practice'}/${id}/`,
+};
 
 /** 印のある文を描く */
 export function T({ s }: { s: string }): ComponentChildren {
@@ -236,9 +240,9 @@ export function T({ s }: { s: string }): ComponentChildren {
     else if (bold) out.push(<b><T s={bold} /></b>);
     else if (cite) out.push(<Cite id={cite as SourceId} />);
     else {
-      const [to, name] = reading ? [`readings/${id}/`, names.reading(id)] : [`practice/${id}/`, names.unit(id)];
-      const body = <T s={label ?? name} />;
-      out.push(names.open(to) ? <A to={to}>{body}</A> : body);
+      const to = names.to(id, !!reading);
+      const body = <T s={label ?? (reading ? names.reading(id) : names.unit(id))} />;
+      out.push(to ? <A to={to}>{body}</A> : body);
     }
     at = m.index + m[0].length;
   }

@@ -92,7 +92,7 @@ describe.each(PAGES.map((p) => [p.path || '(ホーム)', p] as const))('%s', (_,
     const cited = new Set([...doc.matchAll(/href="#s(\d+)"/g)].map((m) => Number(m[1])));
     const listed = ids(doc).filter((id) => /^s\d+$/.test(id)).map((id) => Number(id.slice(1)));
     expect([...cited].sort((a, b) => a - b)).toEqual(listed);
-    if (page.path === 'themes/tally/' || READINGS.some((r) => r.path === page.path)) expect(listed.length).toBeGreaterThanOrEqual(3);
+    if (/^themes\/./.test(page.path) || READINGS.some((r) => r.path === page.path)) expect(listed.length).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -111,6 +111,10 @@ describe('サイト全体', () => {
       expect(Object.keys(html), n).toContain(path);
       if (hash) expect(ids(html[path]), n).toContain(hash);
     }
+  });
+  it('読み物の文の中のリンクから、テーマのページへ行ける', () => {
+    // 数と単位の間は、折らない空白にしてある
+    for (const path of ['readings/zero-place/', 'readings/by-zero/']) expect(/<main[\s\S]*<\/main>/.exec(html[path])![0].replaceAll('\u00a0', ' '), path).toContain('<a href="../../themes/zero/">0 と位取り</a>');
   });
   it('「6 問を解く」を押すと、6 問のページが開く', () => {
     const wrong = Object.entries(html).flatMap(([path, doc]) => [...doc.matchAll(/<a [^>]*?href="([^"]+)"[^>]*>(\d+) 問を解く<\/a>/g)].map(([, href, n]) => ({ path, n, to: new URL(href, SITE.origin + SITE.base + path).pathname.slice(SITE.base.length) })))

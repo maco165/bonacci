@@ -72,7 +72,15 @@ export function TallyTheme() {
         </div>
       </section>
 
-      <p class="band note">次のテーマは「0 と位取り」です。いま準備しています。{SHEEP_NOTE}</p>
+      <section class="band">
+        <div class="in text">
+          <h2>次のテーマ</h2>
+          <p>置く場所で意味を決めると、今度は、空いた場所をどう書くかに困ります。その答えが 0 です。</p>
+          <Links to={[['themes/zero/', '0 と位取り']]} />
+        </div>
+      </section>
+
+      <p class="band note">{SHEEP_NOTE}</p>
     </>
   );
 }

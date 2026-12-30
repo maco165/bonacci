@@ -9,8 +9,12 @@ export const bundles = (n: number) => Math.ceil(n / 5);
 /** エジプトの数字の、記号ごとの数。[うずまき (100), 門の形 (10), 棒 (1)]。1〜999 */
 export const egypt = (n: number) => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
 
-/** 60 ごとに位を上げる書き方の、位ごとの数。大きい位から並べる */
-export const sixties = (n: number): number[] => (n < 60 ? [n] : [...sixties(Math.floor(n / 60)), n % 60]);
+/** base 個たまるごとに位を上げる書き方の、位ごとの数。大きい位から並べる */
+export const digits = (n: number, base: number): number[] => (n < base ? [n] : [...digits(Math.floor(n / base), base), n % base]);
+/** けたの数だけ、位の大きさを並べる。places(3, 10) は [100, 10, 1] */
+export const places = (size: number, base: number) => Array.from({ length: size }, (_, i) => base ** (size - 1 - i));
+/** 60 ごとに位を上げる書き方 (バビロニア) */
+export const sixties = (n: number) => digits(n, 60);
 
 /** 読むときに目で追う数。[刻み目, 5 本の束, エジプトの数字, 0〜9] */
 export const marks = (n: number) => [n, bundles(n), total(egypt(n)), String(n).length];
@@ -49,6 +53,12 @@ export function tally(n: number, W: number, H: number, grouped: boolean) {
 
 /** エジプトの数字を、言葉で言う (図の読み上げ用) */
 export const sayEgypt = (n: number) => egypt(n).map((k, i) => `${['うずまき', '門の形', '棒'][i]} ${k} 個`).join('、');
+
+/** 石を置く板を、言葉で言う */
+export const sayStones = (counts: number[], base = 10) => places(counts.length, base).map((v, i) => `${v} の溝に ${counts[i]} 個`).join('、');
+
+/** 溝の石の数だけを、続けて書く。空いた溝は、紙には残らない */
+export const bare = (counts: number[]) => counts.filter(Boolean).join('');
 
 /** 記号の数を、答えとして書く */
 export const spell = (c: number[]) => c.map((k, i) => `${[100, 10, 1][i]} が ${k} つ`).join('、');
