@@ -115,7 +115,7 @@ export const ERAS: Era[] = [
     idea: <>はじめは空いた場所を示す印でした。インドでは 650 年ごろには、計算に使う数としても扱われます。この書き方はイスラム世界を経て伝わり、<Cite id="zero" /> 1202 年にはフィボナッチが『計算の書』を書いてヨーロッパに広めます。<Cite id="leonardo" /></>,
     caption: '0 があるので、26 と 206 をひと目で区別できます。',
     label: '26 と 206 を並べた図',
-    Fig: () => <svg viewBox="0 0 300 120" aria-hidden="true"><g class="num" fill="currentColor" font-size="78"><text x="4" y="84">26</text><text x="142" y="84">206</text></g></svg>,
+    Fig: () => <svg viewBox="0 0 300 120" aria-hidden="true"><g class="num" fill="currentColor" font-size="78"><text x="4" y="84">26</text><text x="134" y="84">206</text></g></svg>,
   },
 ];
 
