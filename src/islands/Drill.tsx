@@ -41,25 +41,28 @@ function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean
       }}
       onBlur={() => move(null)}
     >
-      <Plane x={q.x} y={q.y} label="点を打つ座標平面" curves={done ? q.show.map((c) => ({ c: 'red' as const, ...c })) : line} points={[...dots.map((d) => ({ at: d, c: 'blue' as const })), ...(at ? [{ at, open: true, c: 'gold' as const }] : [])]} />
+      <Plane x={q.x} y={q.y} zero={q.zero} label="点を打つ座標平面" curves={done ? q.show.map((c) => ({ c: 'red' as const, ...c })) : line} points={[...dots.map((d) => ({ at: d, c: 'blue' as const })), ...(at ? [{ at, open: true, c: 'gold' as const }] : [])]} />
     </div>
   );
 }
 
 /** 棒の高さ。まだ触っていない棒は 0 */
 const heights = (q: Rods, tall: number[]) => q.names.map((_, i) => tall[i] ?? 0);
-/** 棒の高さを合わせる。押すか、上下の矢印キー */
+/** 棒の高さか、折れ線の点の高さを合わせる。押すか、上下の矢印キー */
 function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: boolean; onTall: (change: (t: number[]) => number[]) => void }) {
   const [left, h] = [36, 168];
   const slot = 296 / q.names.length;
   const y = (v: number) => r1(16 + h - (v / q.max) * h);
   const set = (i: number, to: (was: number) => number) => !done && onTall((now) => now.map((t, k) => (k === i ? Math.min(Math.max(to(t), 0), q.max) : t)));
   const big = q.max / q.step > 10 ? q.step * 5 : q.max / q.step > 6 ? q.step * 2 : q.step;
+  const mid = (i: number) => r1(left + slot * (i + 0.5));
+  const join = (v: number[], c: string) => <path d={v.map((t, i) => `${i ? 'L' : 'M'}${mid(i)} ${y(t)}`).join('')} fill="none" stroke={c} stroke-width="2.600" />;
   return (
     <div class="pad">
-      <Svg h={h + 46} label="高さを合わせる棒グラフ">
+      <Svg h={h + 46} label={`高さを合わせる${q.line ? '折れ線' : '棒'}グラフ`}>
         {range(0, q.max, q.step).map((v) => <path key={v} d={`M${left} ${y(v)}H332`} stroke={C.line} stroke-width={v % big ? 0.800 : 1.500} />)}
         {range(0, q.max, big).map((v) => <Tx key={v} x={left - 6} y={y(v) + 5} s={num(v)} at="end" size={13} c="soft" />)}
+        {q.line && <>{join(tall, C.blue)}{done && join(q.ans, C.red)}</>}
         {q.names.map((name, i) => {
           const x = left + slot * i;
           return (
@@ -83,9 +86,15 @@ function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: bool
               }}
             >
               <rect x={r1(x)} y="6" width={r1(slot)} height={h + 36} fill="transparent" />
-              {tall[i] > 0 && <rect x={r1(x + slot * 0.24)} y={y(tall[i])} width={r1(slot * 0.52)} height={r1(16 + h - y(tall[i]))} fill={C.blue} />}
-              {done && <path d={`M${r1(x + slot * 0.14)} ${y(q.ans[i])}h${r1(slot * 0.72)}`} stroke={C.red} stroke-width="4" />}
-              <path d={`M${r1(x + slot * 0.24)} ${y(tall[i])}h${r1(slot * 0.52)}`} stroke={C.ink} stroke-width="3" />
+              {q.line ? (
+                <><circle cx={mid(i)} cy={y(tall[i])} r="7" fill={C.blue} />{done && <circle cx={mid(i)} cy={y(q.ans[i])} r="4.500" fill={C.red} />}</>
+              ) : (
+                <>
+                  {tall[i] > 0 && <rect x={r1(x + slot * 0.24)} y={y(tall[i])} width={r1(slot * 0.52)} height={r1(16 + h - y(tall[i]))} fill={C.blue} />}
+                  {done && <path d={`M${r1(x + slot * 0.14)} ${y(q.ans[i])}h${r1(slot * 0.72)}`} stroke={C.red} stroke-width="4" />}
+                  <path d={`M${r1(x + slot * 0.24)} ${y(tall[i])}h${r1(slot * 0.52)}`} stroke={C.ink} stroke-width="3" />
+                </>
+              )}
               <Tx x={r1(x + slot / 2)} y={h + 35} s={name} size={Math.min(14, (slot / name.length) * 1.050)} />
             </g>
           );
