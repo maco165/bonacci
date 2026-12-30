@@ -14,6 +14,8 @@ export default [
   ({ nums: [one, each, count] }) => { if (one !== 1) throw new Error('1 つ分の書き方が変わった'); return each * count; },
   ({ ask, nums: [a, b, c, d, e] }) => {
     if (ask.includes('後ろの 2 つ')) return a * (b * c);
+    // 「0 点の所に 6 回」は、1 回分の点 × 回数。式も、その順か
+    if (ask.includes('何点')) { if (a !== c || b !== d) throw new Error(`お話と式が合わない: ${ask}`); return a * b; }
     if (a * b !== c || a !== d || Math.abs(b - e) !== 1) throw new Error(`先に書いた式が合わない: ${ask}`);
     return e < b ? c - a : c + a; // 1 つ分だけ、少ないか多い
   },
