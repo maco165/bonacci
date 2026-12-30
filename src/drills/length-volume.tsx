@@ -17,7 +17,7 @@ export default [
   // 単位をそろえる
   (r) => {
     const [a, b] = [r.int(2, 9), r.int(1, 9)];
-    const [big, small, size, rest] = r.pick([['cm', 'mm', 10, b], ['L', 'dL', 10, b], ['m', 'cm', 100, b * 10], ['dL', 'mL', 100, b * 10]] as const);
+    const [big, small, size, rest] = r.pick([['cm', 'mm', 10, b], ['L', 'dL', 10, b], ['m', 'cm', 100, b * 10], ['dL', 'mL', 100, b * 10], ['L', 'mL', 1000, b * 100]] as const);
     return num(`${a} ${big} ${rest} ${small} は、何 ${small}？`, a * size + rest, `1 ${big} は ${size} ${small} なので、${a} ${big} は ${a * size} ${small} です。$${a * size} + ${rest} = ${a * size + rest}$`, { unit: small });
   },
   (r) => {
