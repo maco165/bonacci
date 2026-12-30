@@ -47,10 +47,10 @@ export default [
   // その予測は、使えるか
   (r) => {
     const [scene, unit, a, b, xs, inner, outer, when, axes] = r.pick<[string, string, number, number, number[], number, number, string, Axes]>([
-      ['ある子の身長の記録', ' cm ', 6, 80, [6, 7, 8, 10, 11, 12], 9, 30, ' 歳', { x: [5, 13], y: [100, 160], xstep: 1, ystep: 10, xname: '年齢 (歳)', yname: '身長 (cm)' }],
-      ['ある店の気温と、アイスの売れた数', ' 個', 6, -80, [20, 22, 24, 28, 30, 32, 34], 26, 10, ' 度の日', { x: [16, 36], y: [0, 160], xstep: 4, ystep: 40, xname: '気温 (度)', yname: 'アイスの数 (個)' }],
-      ['ある町の、スマホを持つ人の割合', '% ', 5, 40, [1, 2, 3, 4, 6, 7, 8, 9], 5, 20, ' 年目', { x: [0, 10], y: [0, 100], xstep: 1, ystep: 20, xname: '調べ始めてからの年数 (年)', yname: '割合 (%)' }],
-      ['いれたお茶の、冷め方の記録', ' 度', -4, 80, [1, 2, 3, 4, 6, 7, 8], 5, 60, ' 分後', { x: [0, 10], y: [0, 100], xstep: 1, ystep: 20, xname: '時間 (分)', yname: '温度 (度)' }],
+      ['ある子の、6 歳から 12 歳までの身長の記録', ' cm ', 6, 80, [6, 7, 8, 10, 11, 12], 9, 30, ' 歳', { x: [5, 13], y: [100, 160], xstep: 1, ystep: 10, xname: '年齢 (歳)', yname: '身長 (cm)' }],
+      ['ある店の、20 度から 34 度までの日に売れた、アイスの数', ' 個', 6, -80, [20, 22, 24, 28, 30, 32, 34], 26, 10, ' 度の日', { x: [16, 36], y: [0, 160], xstep: 4, ystep: 40, xname: '気温 (度)', yname: 'アイスの数 (個)' }],
+      ['ある町の、スマホを持つ人の割合の、1 年目から 9 年目まで', '% ', 5, 40, [1, 2, 3, 4, 6, 7, 8, 9], 5, 20, ' 年目', { x: [0, 10], y: [0, 100], xstep: 1, ystep: 20, xname: '調べ始めてからの年数 (年)', yname: '割合 (%)' }],
+      ['いれたお茶の、1 分後から 8 分後までの冷め方の記録', ' 度', -4, 80, [1, 2, 3, 4, 6, 7, 8], 5, 60, ' 分後', { x: [0, 10], y: [0, 100], xstep: 1, ystep: 20, xname: '時間 (分)', yname: '温度 (度)' }],
     ]);
     const far = r.pick([true, false]);
     const x = far ? outer : inner;
@@ -66,10 +66,10 @@ export default [
       const [i, lg] = r.pick([[3, 0.0128], [4, 0.017], [5, 0.0212], [6, 0.0253], [7, 0.0294], [10, 0.0414]]);
       const [k, top] = r.pick([[2, 0.301], [3, 0.4771]]);
       const [rate, need] = [tidy(1 + i / 100), top / lg];
-      return num(`例として、年利 ${i}% の複利で借りたまま返さないと、初めて元の ${k} 倍を超えるのは何年後？ $log_{10} ${k} = ${top.toFixed(4)}$, $log_{10} ${rate} = ${lg.toFixed(4)}$ とします。`, Math.floor(need) + 1, `$${rate}^n > ${k}$ の両辺の対数を取ると、$${lg.toFixed(4)}n > ${top.toFixed(4)}$ です。$${top.toFixed(4)} ÷ ${lg.toFixed(4)} ≒ ${need.toFixed(1)}$ なので、初めて超えるのは ${Math.floor(need) + 1} 年後です。`, { unit: '年後' });
+      return num(`例として、年利 ${i}% の複利で借りたまま返さないと、初めて元の ${k} 倍を超えるのは何年後？ $log_{10} ${k} = ${top.toFixed(4)}$, $log_{10} ${rate} = ${lg.toFixed(4)}$ とします。`, Math.floor(need) + 1, `$${rate}^n > ${k}$ の両辺の対数を取ると、$${lg.toFixed(4)}n > ${top.toFixed(4)}$ です。$n > ${top.toFixed(4)} ÷ ${lg.toFixed(4)} ≒ ${need.toFixed(1)}$ なので、初めて超えるのは ${Math.floor(need) + 1} 年後です。`, { unit: '年後' });
     }
     const [i, lg] = r.pick([[5, 0.0223], [10, 0.0458], [15, 0.0706], [20, 0.0969], [30, 0.1549]]);
     const [rate, need] = [tidy(1 - i / 100), 0.301 / lg];
-    return num(`例として、値段が毎年 ${i}% ずつ下がる中古の車があります。初めて元の半分より安くなるのは何年後？ $log_{10} 2 = 0.3010$, $log_{10} ${rate} = −${lg.toFixed(4)}$ とします。`, Math.floor(need) + 1, `$${rate}^n < ${fr(1, 2)}$ の両辺の対数を取ると、$−${lg.toFixed(4)}n < −0.3010$ です。$0.3010 ÷ ${lg.toFixed(4)} ≒ ${need.toFixed(1)}$ なので、初めて半分より安くなるのは ${Math.floor(need) + 1} 年後です。`, { unit: '年後' });
+    return num(`例として、値段が毎年 ${i}% ずつ下がる中古の車があります。初めて元の半分より安くなるのは何年後？ $log_{10} 2 = 0.3010$, $log_{10} ${rate} = −${lg.toFixed(4)}$ とします。`, Math.floor(need) + 1, `$${rate}^n < ${fr(1, 2)}$ の両辺の対数を取ると、$−${lg.toFixed(4)}n < −0.3010$ です。負の数で割ると不等号の向きが変わり、$n > 0.3010 ÷ ${lg.toFixed(4)} ≒ ${need.toFixed(1)}$ なので、初めて半分より安くなるのは ${Math.floor(need) + 1} 年後です。`, { unit: '年後' });
   },
 ] satisfies Drill;

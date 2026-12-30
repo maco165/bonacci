@@ -1,10 +1,15 @@
 import { play } from '../lib/play';
-import { C, r1, range, Svg, Tx, type Color } from '../lib/svg';
+import { C, num, r1, range, Svg, Tx, type Color } from '../lib/svg';
 
 const [LEFT, FLOOR, TALL, YEARS, WIDE] = [38, 198, 184, 30, 9.6];
 const Y = (v: number) => r1(FLOOR - (v / 600) * TALL);
 /** 元が 100 のときの、t 年後の複利の額 */
 const grown = (t: number, i: number) => 100 * (1 + i / 100) ** t;
+/** 文に書く数。小数第 2 位までなので、3 年後からは「約」を付ける。extra は、利息に付いた利息 */
+const told = (t: number, i: number) => {
+  const all = Math.round(grown(t, i) * 100) / 100;
+  return { about: t > 2 ? '約' : '', all: num(all), extra: num(all - 100 - i * t) };
+};
 
 export default play({
   sliders: [
@@ -12,7 +17,7 @@ export default play({
     { key: 'i', name: '年の利率 (例)', min: 1, max: 6, start: 5, unit: '%' },
   ],
   draw: ({ t, i }) => (
-    <Svg h={232} label={`元が 100、年 ${i}% の複利の例。${t} 年後の棒の高さは ${Math.round(grown(t, i))} で、元に付いた利息 ${i * t} と、利息に付いた利息 ${Math.round(grown(t, i)) - 100 - i * t} が、元の 100 の上に積まれている`}>
+    <Svg h={232} label={`元が 100、年 ${i}% の複利の例。${t} 年後の棒の高さは${told(t, i).about} ${told(t, i).all} で、元に付いた利息 ${i * t} と、利息に付いた利息 ${told(t, i).extra} が、元の 100 の上に積まれている`}>
       {range(0, 600, 200).map((v) => <g key={v}><path d={`M${LEFT} ${Y(v)}H336`} stroke={C.line} /><Tx x={LEFT - 6} y={Y(v) + 4.5} s={v} at="end" size={12.5} c="soft" /></g>)}
       {range(0, YEARS).map((y) => {
         const x = r1(LEFT + 1 + y * WIDE);
@@ -26,8 +31,8 @@ export default play({
     </Svg>
   ),
   say: ({ t, i }) => {
-    const [all, plain] = [Math.round(grown(t, i)), i * t];
+    const { about, all, extra } = told(t, i);
     return t === 0 ? 'まだ利息は付いていません。年数のつまみを右へ動かすと、棒が増えます。'
-      : `${t} 年後は **${all}** です。元の 100 に、元に付いた利息 ${plain} と、利息に付いた利息 ${all - 100 - plain} を足した数です。`;
+      : `${t} 年後は${about} **${all}** です。元の 100 に、元に付いた利息 ${i * t} と、利息に付いた利息 ${extra} を足した数です。`;
   },
 });

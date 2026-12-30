@@ -35,7 +35,8 @@ export default play({
   },
   say: ({ n, m }) => {
     const got = count(n, m);
-    const best = got.indexOf(Math.max(...got));
-    return `${m} 個のうち、いちばん多いのは右へ ${best} 回はねた所で、${got[best]} 個です。${m < 300 ? '玉が少ないと、形はでこぼこです。' : n < 6 ? '段が少ないと、棒が太くて曲線には見えません。' : '赤い釣り鐘の曲線に、近い形になりました。'}`;
+    const most = Math.max(...got);
+    const at = got.flatMap((v, k) => (v === most ? [k] : [])); // 同じ数の所が 2 つあることもある
+    return `${m} 個のうち、いちばん多いのは右へ ${at.join(' 回と ')} 回はねた所で、${at.length > 1 ? 'どちらも ' : ''}${most} 個です。${m < 300 ? '玉が少ないと、形はでこぼこです。' : n < 6 ? '段が少ないと、棒が太くて曲線には見えません。' : '赤い釣り鐘の曲線に、近い形になりました。'}`;
   },
 });

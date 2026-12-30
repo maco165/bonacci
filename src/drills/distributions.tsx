@@ -18,12 +18,12 @@ export default [
     if (r.pick([true, false])) {
       const [from, ps] = [r.int(0, 2), r.pick([[0.1, 0.2, 0.3, 0.4], [0.4, 0.3, 0.2, 0.1], [0.1, 0.4, 0.4, 0.1], [0.1, 0.3, 0.4, 0.2], [0.3, 0.4, 0.2, 0.1], [0.2, 0.5, 0.2, 0.1], [0.5, 0.2, 0.2, 0.1], [0.1, 0.1, 0.3, 0.5]])];
       const mean = tidy(ps.reduce((s, p, i) => s + p * (from + i), 0));
-      return num('図は、確率変数 $X$ の分布です。$X$ の平均 (期待値) は？', mean, `値に、その確率を掛けて、全部足します。$${ps.map((p, i) => `${from + i} × ${p}`).join(' + ')} = ${mean}$`, { fig: bars(from, ps) });
+      return num('図は、確率変数 $X$ の確率分布です。$X$ の平均 (期待値) は？', mean, `値に、その確率を掛けて、全部足します。$${ps.map((p, i) => `${from + i} × ${p}`).join(' + ')} = ${mean}$`, { fig: bars(from, ps) });
     }
     const ps = r.pick([[0.1, 0.8, 0.1], [0.2, 0.6, 0.2], [0.3, 0.4, 0.3], [0.4, 0.2, 0.4], [0.1, 0.2, 0.4, 0.2, 0.1], [0.1, 0.1, 0.6, 0.1, 0.1], [0.2, 0.1, 0.4, 0.1, 0.2], [0.1, 0.3, 0.2, 0.3, 0.1]]);
     const [from, half] = [r.int(0, 3), (ps.length - 1) / 2];
     const v = tidy(ps.reduce((s, p, i) => s + p * (i - half) ** 2, 0));
-    return num('図は、確率変数 $X$ の分布です。$X$ の分散は？', v, `左右が同じ形なので、平均は真ん中の ${from + half} です。平均との差の 2 乗に確率を掛けて、全部足します。$${ps.map((p, i) => `${(i - half) ** 2} × ${p}`).join(' + ')} = ${v}$`, { fig: bars(from, ps) });
+    return num('図は、確率変数 $X$ の確率分布です。$X$ の分散は？', v, `左右が同じ形なので、平均は真ん中の ${from + half} です。平均との差の 2 乗に確率を掛けて、全部足します。$${ps.map((p, i) => `${(i - half) ** 2} × ${p}`).join(' + ')} = ${v}$`, { fig: bars(from, ps) });
   },
   // 平均と標準偏差。aX + b と、二項分布
   (r) => {
@@ -80,7 +80,7 @@ export default [
   (r) => {
     const [[u, p], high] = [r.pick(TABLE.filter(([z]) => Number.isInteger(z))), r.pick([true, false])];
     const ans = tidy(0.5 - p);
-    const end = (x: number, m: number, s: number) => `$z = ${fr(`${x} − ${m}`, s)} = ${high ? '' : '−'}${u}$ と直します。${high ? '' : '左右が同じ形なので、'}$P(Z ${high ? '≥' : '≤'} ${high ? '' : '−'}${u}) = 0.5 − ${p4(p)} = ${ans}$`;
+    const end = (x: number, m: number, s: number) => `平均を引いて標準偏差で割ると (標準化)、$z = ${fr(`${x} − ${m}`, s)} = ${high ? '' : '−'}${u}$ です。${high ? '$Z ≥ 0$ の確率は 0.5 なので、$' : `左右が同じ形なので、$P(Z ≤ −${u}) = `}P(Z ≥ ${u}) = 0.5 − ${p4(p)} = ${ans}$`;
     const given = `$P(0 ≤ Z ≤ ${u}) = ${p4(p)}$ とします。`;
     const sign = high ? 1 : -1;
     if (r.pick([true, false])) {
