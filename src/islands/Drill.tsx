@@ -7,6 +7,8 @@ import { plain, T } from '../lib/math';
 import { addResult, load, PASS, save, stamp, today } from '../lib/store';
 import { C, num, r1, range, Svg, Tx } from '../lib/svg';
 
+/** 答えの線は、赤で見せる */
+const red = (show: Plot['show']) => show.map((c) => ({ c: 'red' as const, ...c }));
 /** 座標平面に点を打つ。押すか、矢印キーと Enter */
 function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean; onDots: (change: (d: P2[]) => P2[]) => void }) {
   const [at, setAt] = useState<P2 | null>(null);
@@ -41,7 +43,7 @@ function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean
       }}
       onBlur={() => move(null)}
     >
-      <Plane x={q.x} y={q.y} zero={q.zero} label="点を打つ座標平面" curves={done ? q.show.map((c) => ({ c: 'red' as const, ...c })) : line} points={[...dots.map((d) => ({ at: d, c: 'blue' as const })), ...(at ? [{ at, open: true, c: 'gold' as const }] : [])]} />
+      <Plane x={q.x} y={q.y} zero={q.zero} label="点を打つ座標平面" curves={done ? red(q.show) : line} points={[...dots.map((d) => ({ at: d, c: 'blue' as const })), ...(at ? [{ at, open: true, c: 'gold' as const }] : [])]} />
     </div>
   );
 }
@@ -176,15 +178,27 @@ export default function Drill({ unit, name, data, read, next }: Props) {
       <div class="q" ref={box}>
         <h2 tabIndex={-1}>{set.length} 問中 {right} 問、正解でした</h2>
         <p class="sub">{graph ? 'グラフの問題だけを解きました。' : pass ? <>「<T s={name} />」に、「できた」の印を付けました。{!kept && 'ただし、このブラウザーでは記録を残せませんでした。'}</> : `${PASS}% から上なら、「できた」の印が付きます。`}</p>
-        {right < set.length && (
-          <ul class="missed">{set.map((x, i) => !results[i] && <li key={i}><p><T s={x.ask} /></p><p><b>答え <T s={answer(x)} /></b>　<T s={x.why} /></p></li>)}</ul>
-        )}
         <div class="acts">
           <button class="go-on" onClick={() => { moved.current = true; start(graph); }}>ちがう数でもう一度</button>
           {graph && <button onClick={() => { moved.current = true; start(false); }}>全部の問題を解く</button>}
           {read && <a class="button" href={href(read.to)}>なぜかを読む</a>}
         </div>
         {next.length > 0 && <p class="after"><span>次は</span>{next.map((n) => <a key={n.to} href={href(n.to)}><T s={n.name} /></a>)}</p>}
+        {right < set.length && (
+          <>
+            <h3>まちがえた問題</h3>
+            <ul class="missed">{set.map((x, i) => !results[i] && (
+              <li key={i}>
+                <p><T s={x.ask} /></p>
+                {x.fig && <div class="fig">{x.fig}</div>}
+                <p><b>答え {x.t !== 'look' && <T s={answer(x)} />}</b></p>
+                {x.t === 'look' && <div class="fig">{x.opts[x.ans]}</div>}
+                {x.t === 'plot' && <div class="fig"><Plane x={x.x} y={x.y} zero={x.zero} label="答えの図" curves={red(x.show)} /></div>}
+                <p><T s={x.why} /></p>
+              </li>
+            ))}</ul>
+          </>
+        )}
       </div>
     );
   }

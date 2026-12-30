@@ -1,7 +1,7 @@
 // 練習の問題。単元ごとの作り方は src/drills/<単元>.tsx に書く
 import type { VNode } from 'preact';
 import { Band, Bars, Boxes, DotPlot, Hist, Lines, NumLine, Pics, Pie, Plane, Scatter, type Curve, type P2 } from './charts';
-import { num as show } from './svg';
+import { num as show, range } from './svg';
 
 type Base = {
   /** 問いの文。$…$ で式を書ける */
@@ -167,6 +167,11 @@ const joined = (parts: [string, string?][], ans: number[]) => {
     return `${i ? (a ? '、' : ' ') : ''}${`${a} ${glued && v === '1' ? '' : v}${glued ? '' : ' '}${b}`.trim()}`;
   }).join('');
 };
+/** 点を打つ問題で、正解の点が need 個だけのとき、その座標。ほかにもあるなら、線で見せる */
+const spots = (q: Plot) => {
+  const all = range(Math.ceil(q.x[0]), q.x[1]).flatMap((x) => range(Math.ceil(q.y[0]), q.y[1]).filter((y) => q.on(x, y)).map((y) => `$(${show(x)}, ${show(y)})$`));
+  return all.length === q.need ? all.join('、') : '赤い線のとおり';
+};
 /** 答えを、文に出す形にする */
 export const answer = (q: Q): string =>
   q.t === 'num' ? (q.parts ? joined(q.parts, q.ans) : `${show(q.ans[0])}${q.unit ? ` ${q.unit}` : ''}`)
@@ -174,4 +179,4 @@ export const answer = (q: Q): string =>
   : q.t === 'pick' ? q.opts[q.ans]
   : q.t === 'look' ? `${'①②③④⑤⑥'[q.ans]}`
   : q.t === 'rods' ? q.names.map((name, i) => `${name} ${show(q.ans[i])}`).join('、')
-  : '赤い線のとおり';
+  : spots(q);
