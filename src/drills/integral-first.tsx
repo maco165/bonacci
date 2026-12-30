@@ -57,6 +57,6 @@ export default [
     const [p, k] = r.pick([[1, 2], [1, -2], [-1, 2], [-1, -2], [2, 1], [2, -1], [-2, 1], [-2, -1]]);
     const view = { x: [-4, 4] as [number, number], y: [-4, 4] as [number, number] };
     const draw = (a: number, m: number) => <Plane small {...view} num={0} curves={[{ f: (x) => m * (x * x / 2 - a * x), c: 'blue' }]} label={`原点を通り、x = ${n(a)} が${m > 0 ? '谷' : '山'}になる放物線`} />;
-    return look('図は $y = f(x)$ のグラフです。$F′(x) = f(x)$, $F(0) = 0$ となる $F(x)$ のグラフは？', [draw(p, k), draw(p, -k), draw(-p, k), draw(-p, -k)], `$f(x)$ が負の所で $F(x)$ は減り、正の所で増えます。$f(x) = 0$ となる $x = ${n(p)}$ が、$F(x)$ の${k > 0 ? '谷' : '山'}です。`, { fig: <Plane {...view} h={200} num={0} curves={[{ f: (x) => k * (x - p), c: 'red' }]} points={[{ at: [p, 0], name: n(p), d: [k > 0 ? -8 : 8, -7] }]} label={`$y = f(x)$ のグラフ。x = ${n(p)} で x 軸と交わる、右${k > 0 ? '上' : '下'}がりの直線`} /> });
+    return look('図は $y = f(x)$ のグラフです。$F′(x) = f(x)$, $F(0) = 0$ となる $F(x)$ のグラフは？', [draw(p, k), draw(p, -k), draw(-p, k), draw(-p, -k)], `$F′(x) = f(x)$ なので、$f(x)$ が負の所で $F(x)$ は減り、正の所で増えます。$F(x)$ は $x = ${n(p)}$ まで${k > 0 ? '減り、そのあと増える' : '増え、そのあと減る'}ので、$x = ${n(p)}$ が${k > 0 ? '谷' : '山'}です。`, { fig: <Plane {...view} h={200} num={0} curves={[{ f: (x) => k * (x - p), c: 'red' }]} points={[{ at: [p, 0], name: n(p), d: [k > 0 ? -8 : 8, -7] }]} label={`$y = f(x)$ のグラフ。x = ${n(p)} で x 軸と交わる、右${k > 0 ? '上' : '下'}がりの直線`} /> });
   },
 ] satisfies Drill;

@@ -15,7 +15,7 @@ export default play({
     const end = n === (how ? CUT : ALL); // 倒れる列の終わりまで進んだか
     const x = (i: number) => 12 + STEP * (i - 1) + (how === 2 && i > CUT ? GAP : 0);
     return (
-      <Svg h={124} label={`10 枚のドミノ。${n ? `1 枚目から ${n} 枚目までが倒れている` : '1 枚も倒れていない'}${how === 2 ? '。5 枚目と 6 枚目のあいだに、広いすき間がある' : ''}`}>
+      <Svg h={124} label={`10 枚のドミノ。${n > 1 ? `1 枚目から ${n} 枚目までが倒れている` : n ? '1 枚目だけが倒れている' : '1 枚も倒れていない'}${how === 2 ? '。5 枚目と 6 枚目のあいだに、広いすき間がある' : ''}`}>
         <path d={`M2 ${FLOOR}H338`} stroke={C.ink} stroke-width="1.500" />
         {range(1, ALL).map((i) => {
           const lean = i > n ? 0 : end ? (i === n ? 90 : LEAN[5]) : LEAN[Math.min(n - i, 5)];

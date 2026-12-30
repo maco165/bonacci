@@ -42,7 +42,7 @@ export default [
     const c = r.int(1 - k, 4, [0]);
     const [a, q] = [k + c, c - p * c];
     const form = (m: number, e: string, v: number) => `$a_n = ${m === 1 ? '' : `${m} × `}${p}^${e}${term(v)}$`;
-    return pick(`$a_1 = ${a}$, $a_{n+1} = ${p}a_n${term(q)}$ で決まる数列の一般項は？`, [form(k, '{n−1}', c), form(k, 'n', c), form(a, '{n−1}', 0), form(a, '{n−1}', q)], `$x = ${p}x${term(q)}$ を解くと、$x = ${n(c)}$ です。両辺から ${n(c)} を引くと $a_{n+1}${term(-c)} = ${p}(a_n${term(-c)})$ となり、$a_n${term(-c)}$ は初項 ${k}、公比 ${p} の等比数列です。だから、${form(k, '{n−1}', c)}`);
+    return pick(`$a_1 = ${a}$, $a_{n+1} = ${p}a_n${term(q)}$ で決まる数列の一般項は？`, [form(k, '{n−1}', c), form(k, 'n', c), form(a, '{n−1}', 0), form(a, '{n−1}', q)], `$a_{n+1}$ も $a_n$ も $x$ と置いた $x = ${p}x${term(q)}$ を解くと、$x = ${n(c)}$ です。もとの式の両辺から ${n(c)} を引くと $a_{n+1}${term(-c)} = ${p}(a_n${term(-c)})$ となり、$a_n${term(-c)}$ は初項 ${k}、公比 ${p} の等比数列です。だから、${form(k, '{n−1}', c)}`);
   },
   // 場面を、漸化式にする
   (r) => {

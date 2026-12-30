@@ -50,6 +50,6 @@ export default [
     const [a, p, d, m] = [r.int(1, 6), r.int(1, 5), r.int(1, 4), r.pick([10, 11, 16, 21])];
     const at = (k: number) => a + p * (k - 1) + (d * (k - 1) * (k - 2)) / 2;
     const last = p + d * (m - 2);
-    return num(`数列 ${list(range(1, 5).map(at))} の第 ${m} 項は？ となりとの差が、等差数列になっています。`, at(m), `となりとの差は ${list(range(1, 4).map((k) => at(k + 1) - at(k)))} です。第 ${m} 項までに足す差は ${m - 1} 個で、最後の差は $${p} + ${d} × ${m - 2} = ${last}$。差の和は $(${p} + ${last}) × ${m - 1} ÷ 2 = ${at(m) - a}$ なので、$${a} + ${at(m) - a} = ${at(m)}$`);
+    return num(`数列 ${list(range(1, 5).map(at))} の第 ${m} 項は？ となりとの差が、等差数列になっています。`, at(m), `となりとの差 (階差数列) は ${list(range(1, 4).map((k) => at(k + 1) - at(k)))} です。第 ${m} 項までに足す差は ${m - 1} 個で、最後の差は $${p} + ${d} × ${m - 2} = ${last}$。差の和は $(${p} + ${last}) × ${m - 1} ÷ 2 = ${at(m) - a}$ なので、$${a} + ${at(m) - a} = ${at(m)}$`);
   },
 ] satisfies Drill;

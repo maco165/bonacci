@@ -64,3 +64,5 @@ export const only = (list: boolean[]) => { const n = list.filter(Boolean).length
 export const must = (ok: boolean, what: string) => { if (!ok) throw new Error(what); };
 /** x の 2 次式 ax^2 + bx + c の [a, b, c]。値が 3 つあれば決まる */
 export const quadratic = (f: (x: number) => number): [number, number, number] => { const [a, b] = [(f(1) + f(-1)) / 2 - f(0), (f(1) - f(-1)) / 2]; must([2, 3, -4].every((x) => near(f(x), a * x * x + b * x + f(0))), '2 次式ではない'); return [a, b, f(0)]; };
+/** 4 次までの整式の導関数。前後 2 つずつの値から決まり、丸めのほかに誤差は出ない */
+export const slope = (f: (x: number) => number) => (x: number) => (f(x - 2) - 8 * f(x - 1) + 8 * f(x + 1) - f(x + 2)) / 12;
