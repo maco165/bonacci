@@ -62,6 +62,6 @@ export default [
     const v = tidy(k * one);
     const digits = Math.floor(v) + 1;
     const show = one.toFixed(4);
-    return num(`$${a}^{${k}}$ は何けたの数？ $log_{10} ${a} = ${show}$ とします。`, digits, `$log_{10} ${a}^{${k}} = ${k} × ${show} = ${v}$ です。$10^{${digits - 1}}$ 以上、$10^{${digits}}$ より小さい数なので、${digits} けたです。`, { unit: 'けた' });
+    return num(`$${a}^{${k}}$ は何けたの数？ $log_{10} ${a} = ${show}$ とします。`, digits, `底が 10 の対数 (常用対数) で考えます。$log_{10} ${a}^{${k}} = ${k} × ${show} = ${v}$ です。$10^{${digits - 1}}$ 以上、$10^{${digits}}$ より小さい数なので、${digits} けたです。`, { unit: 'けた' });
   },
 ] satisfies Drill;

@@ -34,22 +34,22 @@ export default [
     const [same, minus] = v > 0 ? ['', '−'] : ['−', ''];
     const [fn, side, read] = isSin ? ['sin', 'たて', 'y'] : ['cos', '横', 'x'];
     const ans = `$${same}${size(four)}$`;
-    return pick(`図は、半径 1 の円の上を $${rad(whole, q)}$ だけ回った点です。$${fn}${turns < 0 ? `(${rad(whole, q)})` : ` ${rad(whole, q)}`}$ の値は？`, [ans, `$${minus}${size(four)}$`, `$${same}${other}$`, `$${minus}${other}$`], `${turns ? `1 周は $2π$ なので、$${rad(p, q)}$ と同じ所です。` : ''}$${fn}$ は、円の上の点の${side}の位置 ($${read}$ 座標) で、${v > 0 ? '正' : '負'}の数です。値は ${ans}`, {
-      fig: wheel((whole / q) * PI, `半径 1 の円の上を、x 軸の正の向きから $${rad(whole, q)}$ だけ${turns < 0 ? '右' : '左'}まわりに回った点。原点の${Math.sin(t) > 0 ? '上' : '下'}がわで、${Math.cos(t) > 0 ? '右' : '左'}がわにある`),
+    return pick(`図は、半径 1 の円の上を $${rad(whole, q)}$ だけ回った点です。$${fn}${turns < 0 ? `(${rad(whole, q)})` : ` ${rad(whole, q)}`}$ の値は？`, [ans, `$${minus}${size(four)}$`, `$${same}${other}$`, `$${minus}${other}$`], `${turns ? `1 周は $2π$ なので、$${rad(p, q)}$ と同じ所です。` : ''}$${fn}$ は、円の上の点の${side}の位置 ($${read}$ 座標) で、${v > 0 ? '正' : '負'}の数です。$x$ 軸とのあいだの角は $${rad(1, q)}$ なので、値は ${ans}`, {
+      fig: wheel((whole / q) * PI, `半径 1 の円の上を、x 軸の正の向きから $${rad(Math.abs(whole), q)}$ だけ${turns < 0 ? '右' : '左'}まわりに回った点。原点の${Math.sin(t) > 0 ? '上' : '下'}がわで、${Math.cos(t) > 0 ? '右' : '左'}がわにある`),
     });
   },
   // グラフを選ぶ
   (r) => {
     const [fn, f] = r.pick<[string, (x: number) => number]>([['sin', Math.sin], ['cos', Math.cos]]);
     const all: [string, number, number, string][] = [
-      [`${fn} 2x`, 1, 2, '$x$ が $π$ 増えるごとに、同じ形をくり返します。高さは 1 のままです。'],
-      [`2 ${fn} x`, 2, 1, '高さが 2 倍になります。くり返しの幅は $2π$ のままです。'],
+      [`${fn} 2x`, 1, 2, '$x$ が $π$ 増えるごとに、同じ形をくり返します。周期は $π$ で、高さは 1 のままです。'],
+      [`2 ${fn} x`, 2, 1, '高さが 2 倍になります。くり返しの幅 (周期) は $2π$ のままです。'],
       [`${fn} ${fr('x', 2)}`, 1, 0.5, '$x$ が $2π$ 増えても、まだ半分です。横に 2 倍のびた形で、高さは 1 のままです。'],
-      [`−${fn} x`, -1, 1, '高さの正と負が入れかわり、上下が反対になります。くり返しの幅は $2π$ のままです。'],
+      [`−${fn} x`, -1, 1, '高さの正と負が入れかわり、上下が反対になります。くり返しの幅 (周期) は $2π$ のままです。'],
     ];
     const at = r.int(0, 3);
     const rest = all.filter((_, i) => i !== at);
-    const draw = ([, a, b]: [string, number, number, string]) => <Plane small x={[0, 2 * PI]} y={[-2.4, 2.4]} num={0} grid={[PI / 2, 1]} xt={[[PI, '$π$'], [2 * PI, '$2π$']]} yt={[[1, '1'], [2, '2']]} curves={[{ f: (x) => a * f(b * x), c: 'blue' }]} label={`x = 0 での高さは ${n(a * f(0))}。0 から 2π までに、同じ形が ${b === 0.5 ? '半分' : `${b} 回`}入る波。高さは ${Math.abs(a)} まで。${a < 0 ? (fn === 'sin' ? '先に下がる' : '下から始まる') : fn === 'sin' ? '先に上がる' : '上から始まる'}`} />;
+    const draw = ([, a, b]: [string, number, number, string]) => <Plane small x={[0, 2 * PI]} y={[-2.4, 2.4]} num={0} grid={[PI / 2, 1]} xt={[[PI, '$π$'], [2 * PI, '$2π$']]} yt={[[1, '1'], [2, '2']]} curves={[{ f: (x) => a * f(b * x), c: 'blue' }]} label={`x = 0 での高さは ${n(a * f(0))}。0 から 2π までに、同じ形が${b === 0.5 ? '半分' : ` ${b} 回`}入る波。高さは ${Math.abs(a)} まで。${a < 0 ? (fn === 'sin' ? '先に下がる' : '下から始まる') : fn === 'sin' ? '先に上がる' : '上から始まる'}`} />;
     return look(`$y = ${all[at][0]}$ のグラフは？`, [draw(all[at]), ...rest.map(draw)], `$y = ${fn} x$ とくらべます。${all[at][3]}`);
   },
   // グラフから、高さとくり返しの数を読む

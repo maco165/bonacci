@@ -50,19 +50,19 @@ export default [
     const know = r.pick(['sin', 'cos']);
     const top = know === 'cos' ? 2 * p * p - q * q : q * q - 2 * p * p;
     const ans = reduce(top, q * q);
-    return frac(`$${know} θ = ${fr(p, q)}$ のとき、$cos 2θ$ の値は？`, ans, `${know === 'cos' ? `$cos 2θ = 2 cos^2 θ − 1 = 2 × ${fr(p * p, q * q)} − 1` : `$cos 2θ = 1 − 2 sin^2 θ = 1 − 2 × ${fr(p * p, q * q)}`} = ${part(ans[0], ans[1])}$`, { neg: true });
+    return frac(`$${know} θ = ${fr(p, q)}$ のとき、$cos 2θ$ の値は？`, ans, `加法定理の 2 つの角を、どちらも $θ$ にした 2 倍角の公式を使います。${know === 'cos' ? `$cos 2θ = 2 cos^2 θ − 1 = 2 × ${fr(p * p, q * q)} − 1` : `$cos 2θ = 1 − 2 sin^2 θ = 1 − 2 × ${fr(p * p, q * q)}`} = ${part(ans[0], ans[1])}$`, { neg: true });
   },
   // 合成を、点の位置から
   (r) => {
     const [a, b, big, p, q] = r.pick<[number, number, string, number, number]>([[1, 1, '√2', 1, 4], [2, 2, '2√2', 1, 4], [3, 1, '2', 1, 6], [1, 3, '2', 1, 3], [1, -1, '√2', -1, 4], [2, -2, '2√2', -1, 4], [3, -1, '2', -1, 6], [1, -3, '2', -1, 3]]);
     // 3 と書いた所は √3
     const [x, y] = [a, b].map((v) => (Math.abs(v) === 3 ? Math.sign(v) * Math.sqrt(3) : v));
-    const mark = (v: number, s: string) => `${v < 0 ? '−' : ''}${Math.abs(v) === 3 ? '√3' : Math.abs(v) === 1 ? (s ? '' : '1') : Math.abs(v)}${s}`;
+    const mark = (v: number, s: string) => `${v < 0 ? '−' : ''}${Math.abs(v) === 3 ? '√3' : Math.abs(v) === 1 ? (s ? '' : '1') : Math.abs(v)}${Math.abs(v) === 1 ? s.trim() : s}`;
     const form = (m: string, u: number, v: number) => `$${m} sin(x ${u < 0 ? '−' : '+'} ${fr('π', v)})$`;
     const swap = q === 4 ? 6 : q === 6 ? 3 : 6;
     const ans = form(big, p, q);
     return pick(`$${mark(a, ' sin x')} ${b < 0 ? '−' : '+'} ${mark(Math.abs(b), ' cos x')}$ を $r sin(x + α)$ の形にすると？ 図の赤い線を使います。`, [ans, form(big, -p, q), form(big, p, swap), form(q === 4 ? '2' : '4', p, q)], `$sin x$ の係数を横、$cos x$ の係数をたてにとります。線の長さが $r = ${big}$、横の軸からの角が $α = ${p < 0 ? '−' : ''}${fr('π', q)}$ なので、${ans}`, {
-      fig: <Plane x={[-3, 3]} y={[-2.2, 2.2]} h={200} num={0} names={['', '']} segs={[{ a: [x, 0], b: [x, y], dash: true, c: 'soft' }, { a: [0, y], b: [x, y], dash: true, c: 'soft' }, { a: [0, 0], b: [x, y], c: 'red' }]} points={[{ at: [x, y], name: `$(${mark(a, '')}, ${mark(b, '')})$`, d: [9, y > 0 ? -6 : 8] }]} label={`原点と、点 $(${mark(a, '')}, ${mark(b, '')})$ を結んだ赤い線`} />,
+      fig: <Plane x={[-3.4, 3.4]} y={[-2.2, 2.2]} num={0} names={['', '']} segs={[{ a: [x, 0], b: [x, y], dash: true, c: 'soft' }, { a: [0, y], b: [x, y], dash: true, c: 'soft' }, { a: [0, 0], b: [x, y], c: 'red' }]} points={[{ at: [x, y], name: `$(${mark(a, '')}, ${mark(b, '')})$`, d: [9, y > 0 ? -6 : 8] }]} label={`原点と、点 $(${mark(a, '')}, ${mark(b, '')})$ を結んだ赤い線`} />,
     });
   },
   // 合成と、最大値
