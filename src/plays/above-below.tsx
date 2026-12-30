@@ -23,7 +23,7 @@ export default play({
   },
   say: ({ x, k }) => {
     const y = (x - 1) ** 2 + k;
-    const here = y === 0 ? 'グラフは、ちょうど $x$ 軸の上です。' : `グラフは $x$ 軸より${y < 0 ? '下' : '上'}です。`;
+    const here = y === 0 ? 'グラフは、ちょうど $x$ 軸と出会っています。' : `グラフは $x$ 軸より${y < 0 ? '下' : '上'}です。`;
     const [a, b] = [1 - half(Math.min(k, 0)), 1 + half(Math.min(k, 0))].map((v) => `${Number.isInteger(v) ? '' : '約 '}${n(Math.round(v * 10) / 10)}`);
     return `**$y = ${expr([1, -2, 1 + k])}$**　$x = ${n(x)}$ で $y = ${n(y)}$。${here}${k < 0 ? `$y < 0$ になるのは、${a} から ${b} までの間です。` : '$y < 0$ になる所は、どこにもありません。'}`;
   },

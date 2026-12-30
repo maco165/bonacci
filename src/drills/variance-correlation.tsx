@@ -10,14 +10,15 @@ const corr = (ps: P2[]) => {
   const mean = (f: (p: P2) => number) => avg(ps.map(f));
   return mean(([x, y]) => (x - mx) * (y - my)) / Math.sqrt(mean(([x]) => (x - mx) ** 2) * mean(([, y]) => (y - my) ** 2));
 };
-/** 相関係数が goal に近い、14 個の点。実際に計算して、0.04 より離れた組は使わない */
+/** 相関係数が goal に近い、14 個の点。実際に計算して、0.04 より離れた組は使わない。端の 1 点だけで値が決まる組は、見た目とちがうので使わない */
 const cloud = (r: Rand, goal: number): P2[] => {
   const wide = 9.5 * Math.sqrt(1 - goal * goal);
+  const off = (ps: P2[]) => Math.abs(corr(ps) - goal);
   let best: P2[] = [];
   for (let i = 0; i < 400; i++) {
     const ps = r.some(14, 1, 19).map((x): P2 => [x, Math.min(19, Math.max(1, Math.round(10 + goal * (x - 10) + (wide * r.int(-10, 10)) / 10)))]);
-    if (!best.length || Math.abs(corr(ps) - goal) < Math.abs(corr(best) - goal)) best = ps;
-    if (Math.abs(corr(best) - goal) < 0.04) break;
+    if (!best.length || off(ps) < off(best)) best = ps;
+    if (off(ps) < 0.04 && ps.every((p) => off(ps.filter((o) => o !== p)) < 0.2)) return ps; // どの 1 点を除いても、いちばん近い選択肢は同じ
   }
   return best;
 };

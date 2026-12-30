@@ -7,7 +7,7 @@ export default play({
   sliders: [{ key: 'x', name: '点の場所 $x$', min: 0, max: 4, step: 0.5, start: 3.5 }],
   draw: ({ down, x }) => {
     const f = (v: number) => 3 + (down ? -1 : 1) * (v - 2) ** 2;
-    return <Plane x={[-1, 5]} y={[-2, 8]} h={225} num={1} yt={[[3, '3']]} label={`頂点が点 (2, 3) で、${down ? '下' : '上'}に開いた放物線。x が ${num(x)} の点の高さは、3 ${down ? 'より' : 'と、あと'} ${num((x - 2) ** 2)}${down ? ' 低い' : ''}`} curves={[{ f: () => 3, c: 'soft', dash: true }, { f, c: 'blue' }]} segs={[{ a: [x, 0], b: [x, 3], c: 'gold' }, { a: [x, 3], b: [x, f(x)], c: 'red', arrow: true }]} points={[{ at: [x, f(x)] }]} />;
+    return <Plane x={[-1, 5]} y={[-2, 8]} h={225} num={1} yt={[[3, '3']]} label={`頂点が点 (2, 3) で、${down ? '下' : '上'}に開いた放物線。x が ${num(x)} の点の高さは、3 ${down ? 'より' : 'と、あと'} ${num((x - 2) ** 2)}${down ? ' 低い' : ''}`} curves={[{ f: () => 3, from: 0, c: 'soft', dash: true }, { f, c: 'blue' }]} segs={[{ a: [x, 0], b: [x, 3], c: 'gold' }, { a: [x, 3], b: [x, f(x)], c: 'red', arrow: true }]} points={[{ at: [x, f(x)] }]} />;
   },
   say: ({ down, x }) => {
     const d = Math.abs(x - 2);

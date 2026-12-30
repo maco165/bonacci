@@ -52,7 +52,7 @@ export default [
     if (r.pick([true, false])) {
       const block = r.pick(['12', '15', '18', '21', '24', '27', '36', '39', '42', '45', '48', '54', '57', '63', '72', '75', '81', '84']);
       const [p, q] = reduce(+block, 99);
-      return frac(`$0.${block.repeat(3)}…$ のように、${block} をどこまでもくり返す小数を、分数で表すと？`, [p, q], `この数を $x$ とすると、$100x = ${block}.${block.repeat(2)}…$ です。$x$ を引くと、くり返しの所が消えて $99x = ${+block}$。だから $x = ${fr(+block, 99)} = ${fr(p, q)}$ です。`);
+      return frac(`$0.${block.repeat(3)}…$ のように、${block} をどこまでもくり返す小数 (循環小数) を、分数で表すと？`, [p, q], `この数を $x$ とすると、$100x = ${block}.${block.repeat(2)}…$ です。$x$ を引くと、くり返しの所が消えて $99x = ${+block}$。だから $x = ${fr(+block, 99)} = ${fr(p, q)}$ です。`);
     }
     const [b, a] = r.shuffle([2, 3, 5, 6, 7, 10, 11]).slice(0, 2).sort((p, q) => p - q);
     return num(`$x = √${a} + √${b}$, $y = √${a} − √${b}$ のとき、$x^2 + y^2$ の値は？`, 2 * (a + b), `$x + y$ と $xy$ を使います。$x + y = 2√${a}$, $xy = ${a} − ${b} = ${a - b}$ なので、$(x + y)^2 − 2xy = ${4 * a} − ${2 * (a - b)} = ${2 * (a + b)}$ です。`);

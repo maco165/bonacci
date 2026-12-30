@@ -1,4 +1,4 @@
-import { Plane, type Curve } from '../lib/charts';
+import { Plane, type Curve, type P2 } from '../lib/charts';
 import { expr, look, n, num, pick, term, type Drill } from '../lib/drill';
 import { range } from '../lib/svg';
 
@@ -8,6 +8,9 @@ type Sign = keyof typeof SIGNS;
 /** 2 つの境目の、間と外側 */
 const between = (p: number, q: number, eq: boolean) => { const s = eq ? '≤' : '<'; return `$${n(p)} ${s} x ${s} ${n(q)}$`; };
 const outside = (p: number, q: number, eq: boolean) => { const s = eq ? '≤' : '<'; return `$x ${s} ${n(p)}$, $${n(q)} ${s} x$`; };
+
+/** x 軸と交わる 2 点。目もりの場所に字を置くと曲線と重なるので、左の点は左下、右の点は左上に置く。0 には O が付いている */
+const cross = (p: number, q: number, open = false) => ([[p, 8], [q, -8]] as const).map(([v, dy]) => ({ at: [v, 0] as P2, open, name: v ? n(v) : undefined, d: [-6, dy] as P2 }));
 
 export default [
   // グラフを見て、不等式の解を読む
@@ -20,7 +23,7 @@ export default [
       const f = expr([1, -p - q, p * q]);
       const s = eq ? '≤' : '<';
       const opts = [between(p, q, eq), outside(p, q, eq)];
-      return pick(`図は $y = ${f}$ のグラフです。$${f} ${sign} 0$ の解は？`, [...(below ? opts : opts.reverse()), `$x ${s} ${n(q)}$`, `$${n(p)} ${s} x$`], `グラフが $x$ 軸より${below ? '下' : '上'}にある所${eq ? 'と、交わる点' : ''}を読みます。$x$ 軸とは ${n(p)} と ${n(q)} で交わるので、その${below ? '間' : '外側'}です。`, { fig: <Plane x={[-5, 5]} y={[-7, 5]} h={220} num={0} xt={[p, q].filter(Boolean).map((v) => [v, n(v)])} curves={[{ f: (x) => (x - p) * (x - q), c: 'blue' }]} points={[{ at: [p, 0] }, { at: [q, 0] }]} label={`x 軸と ${n(p)} と ${n(q)} で交わる、上に開いた放物線`} /> });
+      return pick(`図は $y = ${f}$ のグラフです。$${f} ${sign} 0$ の解は？`, [...(below ? opts : opts.reverse()), `$x ${s} ${n(q)}$`, `$${n(p)} ${s} x$`], `グラフが $x$ 軸より${below ? '下' : '上'}にある所${eq ? 'と、交わる点' : ''}を読みます。$x$ 軸とは ${n(p)} と ${n(q)} で交わるので、その${below ? '間' : '外側'}です。`, { fig: <Plane x={[-5, 5]} y={[-7, 5]} h={220} num={0} curves={[{ f: (x) => (x - p) * (x - q), c: 'blue' }]} points={cross(p, q)} label={`x 軸と ${n(p)} と ${n(q)} で交わる、上に開いた放物線`} /> });
     }
     // x 軸と交わらないか、1 点で接するグラフ
     const [p, q] = [r.signed(3), r.pick([0, 0, 1, 2])];
@@ -47,7 +50,7 @@ export default [
     const [s, t] = r.pick([[-4, -2], [2, 4], [-4, 2], [-2, 4], [-3, 2], [-2, 3], [-4, 3], [-3, 4]]);
     const draw = (u: number, v: number, inner: boolean) => {
       const red = (from: number, to: number): Curve => ({ f: () => 0, from, to, c: 'red' });
-      return <Plane small x={[-5, 5]} y={[-13, 7]} h={150} num={0} xt={[[u, n(u)], [v, n(v)]]} curves={[{ f: (x) => (x - u) * (x - v), c: 'blue' }, ...(inner ? [red(u, v)] : [red(-5, u), red(v, 5)])]} points={[{ at: [u, 0], open: !eq }, { at: [v, 0], open: !eq }]} label={`x 軸と ${n(u)} と ${n(v)} で交わる放物線。${n(u)} と ${n(v)} の${inner ? '間' : '外側'}が赤い`} />;
+      return <Plane small x={[-5, 5]} y={[-13, 7]} h={150} num={0} curves={[{ f: (x) => (x - u) * (x - v), c: 'blue' }, ...(inner ? [red(u, v)] : [red(-5, u), red(v, 5)])]} points={cross(u, v, !eq)} label={`x 軸と ${n(u)} と ${n(v)} で交わる放物線。${n(u)} と ${n(v)} の${inner ? '間' : '外側'}が赤い`} />;
     };
     return look(`$${expr([1, -s - t, s * t])} ${sign} 0$ の解を、$x$ 軸の上に赤で表した図は？`, [draw(s, t, below), draw(s, t, !below), draw(-t, -s, below), draw(-t, -s, !below)], `左辺は $(x${term(-s)})(x${term(-t)})$ なので、$x$ 軸と ${n(s)} と ${n(t)} で交わります。グラフが $x$ 軸より${below ? '下になるのは、その間' : '上になるのは、その外側'}です。`);
   },
