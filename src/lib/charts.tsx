@@ -56,6 +56,31 @@ export function Bars({ data, hi, names, untold, h = 170, ...axis }: Axis & { dat
   );
 }
 
+/** パレート図。多い順に並べた棒と、左からの割合の合計の折れ線。左の目もり (数) と右の目もり (%) は、同じ線を使う */
+export function Pareto({ rows, unit, h = 170 }: { rows: [string, number][]; unit: string; h?: number }) {
+  const total = rows.reduce((s, [, v]) => s + v, 0);
+  const end = RIGHT - 40;
+  const slot = (end - LEFT) / rows.length;
+  const x = (i: number) => r1(LEFT + slot * (i + 0.5));
+  const y = (v: number) => r1(TOP + h - (v / total) * h);
+  const sums = rows.map((_, i) => rows.slice(0, i + 1).reduce((s, [, v]) => s + v, 0));
+  return (
+    <Svg h={TOP + h + 26} label={`パレート図。棒は、多い順に${rows.map(([name, v]) => `${name} ${amount(v, unit)}`).join('、')}。割合の合計の折れ線は、左から ${sums.map((v) => `${num((v / total) * 100)}%`).join('、')}`}>
+      {range(0, 5).map((k) => <g key={k}><path d={`M${LEFT} ${y((total * k) / 5)}H${end}`} stroke={C.line} stroke-width="1.500" /><Tx x={LEFT - 6} y={y((total * k) / 5) + 4.500} s={num((total * k) / 5)} at="end" size={13} c="soft" /><Tx x={end + 6} y={y((total * k) / 5) + 4.500} s={`${k * 20}%`} at="start" size={13} c="soft" /></g>)}
+      <Tx x={LEFT - 6} y={12} s={`(${unit})`} at="end" size={12} c="soft" />
+      {rows.map(([name, v], i) => (
+        <g key={name}>
+          <rect x={r1(x(i) - slot * 0.32)} y={y(v)} width={r1(slot * 0.64)} height={r1(TOP + h - y(v))} fill={C.blue} />
+          <Tx x={x(i)} y={TOP + h + 18} s={name} size={Math.min(13, (slot / name.length) * 1.050)} />
+        </g>
+      ))}
+      <path d={`M${LEFT} ${TOP - 6}V${TOP + h}H${end}V${TOP - 6}`} stroke={C.ink} stroke-width="1.500" fill="none" />
+      <path d={`M${sums.map((v, i) => `${x(i)} ${y(v)}`).join('L')}`} fill="none" stroke={C.red} stroke-width="2.500" stroke-linejoin="round" />
+      {sums.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="4.500" fill={C.red} stroke={C.face} stroke-width="1.500" />)}
+    </Svg>
+  );
+}
+
 /** 折れ線グラフ。線が 2 本からは、右の端に名前が付く */
 export function Lines({ x, series, h = 170, ...axis }: Axis & { x: (string | number)[]; series: { name?: string; values: number[] }[]; h?: number }) {
   const a = yAxis(axis, h);
@@ -275,7 +300,7 @@ export function Scatter({ points, x, y, xname, yname, xstep, ystep, line }: { po
   const px = (v: number) => r1(LEFT + ((v - x[0]) / (x[1] - x[0])) * (RIGHT - LEFT - 6));
   const py = (v: number) => r1(TOP + h - ((v - y[0]) / (y[1] - y[0])) * h);
   return (
-    <Svg h={TOP + h + 40} label={`散布図。横は${xname}、縦は${yname}。点は ${points.length} 個`}>
+    <Svg h={TOP + h + 40} label={`散布図。横は${xname}、縦は${yname}。点は ${points.length} 個で、(横, 縦) は、${[...points].sort((p, q) => p[0] - q[0] || p[1] - q[1]).map(([a, b]) => `(${num(a)}, ${num(b)})`).join('、')}`}>
       {range(x[0], x[1], xstep).map((v) => <g key={v}><path d={`M${px(v)} ${TOP}v${h}`} stroke={C.line} /><Tx x={px(v)} y={TOP + h + 17} s={num(v)} size={12.500} c="soft" /></g>)}
       {range(y[0], y[1], ystep).map((v) => <g key={v}><path d={`M${LEFT} ${py(v)}H${RIGHT - 6}`} stroke={C.line} /><Tx x={LEFT - 6} y={py(v) + 4.500} s={num(v)} at="end" size={12.500} c="soft" /></g>)}
       <path d={`M${LEFT} ${TOP}v${h}H${RIGHT - 6}`} fill="none" stroke={C.ink} stroke-width="1.500" />
