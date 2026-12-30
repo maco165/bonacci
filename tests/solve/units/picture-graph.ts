@@ -5,8 +5,8 @@ const only = (ask: string, ok: boolean[]) => {
   if (ok.filter(Boolean).length !== 1) throw new Error(`正しい選択肢が ${ok.filter(Boolean).length} 個: ${ask}`);
   return ok.indexOf(true);
 };
-/** 「赤 8 個」「赤の列に 2 つ」「赤の列は、小さい絵が 4 つ」から、名前ごとの数を取る */
-const counts = (text: string) => new Map([...text.matchAll(/([^\s、。]+?)(?:の列に| の列に|の列は、(?:大きい|小さい)絵が)? (\d+) (?:個|枚|匹|つ)/g)].map((m) => [m[1], Number(m[2])] as const));
+/** 「丸の数は、赤 8」「赤 8 個」「赤の列に 2 つ」「赤の列は、小さい絵が 4 つ」から、名前ごとの数を取る */
+const counts = (text: string) => new Map([...text.replace(/^.*丸の数は、/, '').matchAll(/([^\s、。]+?)(?:の列に| の列に|の列は、(?:大きい|小さい)絵が)? (\d+)(?= (?:個|枚|匹|つ)|、|$)/g)].map((m) => [m[1], Number(m[2])] as const));
 
 export default [
   ({ ask, fig }) => counts(fig.label).get(/。(.+)は何/.exec(ask)![1])!,

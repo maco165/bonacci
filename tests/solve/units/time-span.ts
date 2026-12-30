@@ -7,9 +7,9 @@ const only = (ask: string, ok: boolean[]) => {
 };
 /** 針の説明から、12 時から何分たった所かを読む */
 const minutes = (label: string) => {
-  const hit = /短い針は (\d+) (ちょうど|を過ぎた所)、長い針は (\d+)( 番目の目もり)?$/.exec(label);
+  const hit = /短い針は (\d+)(?: と \d+ の間)?、長い針は (\d+)(?: から (\d) 目もり進んだ所)?$/.exec(label);
   if (!hit) throw new Error(`針の説明が読めない: ${label}`);
-  return (Number(hit[1]) % 12) * 60 + (hit[4] ? Number(hit[3]) : (Number(hit[3]) % 12) * 5);
+  return (Number(hit[1]) % 12) * 60 + (Number(hit[2]) % 12) * 5 + Number(hit[3] ?? 0);
 };
 
 export default [

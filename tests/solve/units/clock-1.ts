@@ -7,11 +7,12 @@ const only = (ask: string, ok: boolean[]) => {
 };
 /** 針の説明から、時刻を読む。長い針は、数字 1 つ分が 5 分、目もり 1 つ分が 1 分 */
 const read = (label: string): [number, number] => {
-  const hit = /短い針は (\d+) (ちょうど|を過ぎた所)、長い針は (\d+)( 番目の目もり)?$/.exec(label);
+  const hit = /短い針は (\d+)(?: と (\d+) の間)?、長い針は (\d+)(?: から (\d) 目もり進んだ所)?$/.exec(label);
   if (!hit) throw new Error(`針の説明が読めない: ${label}`);
-  const minute = hit[4] ? Number(hit[3]) : (Number(hit[3]) % 12) * 5;
-  if ((hit[2] === 'ちょうど') !== (minute === 0)) throw new Error(`短い針と長い針が合わない: ${label}`);
-  return [Number(hit[1]), minute];
+  const [, h, next, long, more = 0] = hit;
+  const minute = (Number(long) % 12) * 5 + Number(more);
+  if (minute === 0 ? next : Number(next) !== (Number(h) % 12) + 1) throw new Error(`短い針と長い針が合わない: ${label}`);
+  return [Number(h), minute];
 };
 
 export default [

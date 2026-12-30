@@ -1,4 +1,4 @@
-import { numbers, type Solve } from '../check';
+import { type Solve } from '../check';
 
 /** 1 つの大きい単位が、小さい単位のいくつ分か */
 const IN: Record<string, number> = { 'cm mm': 10, 'm cm': 100, 'L dL': 10, 'dL mL': 100, 'L mL': 1000 };
@@ -23,14 +23,15 @@ const SIZE: Record<string, number> = { mm: 1, cm: 10, m: 1000, mL: 1, dL: 100, L
 export default [
   // 左の端は、ものさしの 0 にそろっている
   ({ fig }) => {
-    const [cm, mm] = numbers(fig.label);
-    if (cm * 10 + mm !== fig.mm || mm > 9) throw new Error(`説明と図がちがう: ${fig.label}`);
+    const [, cm, mm] = /数字は 1 cm ごとで、その間は 10 目もり。テープの左の端は 0、右の端は (\d+) から (\d) 目もり進んだ所$/.exec(fig.label)!.map(Number);
+    if (cm * 10 + mm !== fig.mm) throw new Error(`説明と図がちがう: ${fig.label}`);
     return [cm, mm];
   },
   // 1 目もりは 1 dL。10 dL で 1 L
   ({ fig }) => {
-    const all = [...fig.label.matchAll(/10 dL のますに (\d+) dL/g)].reduce((sum, m) => sum + Number(m[1]), 0);
-    if (!fig.label.endsWith('1 目もり 1 dL') || all !== fig.cups.reduce((a: number, b: number) => a + b, 0)) throw new Error(fig.label);
+    const [, waters] = /^10 dL のます。1 つは 10 目もり。(.+)$/.exec(fig.label)!;
+    const all = waters.split('、').reduce((sum, water) => sum + (water === 'いっぱい' ? 10 : Number(/^下から (\d) 目もり$/.exec(water)![1])), 0);
+    if (all !== fig.cups.reduce((a: number, b: number) => a + b, 0)) throw new Error(fig.label);
     return [Math.floor(all / IN['L dL']), all % IN['L dL']];
   },
   ({ ask }) => {

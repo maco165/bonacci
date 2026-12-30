@@ -15,9 +15,9 @@ const kindOf = (thing: string) => {
   if (!kind) throw new Error(`形の分からない物: ${thing}`);
   return kind;
 };
-/** なぞる物と、その面の形 */
+/** なぞる物と、紙に写る形 */
 const FACES: [RegExp, string][] = [
-  [/^さいころの/, '真四角'], [/^(ティッシュの箱の底|レンガのいちばん広い面|閉じた辞書の表紙)/, '長四角'], [/^(乾電池|缶詰|茶筒)の底/, '丸'],
+  [/^さいころの/, '真四角'], [/^(ティッシュの箱の底|レンガのいちばん広い所|閉じた辞書の表紙)/, '長四角'], [/^(乾電池|缶詰|茶筒)の底/, '丸'],
 ];
 /** 描いてある点から、形の名前を決める */
 const drawn = ({ pts }: Asked['figs'][number]) => {
@@ -50,7 +50,7 @@ export default [
     for (const f of figs) if (drawn(f) !== f.label) throw new Error(`図と説明がちがう: ${f.label}`);
     return only(ask, figs.map((f) => f.label === face));
   },
-  // 曲がった所があれば転がる向きがあり、平らな面があれば止まる向きがある
+  // 曲がった所があれば転がる向きがあり、平らな所があれば止まる向きがある
   ({ ask, figs }) => only(ask, figs.map(({ label }) => {
     const [flat, curved] = [label.includes('平ら'), label.includes('曲がっている')];
     if (ask.includes('どの向きに置いても転がらない')) return !curved;

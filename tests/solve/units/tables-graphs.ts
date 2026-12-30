@@ -6,7 +6,7 @@ const only = (ask: string, ok: boolean[]) => {
   return ok.indexOf(true);
 };
 /** グラフの説明から、名前ごとの数を取る */
-const counts = (label: string) => new Map([...label.matchAll(/([^\s、。]+) (\d+) 個/g)].map((m) => [m[1], Number(m[2])] as const));
+const counts = (label: string) => new Map([...label.split('丸の数は、')[1].matchAll(/([^\s、]+) (\d+)/g)].map((m) => [m[1], Number(m[2])] as const));
 
 export default [
   // 「正」は 5 画。書きかけの字は、書いた画の数

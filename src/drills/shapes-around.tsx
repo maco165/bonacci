@@ -4,13 +4,13 @@ import { circ, Geo, grid, poly, Solid, txt } from '../lib/shapes';
 import { C, r1, range, Svg } from '../lib/svg';
 
 /** 箱・筒・ボールの形。size は、部品に渡す大きさ */
-const Box = ({ size }: { size: number[] }) => <Solid kind="box" size={size} label="箱の形。どの面も平ら" />;
+const Box = ({ size }: { size: number[] }) => <Solid kind="box" size={size} label="箱の形。どこも平ら" />;
 const Can = ({ size }: { size: number[] }) => <Solid kind="cylinder" size={size} label="筒の形。上と下が平らな丸で、横が曲がっている" />;
 const Ball = () => <Solid kind="sphere" size={[3]} label="ボールの形。どこも曲がっている" />;
 const KINDS = [
-  { name: '箱の形', things: ['ティッシュの箱', 'レンガ', '辞書', '冷蔵庫'], why: 'どの面も平らなのは、箱の形です。' },
-  { name: '筒の形', things: ['缶詰', '茶筒', '乾電池', '丸い柱'], why: '平らな面と曲がった面の両方があるのは、筒の形です。' },
-  { name: 'ボールの形', things: ['ビー玉', 'サッカーボール', '丸いあめ玉', 'シャボン玉'], why: 'どこも曲がった面なのは、ボールの形です。' },
+  { name: '箱の形', things: ['ティッシュの箱', 'レンガ', '辞書', '冷蔵庫'], why: 'どこも平らなのは、箱の形です。' },
+  { name: '筒の形', things: ['缶詰', '茶筒', '乾電池', '丸い柱'], why: '平らな所と曲がった所の両方があるのは、筒の形です。' },
+  { name: 'ボールの形', things: ['ビー玉', 'サッカーボール', '丸いあめ玉', 'シャボン玉'], why: 'どこも曲がっているのは、ボールの形です。' },
 ];
 
 const Flat = ({ box, pts, label }: { box: [number, number, number, number]; pts?: P2[]; label: string }) => <Geo box={box} max={150} w={200} label={label} items={[pts ? poly(pts, { c: 'blue', fill: 'blue' }) : circ([2, 2], 2, { c: 'blue', fill: 'blue' })]} />;
@@ -23,8 +23,8 @@ const FLAT = {
 type Shape = keyof typeof FLAT;
 const FEET: [string, Shape, string][] = [
   ['缶詰の底', '丸', '筒の形の底は、平らな丸'], ['茶筒の底', '丸', '筒の形の底は、平らな丸'], ['乾電池の底', '丸', '筒の形の底は、平らな丸'],
-  ['さいころの 1 つの面', '真四角', 'さいころの面は、どれも真四角'], ['さいころの形をした積み木の底', '真四角', 'さいころの面は、どれも真四角'],
-  ['ティッシュの箱の底', '長四角', 'この箱の底は、細長い四角'], ['レンガのいちばん広い面', '長四角', 'レンガの面は、細長い四角'], ['閉じた辞書の表紙', '長四角', '辞書の表紙は、細長い四角'],
+  ['さいころの底', '真四角', 'さいころの底は、真四角'], ['さいころの形をした積み木の底', '真四角', 'この積み木の底は、真四角'],
+  ['ティッシュの箱の底', '長四角', 'この箱の底は、細長い四角'], ['レンガのいちばん広い所', '長四角', 'レンガの広い所は、細長い四角'], ['閉じた辞書の表紙', '長四角', '辞書の表紙は、細長い四角'],
 ];
 
 /** 三角の板で作る形。whole は正方形のます、half はますの半分の数 */
@@ -65,15 +65,15 @@ export default [
   (r) => {
     const [what, shape, why] = r.pick(FEET);
     const others = (Object.keys(FLAT) as Shape[]).filter((name) => name !== shape);
-    return look(`${what}を紙に当てて、まわりをなぞります。どんな形になる？`, [shape, ...others].map((name) => FLAT[name]()), `平らな面は、そのまま紙に写せます。${why}なので、${shape}になります。`);
+    return look(`${what}を紙に当てて、まわりをなぞります。どんな形になる？`, [shape, ...others].map((name) => FLAT[name]()), `平らな所は、そのまま紙に写せます。${why}なので、${shape}になります。`);
   },
   (r) => {
     const [a, b] = [r.pick([[2, 5], [2, 4]]), r.pick([[3, 2], [4, 2]])];
     const long = [r.int(5, 6), 3, 2];
     return r.pick([
-      () => look('坂に置きます。どの向きに置いても転がるのは？', [<Ball />, <Can size={a} />, <Box size={long} />, <Box size={[3, 3, 3]} />], 'ボールの形は、どこも曲がった面です。だから、どの向きでも転がります。'),
-      () => look('坂に置きます。横にすると転がり、立てると止まるのは？', [<Can size={a} />, <Ball />, <Box size={long} />, <Box size={[3, 3, 3]} />], '筒の形は、横が曲がった面で、上と下が平らな面です。どちらを下にするかで、転がるかどうかが変わります。'),
-      () => look('坂に置きます。どの向きに置いても転がらないのは？', [<Box size={long} />, <Ball />, <Can size={a} />, <Can size={b} />], '箱の形は、どの面も平らです。どの面を下にしても、ぴったり付いて転がりません。'),
+      () => look('坂に置きます。どの向きに置いても転がるのは？', [<Ball />, <Can size={a} />, <Box size={long} />, <Box size={[3, 3, 3]} />], 'ボールの形は、どこも曲がっています。だから、どの向きでも転がります。'),
+      () => look('坂に置きます。横にすると転がり、立てると止まるのは？', [<Can size={a} />, <Ball />, <Box size={long} />, <Box size={[3, 3, 3]} />], '筒の形は、横が曲がっていて、上と下が平らです。どちらを下にするかで、転がるかどうかが変わります。'),
+      () => look('坂に置きます。どの向きに置いても転がらないのは？', [<Box size={long} />, <Ball />, <Can size={a} />, <Can size={b} />], '箱の形は、どこも平らです。どこを下にしても、ぴったり付いて転がりません。'),
     ])();
   },
   (r) => {
