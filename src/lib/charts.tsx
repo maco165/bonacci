@@ -22,22 +22,31 @@ const yAxis = ({ min = 0, max, step, minor = step, unit }: Axis, h: number) => {
     base: <path d={`M${LEFT} ${TOP - 6}V${TOP + h}H${RIGHT}`} stroke={C.ink} stroke-width="1.500" fill="none" />,
   };
 };
-const scale = ({ min = 0, max, minor, step, unit = '' }: Axis) => `縦の目もりは ${num(min)} から ${num(max)}${unit}、1 目もり ${num(minor ?? step)}${unit}`;
+/** 数と単位。「12 人」「30%」 */
+const amount = (v: number, unit = '') => `${num(v)}${unit === '%' ? '' : ' '}${unit}`.trimEnd();
+/** 目もりの読み上げ。untold なら、1 目もりの大きさを言わない (それを聞く問題で使う) */
+const scale = ({ min = 0, max, minor, step, unit }: Axis, untold?: boolean) => {
+  const of = (v: number) => amount(v, unit);
+  return `縦の目もりは ${num(min)} から ${of(max)}、${untold && minor ? `${of(step)}ごとに数字があって、その間は ${num(step / minor)} 目もり` : `1 目もり ${of(minor ?? step)}`}`;
+};
 
-/** 棒グラフ。hi は、赤くする棒の番号 */
-export function Bars({ data, hi, h = 170, ...axis }: Axis & { data: [string, number][]; hi?: number; h?: number }) {
+/** 棒グラフ。hi は、赤くする棒の番号。1 か所に 2 本ずつ並べるときは、data に値を 2 つ書き、names に 2 つの名前を書く */
+export function Bars({ data, hi, names, untold, h = 170, ...axis }: Axis & { data: [string, ...number[]][]; hi?: number; names?: [string, string]; untold?: boolean; h?: number }) {
   const a = yAxis(axis, h);
   const slot = (RIGHT - LEFT - 8) / data.length;
-  const wide = Math.min(slot * 0.6, 34);
+  const wide = names ? Math.min(slot * 0.36, 26) : Math.min(slot * 0.6, 34);
   return (
-    <Svg h={TOP + h + 26} label={`棒グラフ。${scale(axis)}。${data.map(([name, v]) => `${name} ${num(v)}`).join('、')}`}>
+    <Svg h={TOP + h + 26} label={`棒グラフ。${scale(axis, untold)}。${data.map(([name, ...vs]) => `${name} ${vs.map((v, k) => (names ? `${names[k]} ${num(v)}` : num(v))).join('・')}`).join('、')}`}>
       {a.lines}
-      {data.map(([name, v], i) => {
+      {names?.map((name, k) => { const x = RIGHT - (2 - k) * 62; return <g key={name}><rect x={x} y="2" width="12" height="12" rx="2" fill={C[TURNS[k]]} /><Tx x={x + 17} y={12.500} s={name} at="start" size={12.500} /></g>; })}
+      {data.map(([name, ...vs], i) => {
         const x = LEFT + 6 + slot * (i + 0.5);
-        const [y0, y1] = [a.y(axis.min ?? 0), a.y(v)];
         return (
           <g key={name}>
-            {y1 < y0 && <path d={`M${r1(x - wide / 2)} ${y0}V${y1 + 3}q0-3 3-3h${r1(wide - 6)}q3 0 3 3V${y0}z`} fill={i === hi ? C.red : C.blue} />}
+            {vs.map((v, k) => {
+              const [left, y0, y1] = [r1(x + (k - vs.length / 2) * wide), a.y(axis.min ?? 0), a.y(v)];
+              return y1 < y0 && <path key={k} d={`M${left} ${y0}V${y1 + 3}q0-3 3-3h${r1(wide - 6)}q3 0 3 3V${y0}z`} fill={i === hi ? C.red : C[TURNS[k]]} />;
+            })}
             <Tx x={r1(x)} y={TOP + h + 18} s={name} size={Math.min(13, (slot / Math.max(plain(name).length, 1)) * 1.050)} />
           </g>
         );
@@ -149,7 +158,7 @@ export function Hist({ from, width, counts, xunit = '', hi, poly, h = 160, ...ax
   const pad = poly ? 0.6 : 0.3;
   const x = (i: number) => r1(LEFT + (((xunit ? 316 : RIGHT) - LEFT) * (i + pad)) / (counts.length + pad * 2));
   return (
-    <Svg h={TOP + h + 26} label={`ヒストグラム。${scale(axis)}。${counts.map((n, i) => `${num(from + i * width)} 以上 ${num(from + (i + 1) * width)}${xunit} 未満 ${num(n)}`).join('、')}`}>
+    <Svg h={TOP + h + 26} label={`ヒストグラム。${scale(axis)}。${counts.map((n, i) => `${num(from + i * width)} 以上 ${amount(from + (i + 1) * width, xunit)} 未満 ${num(n)}`).join('、')}`}>
       {a.lines}
       {counts.map((n, i) => n > 0 && <rect key={i} x={x(i) + 0.750} y={a.y(n)} width={r1(x(i + 1) - x(i) - 1.500)} height={r1(a.y(0) - a.y(n))} fill={i === hi ? C.red : C.blue} opacity={poly ? 0.45 : 1} />)}
       {a.base}
