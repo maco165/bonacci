@@ -57,7 +57,7 @@ const center = (r: Rand) => {
     pt(point, name, { d: [0, 13] }), ...names(point, [[PA, 'A'], [PB, 'B'], [PC, 'C']]),
   ];
   const box = inner ? around([PA, PB, PC]) : around([[point[0] - R, point[1] - R], [point[0] + R, point[1] + R]]);
-  const fig = <Geo box={box} max={230} label={`三角形 ABC と${inner ? '内心 I と内接円' : '外心 O と外接円'}。${turn ? `角 ${name}BC が ${half}°${inner ? `、角 ${name}CB が ${C / 2}°` : ''}で、求めるのは角 A` : `角 A が ${A}° で、求めるのは角 B${name}C`}`} items={items} />;
+  const fig = <Geo box={box} max={230} label={`三角形 ABC と${inner ? '内心 I と内接円' : '外心 O と外接円。O は三角形の中にある'}。${turn ? `角 ${name}BC が ${half}°${inner ? `、角 ${name}CB が ${C / 2}°` : ''} で、求めるのは角 A` : `角 A が ${A}° で、求めるのは角 B${name}C`}`} items={items} />;
   if (inner) {
     return turn
       ? num('点 I は △ABC の内心です。角 A の大きさは？', A, `内心は、角の二等分線が交わる点です。$B = ${B / 2}° × 2 = ${B}°$, $C = ${C / 2}° × 2 = ${C}°$ なので、$180° − ${B}° − ${C}° = ${A}°$ です。`, { unit: '度', fig })
@@ -91,9 +91,9 @@ const inscribed = (r: Rand) => {
   const [A, B] = [on(-90), on(-90 + 2 * t)];
   const C = on(-90 + 2 * t + 2 * (180 - t - b));
   const T: P2 = [1.15, -1];
-  return num('直線 AT は、点 A で円に接しています。∠BAC の大きさは？', 180 - t - b, `接線と弦の角は、その弧の円周角と同じなので、$∠ACB = ${t}°$。三角形の角の和から、$180° − ${b}° − ${t}° = ${180 - t - b}°$ です。`, {
+  return num('直線 AT は、点 A で円に接しています。∠BAC の大きさは？', 180 - t - b, `接線と弦の角は、その角の中にある弧の円周角と同じなので、$∠ACB = ${t}°$。三角形の角の和から、$180° − ${b}° − ${t}° = ${180 - t - b}°$ です。`, {
     unit: '度',
-    fig: <Geo box={[-1.15, -1.05, 1.2, 1]} max={230} label={`円に内接する三角形 ABC と、A での接線 AT。角 BAT は ${t}°、角 ABC は ${b}°。求めるのは角 BAC`} items={[
+    fig: <Geo box={[-1.15, -1.05, 1.2, 1]} max={230} label={`円に内接する三角形 ABC と、A での接線 AT。T と C は、直線 AB をはさんで反対側にある。角 BAT は ${t}°、角 ABC は ${b}°。求めるのは角 BAC`} items={[
       circ(O, 1, { c: 'soft', w: 1.5 }), poly([A, B, C], { c: 'blue', fill: 'blue' }), seg([-1.15, -1], T, { c: 'red' }),
       ang(T, A, B, { name: `${t}°` }), ang(A, B, C, { name: `${b}°`, n: 2 }), ang(B, A, C, { name: '？', r: 34 }),
       pt(A, 'A', { d: [0, -13] }), pt(T, 'T', { none: true, d: [0, -13] }), ...names(O, [[B, 'B'], [C, 'C']]),
@@ -112,7 +112,7 @@ const power = (r: Rand) => {
     const k = ((pd - pc) / 2 - m * Math.cos(rad(t))) / Math.sin(rad(t));
     const R = Math.hypot((pa + pb) / 2, k);
     const [A, B, C, D]: P2[] = [[-pa, 0], [pb, 0], line(t, -pc), line(t, pd)];
-    return num('2 本の弦 AB と CD が、点 P で交わっています。PD の長さは？', pd, `$PA × PB = PC × PD$ です。$${pa} × ${pb} = ${pa * pb}$ なので、$PD = ${pa * pb} ÷ ${pc} = ${pd}$ です。`, {
+    return num('2 本の弦 AB と CD が、点 P で交わっています。PD の長さは？', pd, `方べきの定理 (△PAC と △PDB が相似) から、$PA × PB = PC × PD$ です。$${pa} × ${pb} = ${pa * pb}$ なので、$PD = ${pa * pb} ÷ ${pc} = ${pd}$ です。`, {
       fig: <Geo box={[m - R, k - R, m + R, k + R]} max={230} label={`円の 2 本の弦が点 P で交わる図。PA は ${pa}、PB は ${pb}、PC は ${pc}。求めるのは PD`} items={[
         circ([m, k], R, { c: 'soft', w: 1.5 }), seg(A, O, { c: 'blue', name: String(pa) }), seg(O, B, { c: 'blue', name: String(pb) }), seg(C, O, { c: 'blue', name: String(pc) }), seg(O, D, { c: 'red', w: 3, name: '？', side: -1 }),
         pt(O, 'P', { d: [-9, 12] }), ...names([m, k], [[A, 'A'], [B, 'B'], [C, 'C'], [D, 'D']]),
@@ -126,7 +126,7 @@ const power = (r: Rand) => {
     const k = (pt0 - m * Math.cos(rad(t))) / Math.sin(rad(t));
     const R = Math.hypot((pb - pa) / 2, k);
     const [A, B, T]: P2[] = [[pa, 0], [pb, 0], line(t, pt0)];
-    return num(`直線 PT は、点 T で円に接しています。$PA = ${pa}$, $PB = ${pb}$ のとき、PT の長さは？`, pt0, `接線では $PT^2 = PA × PB$ です。$PT^2 = ${pa} × ${pb} = ${pa * pb}$ なので、$PT = ${pt0}$ です。`, {
+    return num(`直線 PT は、点 T で円に接しています。$PA = ${pa}$, $PB = ${pb}$ のとき、PT の長さは？`, pt0, `方べきの定理 (△PTA と △PBT が相似) から、$PT^2 = PA × PB$ です。$PT^2 = ${pa} × ${pb} = ${pa * pb}$ なので、$PT = ${pt0}$ です。`, {
       fig: <Geo box={[0, Math.min(k - R, -pb * 0.1), m + R, Math.max(k + R, T[1])]} max={230} label={`円の外の点 P から、円と A、B で交わる直線と、T で接する直線を引いた図。PA は ${pa}、PB は ${pb}。求めるのは PT`} items={[
         circ([m, k], R, { c: 'soft', w: 1.5 }), seg(O, B, { c: 'blue' }), seg(O, T, { c: 'red', w: 3, name: '？', side: -1 }),
         pt(O, 'P', { d: [0, -13] }), pt(A, 'A', { d: [-7, -13] }), pt(B, 'B', { d: [11, -11] }), pt(T, 'T', { d: [0, 13] }),
@@ -138,7 +138,7 @@ const power = (r: Rand) => {
   const k = ((pc + pd) / 2 - m * Math.cos(rad(t))) / Math.sin(rad(t));
   const R = Math.hypot((pb - pa) / 2, k);
   const [A, B, C, D]: P2[] = [[pa, 0], [pb, 0], line(t, pc), line(t, pd)];
-  return num(`点 P から、円と交わる 2 本の直線を引きました。$PA = ${pa}$, $PB = ${pb}$, $PC = ${pc}$ のとき、CD の長さは？`, pd - pc, `$PA × PB = PC × PD$ です。$${pa} × ${pb} = ${pa * pb}$ なので $PD = ${pa * pb} ÷ ${pc} = ${pd}$。CD は $${pd} − ${pc} = ${pd - pc}$ です。`, {
+  return num(`点 P から、円と交わる 2 本の直線を引きました。$PA = ${pa}$, $PB = ${pb}$, $PC = ${pc}$ のとき、CD の長さは？`, pd - pc, `方べきの定理 (△PAC と △PDB が相似) から、$PA × PB = PC × PD$ です。$${pa} × ${pb} = ${pa * pb}$ なので $PD = ${pa * pb} ÷ ${pc} = ${pd}$。CD は $${pd} − ${pc} = ${pd - pc}$ です。`, {
     fig: <Geo box={[0, Math.min(k - R, -pb * 0.08), m + R, Math.max(k + R, D[1])]} max={230} label="円の外の点 P から引いた 2 本の直線。1 本は A、B、もう 1 本は C、D で円と交わる。求めるのは CD" items={[
       circ([m, k], R, { c: 'soft', w: 1.5 }), seg(O, B, { c: 'blue' }), seg(O, C, { c: 'blue' }), seg(C, D, { c: 'red', w: 3 }),
       pt(O, 'P', { d: [0, -13] }), pt(A, 'A', { d: [-7, -13] }), pt(B, 'B', { d: [11, -11] }), pt(C, 'C', { d: [-8, 11] }), pt(D, 'D', { d: [0, 13] }),
@@ -149,14 +149,14 @@ const power = (r: Rand) => {
 /** 多面体の辺と頂点を、面から数える */
 const solid = (r: Rand) => {
   if (r.int(1, 3) === 1) {
-    const [v, f, name] = r.pick([[8, 6, '四角柱'], [10, 7, '五角柱'], [12, 8, '六角柱'], [6, 6, '五角錐'], [7, 7, '六角錐'], [9, 9, '八角錐'], [12, 14, 'へこみの無い立体'], [24, 14, 'へこみの無い立体']] as [number, number, string][]);
+    const [v, f, name] = r.pick([[8, 6, '四角柱'], [10, 7, '五角柱'], [12, 8, '六角柱'], [6, 6, '五角錐'], [7, 7, '六角錐'], [9, 9, '八角錐'], [12, 14, 'へこみの無い多面体'], [24, 14, 'へこみの無い多面体']] as [number, number, string][]);
     return num(`頂点が ${v} 個、面が ${f} 枚の${name}があります。辺は何本？`, v + f - 2, `へこみの無い多面体では、いつも 頂点 − 辺 + 面 = 2 です。$${v} + ${f} − 2 = ${v + f - 2}$ 本です。`, { unit: '本' });
   }
   const [name, shape, n, faces, meet] = r.pick([['正四面体', '正三角形', 3, 4, 3], ['正六面体', '正方形', 4, 6, 3], ['正八面体', '正三角形', 3, 8, 4], ['正十二面体', '正五角形', 5, 12, 3], ['正二十面体', '正三角形', 3, 20, 5]] as [string, string, number, number, number][]);
   const all = n * faces;
   return r.pick([true, false])
     ? num(`${name}は、${shape} ${faces} 枚で囲まれた立体です。辺は何本？`, all / 2, `面の辺を全部数えると、$${n} × ${faces} = ${all}$ 本。どの辺も 2 枚の面が分け合うので、$${all} ÷ 2 = ${all / 2}$ 本です。`, { unit: '本' })
-    : num(`${name}は ${shape} ${faces} 枚の立体で、1 つの頂点に ${meet} 枚が集まります。頂点は何個？`, all / meet, `面の角を全部数えると、$${n} × ${faces} = ${all}$ 個。1 つの頂点に ${meet} 枚ずつ集まるので、$${all} ÷ ${meet} = ${all / meet}$ 個です。`, { unit: '個' });
+    : num(`${name}は、${shape} ${faces} 枚の立体で、1 つの頂点に ${meet} 枚が集まります。頂点は何個？`, all / meet, `面の角を全部数えると、$${n} × ${faces} = ${all}$ 個。1 つの頂点に ${meet} 枚ずつ集まるので、$${all} ÷ ${meet} = ${all / meet}$ 個です。`, { unit: '個' });
 };
 
 export default [centroid, center, inscribed, power, solid] satisfies Drill;

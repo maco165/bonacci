@@ -20,7 +20,7 @@ export default [
         ['コインを 4 回投げます。少なくとも 1 回、表が出る', '4 回とも裏になる', 1, 2, 4],
       ] as [string, string, number, number, number][]);
       const [a, b] = [p ** n, q ** n];
-      return frac(`${ask}確率は？`, reduce(b - a, b), `反対の「${miss}」確率は $(${fr(p, q)})^${n} = ${fr(a, b)}$ です。1 から引いて、$1 − ${fr(a, b)} = ${fr(b - a, b)}$ です。`);
+      return frac(`${ask}確率は？`, reduce(b - a, b), `反対の「${miss}」こと (余事象) の確率は $(${fr(p, q)})^${n} = ${fr(a, b)}$ です。1 から引いて、$1 − ${fr(a, b)} = ${fr(b - a, b)}$ です。`);
     }
     if (kind === 2) {
       const [all, hit] = r.pick([[10, 3], [10, 4], [9, 3], [8, 3], [10, 2], [8, 2]]);
@@ -40,7 +40,7 @@ export default [
       const [u, v] = [q[1] - q[0], p[1] - p[0]];
       const low = p[1] * q[1];
       const [one, two] = [p[0] * u, v * q[0]];
-      return frac(`的に当てる確率は、A さんが $${rat(p[0], p[1])}$、B さんが $${rat(q[0], q[1])}$ です。1 回ずつ投げて、1 人だけが当てる確率は？`, reduce(one + two, low), `A だけは $${rat(p[0], p[1])} × ${rat(u, q[1])} = ${fr(one, low)}$、B だけは $${rat(v, p[1])} × ${rat(q[0], q[1])} = ${fr(two, low)}$ です。足して $${both(one + two, low)}$ です。`);
+      return frac(`的に当てる確率は、A さんが $${rat(p[0], p[1])}$、B さんが $${rat(q[0], q[1])}$ です。1 回ずつ投げて、1 人だけが当てる確率は？`, reduce(one + two, low), `2 人の結果はたがいに影響しない (独立といいます) ので、確率を掛けます。A だけは $${rat(p[0], p[1])} × ${rat(u, q[1])} = ${fr(one, low)}$、B だけは $${rat(v, p[1])} × ${rat(q[0], q[1])} = ${fr(two, low)}$ です。この 2 つは同時には起こらない (排反といいます) ので、足して $${both(one + two, low)}$ です。`);
     }
     const [what, a, b, n, k] = r.pick([
       ['コイン|表', 1, 2, 3, 1], ['コイン|表', 1, 2, 3, 2], ['コイン|表', 1, 2, 4, 2], ['コイン|表', 1, 2, 4, 1], ['コイン|表', 1, 2, 5, 2], ['コイン|表', 1, 2, 5, 3],
@@ -61,7 +61,7 @@ export default [
     const [a, b, c, d] = down ? [hit, x, other, y] : [hit, other, x, y];
     const [one, two, yes, no] = r.pick([['1 年', '2 年', '電車', '電車以外'], ['1 組', '2 組', '運動部', 'ほか'], ['土曜', '日曜', '雨', '雨以外']]);
     const [man, unit] = one === '土曜' ? ['日', '日'] : ['生徒', '人'];
-    const fig = <Tab head={['', yes, no, '計']} rows={[[one, a, b, a + b], [two, c, d, c + d], ['計', a + c, b + d, a + b + c + d]]} label={`${one}と${two}を、${yes}と${no}に分けた表`} />;
+    const fig = <Tab head={['', yes, no, '計']} rows={[[one, a, b, a + b], [two, c, d, c + d], ['計', a + c, b + d, a + b + c + d]]} label={`${one}・${two}を、${yes}・${no}に分けた表`} />;
     const [given, asked] = down ? [yes, one] : [one, yes];
     return frac(`表の中から${man}を 1 ${unit}選んだら、「${given}」でした。それが「${asked}」でもある確率は？`, [p, q], `「${given}」の ${hit + other} ${unit}だけを、全体と見ます。そのうち「${asked}」は ${hit} ${unit}なので、$${both(hit, hit + other)}$ です。`, { fig });
   },
@@ -71,7 +71,7 @@ export default [
     const xs = r.shuffle([r.pick([0, 10]), r.pick([20, 30, 40]), r.pick([50, 60, 80, 100])]);
     const each = xs.map((x, i) => (x * ps[i]) / 100);
     const sum = each.reduce((s, v) => s + v, 0);
-    return num('円グラフのように分かれた、ルーレットを 1 回まわします。止まった所の点がもらえます。点の期待値は？', sum, `点と確率を掛けて、全部足します。$${xs.map((x, i) => `${x} × ${ps[i] / 100}`).join(' + ')} = ${sum}$ 点です。`, { unit: '点', fig: <Pie parts={xs.map((x, i): [string, number] => [`${x} 点`, ps[i]])} /> });
+    return num('円グラフは、ルーレットを 1 回まわしたときにもらえる点と、その確率です。もらえる点の期待値は？', sum, `点と確率を掛けて、全部足します。$${xs.map((x, i) => `${x} × ${ps[i] / 100}`).join(' + ')} = ${sum}$ 点です。`, { unit: '点', fig: <Pie parts={xs.map((x, i): [string, number] => [`${x} 点`, ps[i]])} /> });
   },
   // 続けて起こる確率と、結果からさかのぼる確率
   (r) => {
