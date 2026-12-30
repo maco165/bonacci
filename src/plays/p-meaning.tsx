@@ -8,7 +8,7 @@ const X = (k: number) => 20 + k * SLOT;
 /** 表が v 回の結果は、k 回と同じか、それよりかたよっているか */
 const far = (v: number, k: number, one: number) => (one ? v >= k : Math.abs(v - 5) >= Math.abs(k - 5));
 const sum = (k: number, one: number) => WAYS.reduce((s, w, v) => s + (far(v, k, one) ? w : 0), 0);
-const share = (hit: number) => { const p = (hit / 1024) * 100; return `${p < 10 ? p.toFixed(1) : Math.round(p)}%`; };
+const share = (hit: number) => { const p = (hit / 1024) * 100; return `${p < 10 || p > 99.5 ? p.toFixed(1) : Math.round(p)}%`; };
 /** どの結果を足したか */
 const which = (k: number, one: number) => {
   const d = Math.abs(k - 5);
@@ -21,7 +21,7 @@ export default play({
   draw: ({ k, one }) => {
     const hit = sum(k, one);
     return (
-      <Svg h={226} label={`公平なコインを 10 回投げたときの、表の回数ごとの場合の数。0 回から順に ${WAYS.join('、')} 通り。いまの結果は表が ${k} 回。赤い棒は、それと同じか、それよりかたよった結果で、合わせて ${hit} 通り。$p$ 値は ${hit < 1024 ? `約 ${share(hit)}` : 1}`}>
+      <Svg h={226} label={`公平なコインを 10 回投げたときの、表の回数ごとの場合の数。0 回から順に ${WAYS.join('、')} 通り。いまの結果は表が ${k} 回。赤い棒は、${one ? `表が ${which(k, one)}の結果` : 'それと同じか、それよりかたよった結果'}で、合わせて ${hit} 通り。$p$ 値は ${hit < 1024 ? `約 ${share(hit)}` : 1}`}>
         <Tx x={8} y={20} s={`$p$ 値 = ${hit}/1024 ${hit < 1024 ? `≒ ${share(hit)}` : '= 1'}`} at="start" size={16} c="red" bold />
         {WAYS.map((w, v) => {
           const high = Math.max(2, w * 0.5);
@@ -41,7 +41,7 @@ export default play({
   },
   say: ({ k, one }) => {
     const hit = sum(k, one);
-    if (hit === 1024) return `どの結果も、${k} 回と同じか、それよりかたよっています。だから $p$ 値は 1 です。`;
-    return `公平なコインで、表が ${which(k, one)}になる確率です。${hit < 51.2 ? '5% の線より小さいので、公平だという仮説を疑います。' : '5% の線より大きいので、公平なコインでも説明がつきます。'}`;
+    if (hit === 1024) return `どの結果も、${one ? '表が 0 回以上です' : `${k} 回と同じか、それよりかたよっています`}。だから $p$ 値は 1 です。`;
+    return `公平なコインで、表が ${which(k, one)}になる確率です。${hit < 51.2 ? '5% の線より小さいので、公平だという仮説を疑います。' : `5% の線より大きいので、${one ? '表が出やすいとは言えません。' : '公平なコインでも説明がつきます。'}`}`;
   },
 });
