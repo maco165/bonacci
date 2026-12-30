@@ -1,8 +1,52 @@
 import { numbers, type Solve } from '../check';
-import { maths, must, theOne } from '../j1-calc';
+import { maths, must, near, theOne } from '../j1-calc';
 
 const [SSS, SAS, ASA, NONE] = ['3 組の辺がそれぞれ等しい', '2 組の辺とその間の角がそれぞれ等しい', '1 組の辺とその両端の角がそれぞれ等しい', 'どれも使えない'];
 const [SAME, GIVEN, CROSS, ALT] = ['同じ辺 (共通な辺) だから', '問題の文に書いてあるから', '対頂角は等しいから', '平行線の錯角は等しいから'];
+
+// 平行四辺形を、座標でいくつも作る。A を原点に置き、B と D を選ぶと、C が決まる
+type Four = Record<string, [number, number]>;
+const STEPS = Array.from({ length: 11 }, (_, i) => i - 5);
+const SHAPES: Four[] = STEPS.flatMap((p) => STEPS.flatMap((q) => STEPS.flatMap((r) => STEPS.filter((s) => p * s !== q * r).map((s): Four => ({ A: [0, 0], B: [p, q], C: [p + r, q + s], D: [r, s] })))));
+const arrow = (s: Four, [a, b]: string): [number, number] => [s[b][0] - s[a][0], s[b][1] - s[a][1]];
+const inner = ([a, b]: [number, number], [c, d]: [number, number]) => a * c + b * d;
+/** 長さの 2 乗 */
+const long = (s: Four, line: string) => inner(arrow(s, line), arrow(s, line));
+/** 頂点の角の、コサイン。0° から 180° までの角は、これで 1 つに決まる */
+const corner = (s: Four, at: string) => { const i = 'ABCD'.indexOf(at); const [a, b] = [at + 'DABC'[i], at + 'BCDA'[i]]; return inner(arrow(s, a), arrow(s, b)) / Math.sqrt(long(s, a) * long(s, b)); };
+/** 問いの条件に合うか */
+const fits = (s: Four, rule: string) => {
+  const [, a, sign, b] = /^(∠?[A-D]{1,2}) ([=⊥]) (∠?[A-D]{1,2}|90°)$/.exec(rule) ?? [];
+  must(a && a.length === 2 && (b === '90°' ? a[0] === '∠' : (a[0] === '∠') === (b[0] === '∠')), `読めない条件: ${rule}`);
+  if (sign === '⊥') return inner(arrow(s, a), arrow(s, b)) === 0;
+  if (a[0] !== '∠') return long(s, a) === long(s, b);
+  return near(corner(s, a[1]), b === '90°' ? 0 : corner(s, b[1]));
+};
+/** 名前の定義。4 つの角が等しい、4 つの辺が等しい、その両方 */
+const sameAngles = (s: Four) => [...'BCD'].every((c) => near(corner(s, c), corner(s, 'A')));
+const sameSides = (s: Four) => ['BC', 'CD', 'DA'].every((e) => long(s, e) === long(s, 'AB'));
+const NAMES: Record<string, (s: Four) => boolean> = {
+  平行四辺形: (s) => [['AB', 'DC'], ['AD', 'BC']].every(([a, b]) => { const [[p, q], [t, u]] = [arrow(s, a), arrow(s, b)]; return p * u === q * t; }),
+  長方形: sameAngles,
+  ひし形: sameSides,
+  正方形: (s) => sameAngles(s) && sameSides(s),
+};
+/** 条件に合う平行四辺形の全部に当てはまる名前のうち、当てはまる形がいちばん少ないもの */
+const named = new Map<string, string>();
+const nameOf = (rules: string[], names: string[]) => {
+  const key = [...rules, ...[...names].sort()].join();
+  const known = named.get(key);
+  if (known) return known;
+  const hits = SHAPES.filter((s) => rules.every((rule) => fits(s, rule)));
+  must(new Set(hits.map((s) => `${long(s, 'AB')} ${long(s, 'BC')} ${corner(s, 'A').toFixed(6)}`)).size >= 10, '条件に合う形を、十分に作れたか');
+  const always = names.filter((name) => { must(NAMES[name], `知らない名前: ${name}`); return hits.every(NAMES[name]); });
+  const counts = always.map((name) => SHAPES.filter(NAMES[name]).length);
+  const best = always[theOne(counts, (n) => counts.every((other) => n <= other))];
+  // いちばん特別な形は、ほかの当てはまる名前にも、全部当てはまる
+  must(SHAPES.filter(NAMES[best]).every((s) => always.every((name) => NAMES[name](s))), '特別な順に、1 列に並ぶか');
+  named.set(key, best);
+  return best;
+};
 
 export default [
   ({ raw, fig }) => {
@@ -48,6 +92,6 @@ export default [
   },
   // 平行四辺形の、となり合う角は合わせて 180°。向かい合う辺は等しい
   ({ fig }) => { const [b, , bc] = numbers(fig.label); return [180 - b, bc]; },
-  // 逆の「〜ならば」には合い、「〜の倍数」にならない数
-  ({ nums: [p, q, from, to], opts }) => { must(p === to && q === from, '逆の文か'); return theOne(opts, (o) => Number(o) % from === 0 && Number(o) % to !== 0); },
+  // 平行四辺形に条件を足した形の名前か、逆の「〜ならば」には合い、「〜の倍数」にならない数
+  ({ ask, raw, nums: [p, q, from, to], opts }) => { if (ask.startsWith('図の平行四辺形')) return nameOf(maths(raw), opts); must(p === to && q === from, '逆の文か'); return theOne(opts, (o) => Number(o) % from === 0 && Number(o) % to !== 0); },
 ] satisfies Solve[];
