@@ -15,7 +15,7 @@ export default [
     const [s, t] = [x + y, a * x + y];
     const [p, q, u] = r.shuffle([0, 1, 2, 3, 4].filter((v) => v !== x));
     const xs = [0, 1, 2, 3, 4];
-    return pick(`$x + y = ${s}$ と $${a}x + y = ${t}$ の、両方に合う組は？`, [at(x, y), at(p, s - p), at(q, t - a * q), at(u, s - u)], `表で、上と下の $y$ が同じになるのは $x = ${x}$ の列だけです。1 つの式に合う組はいくつもありますが、両方に合うのは ${at(x, y)} だけです。`, {
+    return pick(`$x + y = ${s}$ と $${a}x + y = ${t}$ の、両方に合う組は？`, [at(x, y), at(p, s - p), at(q, t - a * q), at(u, s - u)], `表で、上と下の $y$ が同じになるのは $x = ${x}$ の列だけです。1 つの式に合う組はいくつもありますが、両方に合うのは ${at(x, y)} だけです。この組を、連立方程式の解といいます。`, {
       fig: <Tab head={['$x$', ...xs]} rows={[[`$x + y = ${s}$ の $y$`, ...xs.map((v) => s - v)], [`$${a}x + y = ${t}$ の $y$`, ...xs.map((v) => t - a * v)]]} />,
     });
   },

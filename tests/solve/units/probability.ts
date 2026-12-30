@@ -32,7 +32,7 @@ export default [
   }),
   ({ ask, nums, fig }) => {
     const said = numbers(fig.label).at(-1)!;
-    if (ask.startsWith('硬貨')) {
+    if (/硬貨を \d+ 回投げます/.test(ask)) {
       const all = heads(nums[0]);
       must(said === all.length, '樹形図の通り数か');
       return share(all, /同じ面が出る/.test(ask) ? (h) => h === 0 || h === nums[0] : (h) => h === nums[1]);

@@ -15,7 +15,7 @@ export default [
     const through = (deg: number) => seg(polar(O, 3.3, deg + 180), polar(O, 3.3, deg));
     return num('図の $∠x$ は何度？', x, `向かい合う角 (対頂角) は等しいので、${b}° の角の向かい側も ${b}° です。一直線は 180° なので、$180 − ${a} − ${b} = ${x}$`, {
       unit: '度',
-      fig: <Geo box={[-3.6, -2.9, 3.6, 2.9]} max={210} label={`1 点で交わる 3 本の直線。∠x と ${a}° の角が並び、そのあいだの角の向かい側が ${b}°`} items={[through(0), through(a), through(a + b), ang(polar(O, 1, 0), O, polar(O, 1, a), { name: `${a}°` }), ang(polar(O, 1, 180 + a), O, polar(O, 1, 180 + a + b), { name: `${b}°` }), ang(polar(O, 1, a + b), O, polar(O, 1, 180), { name: '$x$', c: 'blue', n: 2 })]} />,
+      fig: <Geo box={[-3.6, -2.9, 3.6, 2.9]} max={210} label={`1 点で交わる 3 本の直線。そのうち 1 本の上側に、${a}° の角、印の無い角、∠x がこの順に並ぶ。印の無い角の向かい側の角が ${b}°`} items={[through(0), through(a), through(a + b), ang(polar(O, 1, 0), O, polar(O, 1, a), { name: `${a}°` }), ang(polar(O, 1, 180 + a), O, polar(O, 1, 180 + a + b), { name: `${b}°` }), ang(polar(O, 1, a + b), O, polar(O, 1, 180), { name: '$x$', c: 'blue', n: 2 })]} />,
     });
   },
   // 平行線の同位角・錯角
@@ -28,7 +28,7 @@ export default [
     const mark = (o: P2, i: number, name: string, blue?: boolean) => ang(polar(o, 1, dir[i]), o, polar(o, 1, dir[i + 1]), { name, ...(blue ? { c: 'blue' as const, n: 2 } : {}) });
     const mid = P[0] / 2;
     const [known, x] = [size(s), size(q)];
-    const kind = s > 1 ? '錯角' : '同位角';
+    const kind = s > 1 ? '錯角 (2 本の内側で、斜めに向かい合う角) ' : '同位角 (同じ位置にある角) ';
     const where = ['右上', '左上', '左下', '右下'];
     return num('直線 $ℓ$ と $m$ は平行です。図の $∠x$ は何度？', x, known === x ? `平行線の${kind}は等しいので、$∠x$ は ${known}° です。` : `平行線の${kind}は等しいので、$∠x$ のとなりの角は ${known}° です。一直線は 180° なので、$180 − ${known} = ${x}$`, {
       unit: '度',
@@ -41,7 +41,7 @@ export default [
     const c = 180 - a - b;
     const [B, C, D]: P2[] = [O, [6, 0], [8.3, 0]];
     const A = polar(B, (6 * sin(c)) / sin(a), b);
-    return num('図の $∠x$ は何度？', a + b, `三角形の外角は、となりに無い 2 つの内角の和と等しくなります。$${a} + ${b} = ${a + b}$`, {
+    return num('図の $∠x$ は何度？', a + b, `辺をのばした外側の角 (外角) は、となりに無い 2 つの内側の角 (内角) の和と等しくなります。$${a} + ${b} = ${a + b}$`, {
       unit: '度',
       fig: <Geo box={[Math.min(0, A[0]), 0, 8.3, A[1]]} max={200} label={`三角形の 2 つの内角が ${a}° と ${b}°。残りの頂点で辺をのばしてできた外角が ∠x`} items={[seg(C, D), poly([A, B, C], { c: 'blue', fill: 'blue' }), ang(B, A, C, { name: `${a}°` }), ang(C, B, A, { name: `${b}°` }), ang(D, C, A, { name: '$x$', c: 'blue', n: 2 })]} />,
     });
@@ -54,7 +54,7 @@ export default [
     }
     const k = r.pick([5, 6, 7, 8, 9, 10, 12]);
     const at = Array.from({ length: k }, (_, i) => polar(O, 3, 90 + (360 / k) * i));
-    return num(`${KANJI[k]}角形の、内角の和は何度？`, 180 * (k - 2), `1 つの頂点から対角線を引くと、三角形が $${k} − 2 = ${k - 2}$ つできます。$180 × ${k - 2} = ${180 * (k - 2)}$`, {
+    return num(`${KANJI[k]}角形の、内角の和は何度？`, 180 * (k - 2), `1 つの頂点から対角線を引くと、三角形が $${k} − 2 = ${k - 2}$ 個できます。$180 × ${k - 2} = ${180 * (k - 2)}$`, {
       unit: '度',
       fig: <Geo box={[-3, -3, 3, 3]} max={190} label={`${KANJI[k]}角形を、1 つの頂点から引いた対角線で三角形に分けた図`} items={[poly(at, { c: 'blue', fill: 'blue' }), ...at.slice(2, -1).map((p) => seg(at[0], p, { dash: true, c: 'red' }))]} />,
     });

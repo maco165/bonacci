@@ -71,7 +71,7 @@ export default [
       [SHARE]: '2 つの三角形が、この辺を一緒に使っています。同じ辺なので、長さは等しくなります。',
       [GIVEN]: '問題の文で、はじめから分かっていることです。これを仮定といいます。',
     }[ans];
-    return pick(`${say}$${goal}$ の証明で、${eq} といえる理由は？`, [ans, ...[VERT, ALT, SHARE, GIVEN].filter((v) => v !== ans)], why, { fig: <Geo box={box} max={190} label={label} items={fig} /> });
+    return pick(`${say}$${goal}$ (合同) の証明で、${eq} といえる理由は？`, [ans, ...[VERT, ALT, SHARE, GIVEN].filter((v) => v !== ans)], why, { fig: <Geo box={box} max={190} label={label} items={fig} /> });
   },
   // 二等辺三角形の角
   (r) => {

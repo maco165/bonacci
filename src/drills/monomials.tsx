@@ -10,7 +10,7 @@ export default [
     const [p, q] = [r.signed(7, [1, -1]), r.signed(7, [1, -1])];
     const [c, d] = [r.signed(5, [-p]), r.signed(5, [-q])];
     const [a, b] = [p + c, q + d];
-    return num(`$(${pair(a, b)}) − (${pair(c, d)})$ を計算すると？`, [p, q], `符号を変えてかっこを外し、同類項 (文字が同じ項) をまとめます。$x$ は $${n(a)}${term(-c)} = ${n(p)}$、$y$ は $${n(b)}${term(-d)} = ${n(q)}$ です。`, { neg: true, parts: [['', '$x +$'], ['', '$y$']] });
+    return num(`$(${pair(a, b)}) − (${pair(c, d)})$ を計算すると？`, [p, q], `符号を変えてかっこを外し、同類項 (文字の部分が同じ項) をまとめます。$x$ は $${n(a)}${term(-c)} = ${n(p)}$、$y$ は $${n(b)}${term(-d)} = ${n(q)}$ です。`, { neg: true, parts: [['', '$x +$'], ['', '$y$']] });
   },
   // 単項式を、単項式で割る
   (r) => {
@@ -38,7 +38,7 @@ export default [
   (r) => {
     const d = r.int(1, 12);
     const what = r.pick(['池', '花だん', '広場']);
-    return num(`半径 $r$ m の円の形をした${what}があります。${d} m 外側を 1 周する道は、${what}のまわりより何 m 長い？`, 2 * d, `道の半径は $(r + ${d})$ m です。$2π(r + ${d}) − 2πr = ${2 * d}π$。$r$ が消えるので、${what}の大きさに関係なく同じ長さです。`, {
+    return num(`半径 $r$ m の円の形をした${what}があります。${d} m 外側を 1 周する道は、${what}のまわりより何 m 長い？`, 2 * d, `道の半径は $(r + ${d})$ m です。$2π(r + ${d}) − 2πr = ${2 * d}π$。$r$ が消えるので、長さの差は、${what}の大きさに関係なく同じです。`, {
       parts: [['', 'π m']],
       fig: <Geo box={[-4.2, -4.2, 6, 4.2]} max={200} label={`半径 r m の円と、その ${d} m 外側の円`} items={[circ([0, 0], 3, { c: 'blue', fill: 'blue' }), circ([0, 0], 4, { c: 'red', dash: true }), seg([0, 0], [3, 0], { c: 'blue', name: '$r$ m' }), seg([3, 0], [4, 0], { c: 'red', w: 3 }), txt([5.2, 0], `${d} m`, { c: 'red' })]} />,
     });

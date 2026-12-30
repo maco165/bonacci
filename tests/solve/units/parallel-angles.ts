@@ -6,7 +6,7 @@ const KANJI: Record<string, number> = { 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 
 
 export default [
   // 半回転の 180° から、間の角 (向かい側と同じ大きさ) と、もう 1 つの角を引く
-  ({ fig }) => { const [, , a, b] = numbers(fig.label); return 180 - a - b; },
+  ({ fig }) => { const [a, b] = [...fig.label.matchAll(/(\d+)°/g)].map((m) => Number(m[1])); must(a + b < 180, '半回転に収まるか'); return 180 - a - b; },
   // 向かい合う角は等しく、平行なら同じ側の角も等しい。左上と右下が 1 組、右上と左下がもう 1 組で、となりどうしは合わせて 180°
   ({ fig }) => {
     const [, at, deg, x] = /上の ℓ との交点の(..)が (\d+)°、下の m との交点の(..)が ∠x/.exec(fig.label)!;
