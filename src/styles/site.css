@@ -379,10 +379,10 @@ footer p{max-width:52em}
 .after{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:12px;max-width:none}
 .after span{font-weight:700;font-size:14px;color:var(--soft)}
 .soon{color:var(--soft);font-weight:700}
-@media(max-width:839px){.web>svg path:not([class]){display:none}}
-@media(min-width:840px){
-  .steps-nav{top:54px}
-  .web section{display:grid;grid-template-columns:84px minmax(0,1fr);scroll-margin-top:120px}
+@media(max-width:959px){.web>svg path:not([class]){display:none}}
+@media(min-width:840px){.steps-nav{top:54px}.web section{scroll-margin-top:120px}}
+@media(min-width:960px){ /* これより狭いと、4 列に並べた札の名前が、言葉の途中で折れる */
+  .web section{display:grid;grid-template-columns:84px minmax(0,1fr)}
   .web section>h2{grid-row:1/9;margin-top:9px}
   .web-row{grid-column:2;display:grid;grid-template-columns:minmax(0,10fr) minmax(0,9fr) minmax(0,8fr) minmax(0,7fr);gap:10px 18px}
   .web-row>ul{display:flex}

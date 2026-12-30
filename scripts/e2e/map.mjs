@@ -102,6 +102,15 @@ scene('地図の途中の単元を、道の # で開く', { fonts: true, keeps: 
   ok('はじめの単元が見える', [hash(page), await page.evaluate(seen, '.web .now')], ['', true]);
 });
 
+scene('地図の札の名前を、いろいろな幅で見る', { fonts: true, still: true }, async (page, ok, open) => {
+  await open('themes/');
+  await page.evaluate(() => document.fonts.ready.then(() => 0));
+  for (const width of [667, 844, 959, 960, 1024, 1180, 1902]) {
+    await page.setViewportSize({ width, height: 700 });
+    ok(`幅 ${width}: 言葉の途中で折れない`, await page.evaluate(torn), []);
+  }
+});
+
 scene('地図の全部の単元を開く', { fonts: true, still: true, viewport: { width: 320, height: 568 } }, async (page, ok, open) => {
   await open('themes/');
   await page.evaluate(() => document.fonts.ready.then(() => 0));
