@@ -27,7 +27,7 @@ const of = (grade: Unit['grade'], short: string, rows: Row[]): Unit[] => rows.ma
 export const UNITS: Unit[] = [
   ...of('o', '', [
     { id: 'tally', field: 'n', name: '刻み目から数字へ', ask: '数字が無かったころ、どうやって数えた？', read: [], ex: [['5 本の束', 'ひと目で分かる形にまとめる'], ['束が 3 つと、2 本', '17']], path: 'themes/tally/' },
-    { id: 'zero', field: 'n', name: '0 と位取り', ask: '何も無いことを、なぜ書く必要があった？', read: [], ex: [['26 と 206', '空いた場所を示す印が要る', 'tally']], path: 'readings/zero-place/' },
+    { id: 'zero', field: 'n', name: '0 と位取り', ask: '何も無いことを、なぜ書く必要があった？', read: [], ex: [['26 と 206', '空いた場所を示す印が要る', 'tally']], path: 'themes/zero/' },
     { id: 'number-words', field: 'n', name: '数の言葉', ask: 'いち、に、さん。数の名前は、どう付いた？', read: [], ex: [['十二', '10 と 2', 'tally']] },
   ]),
 
@@ -56,7 +56,7 @@ export const UNITS: Unit[] = [
     { id: 'big-numbers', field: 'n', name: '1 万より大きい数', ask: '10 倍すると、なぜ右に 0 が付く？', code: 'A1', read: ['times-ten'], ex: [['$25 × 10$', '25 が 10 個', 'times-table'], ['どの位も 1 つ左へ', '10 個集まると、次の位になる', 'numbers-10000'], ['$250$', '空いた一の位に、0 を書く', 'numbers-10000']] },
     { id: 'column-add-3', field: 'n', name: '3 けた・4 けたの筆算', ask: '1000 − 1 のくり下がりは、どこまで続く？', code: 'A2', read: ['column'], ex: [['$3 − 8$', '引けないので、上の位から借りる', 'column-add'], ['十の位が 0', '百の位から、順に借りる', 'numbers-10000'], ['$403 − 128 = 275$', '借りたあとは、位ごとに引く', 'column-add']] },
     { id: 'column-times', field: 'n', name: 'かけ算の筆算', ask: '$23 × 14$ の筆算は、なぜ 2 段になる？', code: 'A3', read: ['two-rows'], ex: [['$23 × 4 = 92$', '一の位を掛ける', 'times-table'], ['$23 × 10 = 230$', '十の位を掛ける。10 倍なので 1 つ左', 'big-numbers'], ['$92 + 230 = 322$', '2 段を足す', 'column-add-3']] },
-    { id: 'division', field: 'n', name: 'わり算とあまり', ask: '$12 ÷ 3$ には、なぜ 2 つの意味がある？', code: 'A4', read: ['two-divisions'], ex: [['$14 ÷ 4$', '14 の中に、4 はいくつある？'], ['$4 × 3 = 12$', '九九で、14 を超えない所をさがす', 'times-table'], ['3 あまり 2', '$14 − 12 = 2$', 'column-add']] },
+    { id: 'division', field: 'n', name: 'わり算とあまり', ask: '$12 ÷ 3$ には、なぜ 2 つの意味がある？', code: 'A4', read: ['two-divisions', 'by-zero'], ex: [['$14 ÷ 4$', '14 の中に、4 はいくつある？'], ['$4 × 3 = 12$', '九九で、14 を超えない所をさがす', 'times-table'], ['3 あまり 2', '$14 − 12 = 2$', 'column-add']] },
     { id: 'decimals', field: 'n', name: '小数', ask: '1 より小さい数を、なぜ点で書く？', code: 'A5', read: ['decimal-point'], ex: [['$2$', '1 が 2 つ'], ['$0.3$', '1 を 10 に等しく分けた 3 つ分', 'length-volume'], ['$2.3$', '位の並び方は、整数と同じ', 'big-numbers']] },
     { id: 'fractions', field: 'n', name: '分数', ask: '${1|3}$ は ${1|2}$ より、なぜ小さい？', code: 'A6', read: ['denominator'], ex: [['${1|5}$', '1 を 5 つに等しく分けた、1 つ分', 'fraction-half'], ['3 つ分', '${1|5}$ を 3 つ集める', 'times-table'], ['${3|5}$', '下は分けた数、上は集めた数']], more: ['division'] },
     { id: 'unknown-box', field: 'n', name: '□ を使った式', ask: '分からない数を、先に □ と書くと、何が便利？', code: 'A7', read: ['empty-box'], ex: [['$□ + 8 = 21$', 'お話の順に、式にする', 'add-sub-1'], ['$□ = 21 − 8$', 'たし算の逆は、ひき算', 'column-add'], ['$□ = 13$', 'もとの式に入れて確かめる']], more: ['division'] },

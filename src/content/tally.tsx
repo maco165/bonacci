@@ -34,7 +34,7 @@ export type Era = {
   id: string;
   when: string;
   name: string;
-  short: string;
+  short?: string;
   trouble: ComponentChildren;
   idea: ComponentChildren;
   caption: string;

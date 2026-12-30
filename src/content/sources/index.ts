@@ -11,8 +11,9 @@ import j23 from './j23';
 import m1a from './m1a';
 import m2b from './m2b';
 import m3c from './m3c';
+import zero from './zero';
 
-export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c };
-export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c };
+export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c, zero };
+export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c, ...zero };
 export type Source = { title: string; by: string; url: string };
 export type SourceId = keyof typeof SOURCES;

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { A, Words } from '../lib/link';
+import { wait } from '../lib/wait';
 
 const MAX = 12;
 // 丘は、図を片側に寄せる広い画面でも端が見えないように、左右へ長く描く
@@ -12,9 +13,6 @@ type Phase = 'out' | 'returning' | 'missing' | 'searching' | 'done';
 const pen = (i: number) => [10 + (i % 4) * 36, 104 + Math.floor(i / 4) * 22];
 const field = (k: number) => [178 + (k % 6) * 35, 112 + Math.floor(k / 6) * 28 + (k % 2) * 6];
 const GONE = [362, 66];
-
-const wait = (ms: number) =>
-  new Promise((done) => setTimeout(done, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : ms));
 
 type Props = { title: string; lead: string; more?: { to: string; label: string } };
 

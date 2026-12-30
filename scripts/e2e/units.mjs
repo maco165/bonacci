@@ -139,9 +139,9 @@ for (const { id } of OPEN) {
     ok('ちがう数でも、図が切れず、文字が重ならない', await page.evaluate(roam, 4), []);
   });
 }
-for (const id of READS) {
-  scene(`動く図 ${id}`, { ...PHONE, shared: 'plays' }, async (page, ok, open) => {
-    await open(`readings/${id}/`);
+for (const to of [...READS.map((id) => `readings/${id}/`), 'themes/zero/']) {
+  scene(`動く図 ${to.split('/')[1]}`, { ...PHONE, shared: 'plays' }, async (page, ok, open) => {
+    await open(to);
     await page.evaluate(() => document.fonts.ready.then(() => 0));
     ok('動かすと図が変わり、どこでも切れず、文字が重ならない', await page.evaluate(turn), { bad: [], moves: true });
   });

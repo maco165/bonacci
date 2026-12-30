@@ -48,6 +48,82 @@ scene('4 つの書き方', {}, async (page, ok, open) => {
   ok('つまみで 132', [await counts(), await page.locator('.pick output').innerText()], [['132', '27', '6', '3'], '132']);
 });
 
+for (const [width, height] of [[390, 700], [320, 568], [667, 375], [844, 390], [1280, 800]]) {
+  scene(`0 と位取りの最初の画面 (${width}×${height})`, { fonts: true, viewport: { width, height } }, async (page, ok, open) => {
+    await open('themes/zero/');
+    const parts = async (list) => Promise.all(list.map((s) => page.evaluate(seen, s)));
+    // 背の低い画面では、題や一言は送って読む。図とボタンは、いつも見える
+    const tall = height >= 700;
+    ok('板の図とボタンが見える', await parts(tall ? ['h1', '.scene svg', '.ctl', '.say'] : ['.scene svg', '.ctl']), tall ? [true, true, true, true] : [true, true]);
+    const before = await page.locator('.hero .say').innerText();
+    await page.getByRole('button', { name: '羊を 1 匹通す' }).click();
+    ok('押すと一言が変わり、図は見えたまま', [(await page.locator('.hero .say').innerText()) !== before, ...await parts(tall ? ['.scene svg', '.say'] : ['.scene svg'])], tall ? [true, true, true] : [true, true]);
+  });
+}
+
+scene('羊と板: 通す、写す、0 を書く', { still: true }, async (page, ok, open) => {
+  await open('themes/zero/');
+  const pass = page.getByRole('button', { name: '羊を 1 匹通す' });
+  const press = (name) => page.getByRole('button', { name, exact: true }).click();
+  const label = () => page.locator('.scene svg').getAttribute('aria-label');
+  /** 石を替え終わるまで待つ */
+  const until = (words) => page.waitForFunction((s) => document.querySelector('.scene svg').getAttribute('aria-label').includes(s), words);
+  ok('98 匹から始まる', await label(), '羊が門を通る図と、石を置く板。100 の溝に 0 個、10 の溝に 9 個、1 の溝に 8 個');
+  await press('紙に写す');
+  ok('98 は、写しても 98', [await label(), await page.getByRole('button', { name: '0 を書く' }).count()], ['紙に 98 と書いてある図', 0]);
+  await press('板に戻る');
+  await pass.click();
+  await pass.click();
+  await until('100 の溝に 1 個、10 の溝に 0 個、1 の溝に 0 個');
+  await page.waitForTimeout(700);
+  for (const n of [101, 102, 103]) { await pass.click(); await until(`1 の溝に ${n - 100} 個`); }
+  await press('紙に写す');
+  ok('103 は、写すと 13', [await label(), /103 匹が 13 匹に読めます/.test(await page.locator('.hero .say').innerText())], ['紙に 13 と書いてある図', true]);
+  await pass.click({ force: true });
+  ok('写している間は、羊が通らない', await label(), '紙に 13 と書いてある図');
+  await press('0 を書く');
+  ok('0 を書くと 103', await label(), '紙に 103 と書いてある図');
+  await press('板に戻る');
+  for (let n = 104; n < 110; n++) { await pass.click(); await until(`1 の溝に ${n - 100} 個`); }
+  await pass.click();
+  await until('100 の溝に 1 個、10 の溝に 1 個、1 の溝に 0 個');
+  await page.waitForTimeout(700);
+  await pass.click({ force: true });
+  ok('110 匹で止まる', await page.locator('.hero .say').innerText().then((s) => s.includes('110 匹で、羊は全部です')));
+  await press('紙に写す');
+  await press('0 を書く');
+  await press('最初から');
+  ok('最初に戻る', await label(), '羊が門を通る図と、石を置く板。100 の溝に 0 個、10 の溝に 9 個、1 の溝に 8 個');
+});
+
+scene('0 と位取りの問題', {}, async (page, ok, open) => {
+  await open('practice/zero/');
+  const next = async () => {
+    await page.waitForFunction(() => document.activeElement.matches('.next'));
+    await page.locator('.next').click();
+    await asked(page);
+  };
+  const right = async (what) => { ok(what, await page.locator('.res b').innerText(), '正解です'); await next(); };
+  await page.getByLabel('答え').fill('305');
+  await page.keyboard.press('Enter');
+  await right('305 を読む');
+  for (const [value, times] of [[100, 2], [1, 8]]) for (let i = 0; i < times; i++) await page.getByRole('button', { name: `${value} の溝に置く` }).click();
+  ok('置いた石を読み上げる', await page.locator('.q .fig').getAttribute('aria-label'), 'いま石を置いた板: 100 の溝に 2 個、10 の溝に 0 個、1 の溝に 8 個');
+  await page.getByRole('button', { name: '答える', exact: true }).click();
+  await right('208 を置く');
+  await page.getByRole('button', { name: '47', exact: true }).click();
+  await right('0 を書かないと 47');
+  await page.getByLabel('答え').fill('203');
+  await page.keyboard.press('Enter');
+  ok('10 ずつで読むと、ちがう', await page.locator('.res b').innerText(), '答えは 53 です');
+  await next();
+  await page.getByRole('button', { name: /12 に戻る数/ }).click();
+  await right('0 で割れないわけ');
+  await page.getByRole('button', { name: /終わりの空いた位/ }).click();
+  await right('昔の 0');
+  ok('終わり', await page.locator('.q h3').innerText(), '6 問中 5 問、正解でした');
+});
+
 scene('問題', {}, async (page, ok, open) => {
   await open('practice/tally/');
   const go = async (name) => page.getByRole('button', { name, exact: true }).click();
@@ -226,7 +302,7 @@ for (const width of [320, 390, 840, 1280]) {
 }
 
 scene('JavaScript が動かないとき', { javaScriptEnabled: false, viewport: { width: 320, height: 568 } }, async (page, ok) => {
-  for (const [to, words] of [['', ['数の始まり', 'イシャンゴの骨', '刻み目は全部で何本ありますか。']], ['themes/tally/', ['1 対 1 の対応', 'カントール', 'バビロニアの位取り']], ['numbers/', ['2, 3, 5, 7, 11', '12 = 2 × 2 × 3']], ['readings/fibonacci/', ['377 組']]]) {
+  for (const [to, words] of [['', ['数の始まり', 'イシャンゴの骨', '刻み目は全部で何本ありますか。']], ['themes/tally/', ['1 対 1 の対応', 'カントール', 'バビロニアの位取り']], ['themes/zero/', ['98 匹が通ったところです', 'ブラーマグプタ', '103 = 1 × 100 + 3']], ['numbers/', ['2, 3, 5, 7, 11', '12 = 2 × 2 × 3']], ['readings/fibonacci/', ['377 組']]]) {
     await page.goto(base + to);
     const text = await page.locator('main').innerText();
     ok(to || 'ホーム', [words.filter((w) => !text.includes(w)), await page.evaluate(cut)], [[], []]);

@@ -4,13 +4,14 @@ import { plain } from './lib/math';
 import { Home } from './views/Home';
 import { NotFound } from './views/NotFound';
 import { Numbers } from './views/Numbers';
-import { Practice, PracticeGlance, PracticeGraphs, PracticeRewrite, PracticeTally } from './views/Practice';
+import { Practice, PracticeGlance, PracticeGraphs, PracticeRewrite, PracticeTally, PracticeZero } from './views/Practice';
 import { docPage, Readings } from './views/readings';
 import { readingPage, READINGS } from './views/readings/older';
 import { Settings } from './views/Settings';
 import { TallyTheme } from './views/Tally';
 import { Themes } from './views/Themes';
 import { gradeOf, hasGraph, unitPage } from './views/Unit';
+import { ZeroTheme } from './views/Zero';
 
 /** path はサイトの先頭からの道。menu は、メニューのどれを選ばれた形にするか。hidden は、検索に出さないページ */
 export type Page = { path: string; menu?: string; title: string; description: string; Body: ComponentType; article?: boolean; hidden?: boolean };
@@ -43,6 +44,13 @@ export const PAGES: Page[] = [
     title: '数の始まりの問題 | Bonacci',
     description: '羊と刻み目の合わせ方、束の読み方、エジプトの数字の読み書き、0 が要る理由を確かめる 6 問。答えるとすぐに、そうなるわけが出ます。',
     Body: PracticeTally,
+  },
+  {
+    path: 'practice/zero/',
+    menu: 'practice/',
+    title: '0 と位取りの問題 | Bonacci',
+    description: '石を置いた板の読み書き、0 を書かないときの読みちがい、5 ずつまとめる板、0 で割れないわけを確かめる 6 問。答えるとすぐに、そうなるわけが出ます。',
+    Body: PracticeZero,
   },
   {
     path: 'practice/rewrite/',
@@ -85,6 +93,13 @@ export const PAGES: Page[] = [
     title: '数字の始まり: 刻み目から 0〜9 が生まれるまで | Bonacci',
     description: '数字が無かったころ、どうやって数えたのか。羊と刻み目を動かし、粘土の駒、エジプトの数字、バビロニアの位取り、0 までを図で読みます。',
     Body: TallyTheme,
+  },
+  {
+    path: 'themes/zero/',
+    menu: 'themes/',
+    title: '0 と位取り: 0〜9 だけで、どんな数も書けるわけ | Bonacci',
+    description: '石を置く板では、0 が要りません。紙に写すと、103 が 13 に見えてしまいます。空いた場所に 0 を書くわけと、0 が計算に使う数になるまでを、動く図でたどります。',
+    Body: ZeroTheme,
   },
   {
     path: 'readings/',

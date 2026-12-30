@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { arrange, triangleAt } from './numbers';
-import { egypt, sixties, tally } from './notation';
+import { egypt, places, sixties, tally } from './notation';
 
 /** どのページにも 1 度だけ置く、絵の部品 */
 export function Symbols() {
@@ -47,6 +47,19 @@ export const Signs = ({ counts, h = 34 }: { counts: number[]; h?: number }) => (
   <>{counts.map((k, i) => times(k, (j) => <Use key={`${i}-${j}`} id={['eg100', 'eg10', 'eg1'][i]} w={([26, 24, 12][i] * h) / 30} h={h} />))}</>
 );
 export const Egypt = ({ n, h }: { n: number; h?: number }) => <Signs counts={egypt(n)} h={h} />;
+
+/** 溝に石を置く板。石は、下から 5 個ずつ 2 列に積む */
+export const Stones = ({ counts, base = 10, h = 124 }: { counts: number[]; base?: number; h?: number }) => (
+  <svg width={((counts.length * 58 + 4) * h) / 124} height={h} viewBox={`0 0 ${counts.length * 58 + 4} 124`} aria-hidden="true">
+    {places(counts.length, base).map((v, i) => (
+      <g key={v}>
+        <text x={31 + i * 58} y="14" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor">{v}</text>
+        <rect x={6 + i * 58} y="22" width="50" height="98" rx="8" fill="none" stroke="currentColor" stroke-width="2.500" />
+        {times(counts[i], (k) => <circle key={k} cx={20 + i * 58 + Math.floor(k / 5) * 22} cy={109 - (k % 5) * 18} r="7.500" fill="currentColor" />)}
+      </g>
+    ))}
+  </svg>
+);
 
 /** バビロニアの数字。位ごとに枠で囲む (枠は、いまの読み手のための目印) */
 export function Sixty({ n, h = 34 }: { n: number; h?: number }) {

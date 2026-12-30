@@ -41,7 +41,7 @@ export const READINGS: Item[] = [
     cover: <span class="num">1 2 3 5 8</span>,
     color: 'bone',
     Body: Fibonacci,
-    next: [['themes/tally/#era-zero', '0 と、いまの数字'], ['numbers/', '数の図鑑でフィボナッチの数を見る']],
+    next: [['themes/zero/', '0 と位取り'], ['numbers/', '数の図鑑でフィボナッチの数を見る']],
   },
 ];
 

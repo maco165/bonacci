@@ -1,9 +1,9 @@
 // 数の書き方と図。画面の計算とは別のやり方で数え直して、1〜999 を全部比べる
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
-import { Egypt, Match, Sixty, Symbols, Tally } from '../src/lib/figures';
-import { compare, marks, roman, sayEgypt, sixties, spell, tally } from '../src/lib/notation';
-import { count, signs, strokes, wedges } from './again';
+import { Egypt, Match, Sixty, Stones, Symbols, Tally } from '../src/lib/figures';
+import { bare, compare, digits, marks, places, roman, sayEgypt, sayStones, sixties, spell, tally } from '../src/lib/notation';
+import { count, piles, signs, strokes, wedges } from './again';
 
 const ALL = Array.from({ length: 999 }, (_, i) => i + 1);
 
@@ -50,6 +50,30 @@ describe('1〜999 の書き方', () => {
       expect([count(svg, /#b10"/g), count(svg, /#b1"/g)], `${n}`).toEqual([tens, ones]);
       expect(sixties(n).reduce((a, b) => a * 60 + b), `${n}`).toBe(n);
       expect(sixties(n).every((v) => v >= 0 && v < 60), `${n}`).toBe(true);
+    }
+  });
+  it('まとめ方を変えても、位の大きさと数が合う', () => {
+    for (const base of [2, 5, 10, 20, 60]) {
+      expect(ALL.filter((n) => {
+        const { values, counts } = piles(n, base);
+        return `${digits(n, base)}|${places(values.length, base)}|${sayStones(digits(n, base), base)}` !== `${counts}|${values}|${values.map((v, i) => `${v} の溝に ${counts[i]} 個`).join('、')}`;
+      }), `${base} ずつ`).toEqual([]);
+    }
+  });
+  it('溝の石の数だけを書くと、0 が消える', () => {
+    expect(ALL.filter((n) => bare(digits(n, 10)) !== `${n}`.replaceAll('0', ''))).toEqual([]);
+  });
+  it('板の図は、どの溝にも石が正しい数だけあり、溝からはみ出さず、重ならない', () => {
+    for (const [n, base] of [...ALL.filter((v) => v > 99).map((v) => [v, 10]), [53, 5], [124, 5]]) {
+      const { values, counts } = piles(n, base);
+      const grooves = renderToString(<Stones counts={counts} base={base} />).split('<rect ').slice(1);
+      grooves.forEach((g, i) => {
+        const [x, y, w, h] = ['x', 'y', 'width', 'height'].map((k) => Number(new RegExp(`(?:^|\\s)${k}="([\\d.]+)"`).exec(g)![1]));
+        const stones = [...g.matchAll(/cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map((m) => m.slice(1).map(Number));
+        const inside = stones.every(([cx, cy, r]) => cx - r > x && cx + r < x + w && cy - r > y && cy + r < y + h);
+        const apart = stones.every(([cx, cy, r], k) => stones.slice(k + 1).every(([dx, dy]) => Math.hypot(cx - dx, cy - dy) > 2 * r));
+        expect([stones.length, inside, apart], `${n} を ${base} ずつの、${values[i]} の溝`).toEqual([counts[i], true, true]);
+      });
     }
   });
   it('並べた図の下の一言が、実際の数と合う', () => {

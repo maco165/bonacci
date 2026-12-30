@@ -36,9 +36,8 @@ names.unit = (id) => {
   return unit.name;
 };
 names.reading = (id) => plain(titleOf(id));
-names.open = (path) => {
-  const [kind, id] = path.split('/');
-  if (kind === 'practice') { names.unit(id); return isOpen(id); }
+names.to = (id, reading) => {
+  if (!reading) { names.unit(id); return pathOf(UNIT.get(id)!); }
   if (!hasReading(id) && !UNITS.some((u) => u.read.includes(id))) throw new Error(`無い読み物: ${id}`);
-  return hasReading(id);
+  return hasReading(id) ? `readings/${id}/` : null;
 };

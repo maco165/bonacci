@@ -23,6 +23,13 @@ export const wedges = (n: number) => {
   return [a + c, b + d];
 };
 
+/** base ずつまとめたときの、位の大きさと、位ごとの数。大きい位から引いて数える */
+export const piles = (n: number, base: number) => {
+  const values = [1];
+  while (values[0] * base <= n) values.unshift(values[0] * base);
+  return { values, counts: take(n, values) };
+};
+
 /** 割り切れる数を、組で見つける */
 export function pairs(n: number) {
   const found = new Set<number>();
