@@ -32,7 +32,7 @@ const shown = (v?: VNode): Shown => {
   const { figs, label, ...props } = v.props as Record<string, any>;
   const out = { ...props, name: (v.type as { name: string }).name, ...(figs && { figs: figs.map(shown) }) };
   // 使うときだけ描く (何万回も描くと遅い)
-  return Object.defineProperty(out, 'label', { enumerable: true, get: () => (label ? plain(label) : spoken(v)) }) as Shown;
+  return Object.defineProperty(out, 'label', { enumerable: true, get: () => (typeof label === 'string' ? plain(label) : spoken(v)) }) as Shown;
 };
 export const askedOf = (q: Q): Asked => {
   const ask = plain(q.ask);
