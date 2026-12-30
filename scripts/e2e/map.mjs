@@ -7,6 +7,8 @@ import { needsOf, nextOf, OPEN, UNIT } from './units.mjs';
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('bonacci.v1')));
 const hash = (page) => decodeURI(new URL(page.url()).hash);
 const top = (page, id) => page.locator(`#${id}`).evaluate((e) => Math.round(e.getBoundingClientRect().top));
+/** その単元が開いて、画面を送り終わるまで待つ。送るのは描き直しの次のコマなので、すぐに測ると、まだ見えていないことがある */
+const opened = (page, id) => page.waitForFunction((to) => document.querySelector('.web .now')?.id === to && new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))), id);
 
 for (const width of [320, 390, 1280]) {
   scene(`地図をたどる (幅 ${width})`, { fonts: true, keeps: false, still: true, viewport: { width, height: 700 } }, async (page, ok, open) => {
@@ -20,7 +22,7 @@ for (const width of [320, 390, 1280]) {
     await chip('area-triangle').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const before = await top(page, 'area-triangle');
     await chip('area-triangle').click();
-    await page.waitForFunction(() => document.querySelector('.web .now').id === 'area-triangle');
+    await opened(page, 'area-triangle');
     ok('押した札が動かない', Math.abs((await top(page, 'area-triangle')) - before) <= 1);
     ok('問いと、# の道', [await question(), hash(page)], ['三角形の面積は、なぜ 2 で割る？', '#area-triangle']);
     ok('先に要る単元へ、赤い線が付く', [await page.locator('.web li .need').evaluateAll((all) => all.map((e) => e.id).sort()), await page.locator('.web>svg .need').count()], [needs.toSorted(), needs.length]);
@@ -36,32 +38,32 @@ for (const width of [320, 390, 1280]) {
     ok('図が切れず、文字が重ならない', [await page.evaluate(cut), await page.evaluate(piled)], [[], []]);
     // 使っている単元へさかのぼり、戻る
     await page.locator('.web-panel .parts a').first().click();
-    await page.waitForFunction(() => document.querySelector('.web .now').id === 'area');
+    await opened(page, 'area');
     ok('前の単元へ', [hash(page), await page.evaluate(seen, '.web .now')], ['#area', true]);
     await page.goBack();
-    await page.waitForFunction(() => document.querySelector('.web .now').id === 'area-triangle');
+    await opened(page, 'area-triangle');
     ok('ブラウザーの「戻る」のあとに、押しても変わらない「戻る」が残らない', await page.locator('.web-panel .back').count(), 0);
     await page.locator('.web-panel .parts a').first().click();
-    await page.waitForFunction(() => document.querySelector('.web .now').id === 'area');
+    await opened(page, 'area');
     await page.locator('.web-panel .back').click();
-    await page.waitForFunction(() => document.querySelector('.web .now').id === 'area-triangle');
+    await opened(page, 'area-triangle');
     ok('戻れる', [await question(), await page.locator('.web-panel .back').count()], ['三角形の面積は、なぜ 2 で割る？', 0]);
     await page.goBack();
-    await page.waitForFunction(() => document.querySelector('.web .now').id === 'area');
+    await opened(page, 'area');
     ok('ブラウザーの「戻る」でも戻れる', [hash(page), await page.evaluate(seen, '.web .now')], ['#area', true]);
     // まだ公開していない単元と、ページのある単元
     const shut = await page.evaluate(() => [...document.querySelectorAll('.web [data-unit]')].find((a) => a.getAttribute('href').startsWith('#') && a.closest('section').id !== 'r')?.id);
     if (shut) {
       await chip(shut).focus();
       await page.keyboard.press('Enter');
-      await page.waitForFunction((id) => document.querySelector('.web .now').id === id, shut);
+      await opened(page, shut);
       ok('まだの単元は、キーボードで開いて「これから」と分かる', [await page.locator('.web-panel .soon').count(), await page.locator('.web-panel .acts a').count()], [1, 0]);
     }
     await chip('area-triangle').click();
     await page.locator('.web-panel').getByRole('link', { name: '練習する' }).click();
     ok('練習へ行ける', new URL(page.url()).pathname, '/bonacci/practice/area-triangle/');
     await page.goBack();
-    await page.waitForFunction(() => document.querySelector('.web .now')?.id === 'area-triangle');
+    await opened(page, 'area-triangle');
     ok('戻ると、同じ単元が開いている', hash(page), '#area-triangle');
   });
 }
@@ -70,8 +72,7 @@ scene('地図の途中の単元を、道の # で開く', { fonts: true, keeps: 
   for (const id of ['bar-graph', 'percent', 'fraction-times']) {
     await page.goto('about:blank'); // # だけが変わると、開き直しにならない
     await open(`themes/#${id}`);
-    await page.waitForFunction((to) => document.querySelector('.web .now').id === to, id);
-    await page.waitForFunction(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
+    await opened(page, id);
     const at = await top(page, id);
     ok(`${id} の札が、画面の上の方に見える`, [await page.evaluate(seen, '.web .now'), at > 100 && at < 200], [true, true]);
   }
@@ -79,9 +80,9 @@ scene('地図の途中の単元を、道の # で開く', { fonts: true, keeps: 
   await page.goto('about:blank');
   await open('themes/');
   await page.locator('.web #percent').click();
-  await page.waitForFunction(() => document.querySelector('.web .now').id === 'percent');
+  await opened(page, 'percent');
   await page.goBack();
-  await page.waitForFunction((to) => document.querySelector('.web .now').id === to, OPEN[0].id);
+  await opened(page, OPEN[0].id);
   ok('はじめの単元が見える', [hash(page), await page.evaluate(seen, '.web .now')], ['', true]);
 });
 
@@ -136,8 +137,7 @@ scene('設定', {}, async (page, ok, open) => {
   await page.locator('.next-unit a').first().click();
   await page.locator('.q small', { hasText: '10 問中 1 問目' }).waitFor();
   await open('themes/');
-  await page.waitForFunction((id) => document.querySelector('.web .now').id === id, first.id);
-  await page.waitForTimeout(100);
+  await opened(page, first.id);
   ok('地図は、選んだ学年の単元が見える所から始まる', await page.evaluate(seen, `#${first.id}`));
 
   // 画面の色。部品が動き出す前から、選んだ色になる
