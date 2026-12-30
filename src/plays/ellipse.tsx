@@ -5,8 +5,11 @@ import { Geo, poly, pt, seg } from '../lib/shapes';
 import { range } from '../lib/svg';
 
 const A = 5; // 長い方の半径。距離の和は、いつも 10
-/** 「は」の後ろに続ける長さ。割り切れないときは「約」を付ける */
-const near = (v: number) => `${Math.abs(v * 10 - Math.round(v * 10)) < 1e-6 ? '' : '約'} ${n(Math.round(v * 10) / 10)}`;
+/** 「は」の後ろに続ける長さ。3.25 のように第 2 位で終わる数は、丸めると和が 10 に見えないので、そのまま書く。ほかは第 1 位に丸めて「約」を付ける */
+const near = (v: number) => {
+  const two = Math.round(v * 100) / 100;
+  return Math.abs(v - two) < 1e-6 ? ` ${n(two)}` : `約 ${n(Math.round(v * 10) / 10)}`;
+};
 
 export default play({
   sliders: [
