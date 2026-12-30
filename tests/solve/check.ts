@@ -2,6 +2,7 @@
 // 計算は tests/solve/units/<単元>.ts に、練習を書いた人とは別の人が書く (答えの出し方を写さない)。
 // 答えをわざとまちがえた問題も作り、それに気付くことも毎回確かめる
 import { describe, expect, it } from 'vitest';
+import { isOpen } from '../../src/content/open';
 import { UNIT } from '../../src/content/units';
 import { answer, makeSet, type Drill, type Q } from '../../src/lib/drill';
 import { plain } from '../../src/lib/math';
@@ -41,7 +42,8 @@ const broken = (q: Q): Q[] => {
 
 export const checkAnswers = (school: string) => {
   describe.each(DRILLS.filter(([id]) => (UNIT.get(id)?.grade ?? 'e')[0] === school))('解き直し %s', (id, drill) => {
-    it.each(drill.map((make, i) => [i + 1, make] as const))('%i 番目', (i, make) => {
+    // まだ公開していない単元は、計算が書かれるまで飛ばす。公開すると、無ければ落ちる
+    it.skipIf(!SOLVERS.has(id) && !isOpen(id)).each(drill.map((make, i) => [i + 1, make] as const))('%i 番目', (i, make) => {
       const solve = SOLVERS.get(id)?.[i - 1];
       expect(solve, `tests/solve/units/${id}.ts に、${i} 番目の計算が無い`).toBeDefined();
       for (let seed = 1; seed <= TIMES; seed++) {
