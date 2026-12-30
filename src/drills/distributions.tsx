@@ -68,7 +68,8 @@ export default [
     const [event, ans, why, from, to, use] = ([
       [`Z ≥ ${w}`, 0.5 - pw, `左右が同じ形なので、$Z ≥ 0$ の確率は 0.5 です。$P(Z ≥ ${w}) = 0.5 − ${p4(pw)}`, w, 4, [[w, pw]]],
       [`Z ≤ ${v}`, 0.5 + pv, `左右が同じ形なので、$Z ≤ 0$ の確率は 0.5 です。$P(Z ≤ ${v}) = 0.5 + ${p4(pv)}`, -4, v, [[v, pv]]],
-      [`−${u} ≤ Z ≤ ${v}`, pu + pv, `左右が同じ形なので、$−${u} ≤ Z ≤ 0$ の確率も ${p4(pu)} です。$P(−${u} ≤ Z ≤ ${v}) = ${p4(pu)} + ${p4(pv)}`, -u, v, [[u, pu], [v, pv]]],
+      // 左がわを大きいほうの数にする。−0.5 だと、目もりの字が O に重なる
+      [`−${v} ≤ Z ≤ ${u}`, pu + pv, `左右が同じ形なので、$−${v} ≤ Z ≤ 0$ の確率も ${p4(pv)} です。$P(−${v} ≤ Z ≤ ${u}) = ${p4(pv)} + ${p4(pu)}`, -v, u, [[u, pu], [v, pv]]],
       [`${u} ≤ Z ≤ ${v}`, pv - pu, `0 から ${v} までの面積から、0 から ${u} までの面積を引きます。$P(${u} ≤ Z ≤ ${v}) = ${p4(pv)} − ${p4(pu)}`, u, v, [[u, pu], [v, pv]]],
     ] as [string, number, string, number, number, [number, number][]][])[kind];
     const marks = [from, to].filter((z) => Math.abs(z) < 4);

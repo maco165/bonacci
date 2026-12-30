@@ -27,7 +27,7 @@ export default [
     const up = r.pick([1, -1]);
     const f = (x: number) => up * 0.6 * (x - p) * (x - q);
     const [mid, out] = [`$${n(p)} < x < ${n(q)}$`, `$x < ${n(p)}$, $x > ${n(q)}$`];
-    return pick('図は、$y = f′(x)$ のグラフです。$f(x)$ が増えるのは、$x$ がどの範囲のとき？', [up > 0 ? out : mid, up > 0 ? mid : out, `$x > ${n((p + q) / 2)}$`, `$x < ${n((p + q) / 2)}$`], `$f′(x) > 0$ の所、つまりグラフが $x$ 軸より上にある所で、$f(x)$ は増えます。`, { fig: <Plane x={[-5, 5]} y={[-4, 4]} curves={[{ f, c: 'blue', name: '$y = f′(x)$', at: 0.1 }]} points={[{ at: [p, 0] }, { at: [q, 0] }]} label={`x = ${n(p)} と x = ${n(q)} で x 軸と交わる、${up > 0 ? '下' : '上'}に凸の放物線`} /> });
+    return pick('図は、$y = f′(x)$ のグラフです。$f(x)$ が増えるのは、$x$ がどの範囲のとき？', [up > 0 ? out : mid, up > 0 ? mid : out, `$x > ${n((p + q) / 2)}$`, `$x < ${n((p + q) / 2)}$`], `$f′(x) > 0$ の所、つまりグラフが $x$ 軸より上にある所で、$f(x)$ は増えます。`, { fig: <Plane x={[-5, 5]} y={[-4, 4]} curves={[{ f, c: 'blue', name: '$y = f′(x)$', at: p ? 0.1 : 0.9 }]} points={[{ at: [p, 0] }, { at: [q, 0] }]} label={`x = ${n(p)} と x = ${n(q)} で x 軸と交わる、${up > 0 ? '下' : '上'}に凸の放物線`} /> });
   },
   // 極値
   (r) => {

@@ -5,6 +5,8 @@ import { range } from '../lib/svg';
 
 const at = ([x, y]: P2) => `(${n(x)}, ${n(y)})`;
 const par = (v: number) => (v < 0 ? `(${n(v)})` : n(v));
+/** 点の名前の場所。y 軸の上の点では、軸に重ならないように右へずらす。いちばん上の点だけは、軸の名前の y をよけて左へ */
+const off = ([x, y]: P2, down: number): P2 => [x ? 0 : y > 3 ? -8 : 8, down];
 /** 円を、媒介変数の曲線で描く */
 const ring = (a: number, b: number, r: number) => ({ p: (t: number): P2 => [a + r * Math.cos(t), b + r * Math.sin(t)], t: [0, Math.PI * 2] as P2, c: 'blue' as const });
 const circle = (a: number, b: number, right: number) => `$(x${term(-a)})^2 + (y${term(-b)})^2 = ${right}$`;
@@ -22,7 +24,7 @@ export default [
     const all = w * w + h * h;
     return num(`2 点 $A${at(A)}$, $B${at(B)}$ のあいだの距離は？`, k, `横の差は ${w}、たての差は ${h} です。三平方の定理で、$AB = √{${w}^2 + ${h}^2} = √{${all}} = ${k}${m > 1 ? `√${m}` : ''}$`, {
       ...(m > 1 ? { parts: [['', `$√${m}$`]] } : {}),
-      fig: <Plane x={[-6, 6]} y={[-4.500, 4.500]} num={0} segs={[{ a: A, b: B, c: 'blue' }]} points={[{ at: A, name: '$A$', d: [0, up ? 8 : -8] }, { at: B, name: '$B$', d: [0, up ? -8 : 8] }]} label={`点 $A${at(A)}$ と点 $B${at(B)}$ を結んだ線分`} />,
+      fig: <Plane x={[-6, 6]} y={[-4.500, 4.500]} num={0} segs={[{ a: A, b: B, c: 'blue' }]} points={[{ at: A, name: '$A$', d: off(A, up ? 8 : -8) }, { at: B, name: '$B$', d: off(B, up ? -8 : 8) }]} label={`点 $A${at(A)}$ と点 $B${at(B)}$ を結んだ線分`} />,
     });
   },
   // 内分点と外分点
@@ -51,11 +53,11 @@ export default [
     const b = r.signed(4 - R);
     const a = r.signed(3, [b, -b]);
     const opts = [circle(a, b, R * R), circle(-a, -b, R * R), circle(a, b, R), circle(b, a, R * R)];
-    // 目もりの字は、円の線に重ならない所にだけ付ける。x 軸の −1 は、右どなりの O と続いて −10 に見えるので付けない
+    // 目もりの字は、円の線と中心の点に重ならない所にだけ付ける。x 軸の −1 は、右どなりの O と続いて −10 に見えるので付けない
     const clear = (x: number, y: number) => Math.abs(Math.hypot(x - a, y - b) - R) > 0.400;
     const marks = (max: number, ok: (v: number) => boolean) => range(-max, max).filter((v) => v && ok(v)).map((v): [number, string] => [v, n(v)]);
     if (r.pick([true, true, false])) return pick('この円の方程式は？', opts, `中心は $${at([a, b])}$、半径は ${R} です。中心からの距離の 2 乗が $${R}^2 = ${R * R}$ なので、${opts[0]}`, {
-      fig: <Plane x={[-6, 6]} y={[-4.500, 4.500]} xt={marks(6, (v) => v !== -1 && clear(v, -0.450))} yt={marks(4, (v) => clear(-0.500, v))} curves={[ring(a, b, R)]} points={[{ at: [a, b] }]} label={`中心が $${at([a, b])}$ で、半径が ${R} の円`} />,
+      fig: <Plane x={[-6, 6]} y={[-4.500, 4.500]} xt={marks(6, (v) => v !== -1 && clear(v, -0.450))} yt={marks(4, (v) => clear(-0.500, v) && (a !== -1 || v !== b))} curves={[ring(a, b, R)]} points={[{ at: [a, b] }]} label={`中心が $${at([a, b])}$ で、半径が ${R} の円`} />,
     });
     return pick(`円 $x^2 + y^2${term(-2 * a, 'x')}${term(-2 * b, 'y')}${term(a * a + b * b - R * R)} = 0$ を、中心と半径が分かる形に直すと？`, opts, `$x$ と $y$ を、それぞれ平方完成します。両辺に ${a * a} と ${b * b} を足して整理すると、${opts[0]} です。中心は $${at([a, b])}$、半径は ${R}`);
   },

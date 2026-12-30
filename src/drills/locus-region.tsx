@@ -14,9 +14,10 @@ export default [
     const y = r.int(-2, 2, [m * x]);
     const [A, B]: P2[] = [[x - u, y - v], [x + u, y + v]];
     const b = y - m * x;
+    const side = ([px]: P2) => (px ? 0 : 8); // y 軸の上の点では、名前を右へずらして、軸に重ねない
     return num(`2 点 $A${at(A)}$, $B${at(B)}$ から同じ距離にある点の集まりは、直線になります。その式は？`, [m, b], `$AB$ の真ん中 $${at([x, y])}$ を通り、$AB$ に垂直な直線です。$AB$ の傾きは $${rat(v, u)}$ なので、垂直な直線の傾きは ${n(m)}。真ん中の座標を $y = ${co(m)}x + b$ に入れて、$b = ${n(b)}$`, {
       neg: true, parts: [['$y =$', '$x +$'], ['']],
-      fig: <Plane x={[-7, 7]} y={[-4.500, 4.500]} num={0} segs={[{ a: A, b: B, c: 'soft' }]} points={[{ at: A, name: '$A$', d: [0, v > 0 ? 8 : -8] }, { at: B, name: '$B$', d: [0, v > 0 ? -8 : 8] }]} label={`点 $A${at(A)}$ と点 $B${at(B)}$`} />,
+      fig: <Plane x={[-7, 7]} y={[-4.500, 4.500]} num={0} segs={[{ a: A, b: B, c: 'soft' }]} points={[{ at: A, name: '$A$', d: [side(A), v > 0 ? 8 : -8] }, { at: B, name: '$B$', d: [side(B), v > 0 ? -8 : 8] }]} label={`点 $A${at(A)}$ と点 $B${at(B)}$`} />,
     });
   },
   // 不等式の表す領域を選ぶ

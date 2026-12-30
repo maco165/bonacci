@@ -12,8 +12,11 @@ export default [
   },
   // 図のいちばん下の段から、次の段を作る。a^{n−k}b^k の係数は、次の段の k 番目 (0 から数える)
   ({ raw, fig }) => {
-    const [, target, wanted] = maths(raw);
-    const last = fig.label.split('、').at(-1)!.split(' ').map(Number);
+    const [upto, target, wanted] = maths(raw);
+    const rows = fig.label.split('。')[1].split('、').map((s) => s.split(' ').map(Number));
+    // 図の段が、本当に (1 + x) の 0 乗からの係数か。x = 1000 なら、値から係数が 1 通りに決まる
+    must(upto === `(a + b)^${rows.length - 1}` && rows.every((row, m) => row.reduce((s, v, k) => s + v * 1000 ** k, 0) === 1001 ** m), fig.label);
+    const last = rows.at(-1)!;
     const next = [1, ...last.slice(1).map((v, i) => v + last[i]), 1];
     const [, second, n] = /^\([ax] \+ (b|\d+)\)\^(\d)$/.exec(target)!;
     must(next.length === Number(n) + 1, `図の段と、問いの指数が合わない: ${raw}`);

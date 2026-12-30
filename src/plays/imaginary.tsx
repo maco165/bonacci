@@ -21,8 +21,8 @@ const Field = ({ at, y, step, title, children }: { at: number; y: (v: number) =>
     {range(-2, 4).map((v) => <path key={v} d={`M${X(v)} ${TOP}v${SIZE}`} stroke={C.line} />)}
     {step.map((v) => <path key={v} d={`M0 ${y(v)}h${SIZE}`} stroke={C.line} />)}
     <path d={`M-4 ${y(0)}H${SIZE + 6}l-6-3.500m6 3.500l-6 3.500M${X(0)} ${TOP + SIZE + 4}V${TOP - 8}l-3.500 6m3.500-6l3.500 6M${X(1)} ${y(0) - 3}v6`} fill="none" stroke={C.ink} stroke-width="1.300" />
-    <Tx x={X(1)} y={y(0) + 18} s="1" halo />
     {children}
+    <Tx x={X(1)} y={y(0) + 18} s="1" halo />
   </g>
 );
 const Dot = ({ x, y }: { x: number; y: number }) => <circle cx={x} cy={y} r="5" fill={C.red} />;
