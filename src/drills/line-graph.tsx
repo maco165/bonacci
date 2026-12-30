@@ -50,7 +50,7 @@ export default [
   // 表を見て、折れ線グラフをかく
   (r) => {
     const [names, ans] = [HOURS.slice(0, 5), day(r).slice(0, 5)];
-    return rods('1 日の気温の表です。折れ線グラフに表してください。', { names, ans, max: 30, step: 2, unit: '度', line: true }, `10 度を 5 つに分けているので、1 目もりは 2 度です。${names[0]}の ${ans[0]} 度は、0 から ${ans[0] / 2} 目もり上に点を打ちます。点を順に線でつなぐと、変わり方が傾きで見えます。`, { fig: <Tab head={['時刻 (時)', 8, 10, 12, 14, 16]} rows={[['気温 (度)', ...ans]]} /> });
+    return rods('1 日の気温の表です。折れ線グラフに表してください。', { names, ans, max: 24, step: 2, unit: '度', line: true }, `10 度を 5 つに分けているので、1 目もりは 2 度です。${names[0]}の ${ans[0]} 度は、0 から ${ans[0] / 2} 目もり上に点を打ちます。点を順に線でつなぐと、変わり方が傾きで見えます。`, { fig: <Tab head={['時刻 (時)', ...names.map((name) => parseInt(name, 10))]} rows={[['気温 (度)', ...ans]]} /> });
   },
   // 話に合うグラフを選ぶ
   (r) => {
