@@ -3,7 +3,7 @@ import { FIELDS, GRADES } from '../content/curriculum';
 import { DOCS, isOpen, OLDER, OPEN, pathOf, READS, titleOf } from '../content/open';
 import { needsOf, nextOf, UNIT, type Unit } from '../content/units';
 import { Drill, DRILLS } from '../islands';
-import { isGraph, makeSet } from '../lib/drill';
+import { graphsOf } from '../lib/drill';
 import { Done, FieldIcon } from '../lib/icons';
 import { A } from '../lib/link';
 import { T } from '../lib/math';
@@ -12,7 +12,7 @@ import { READINGS } from './readings/older';
 
 export const gradeOf = (u: Unit) => GRADES.find((g) => g.id === u.grade);
 /** グラフを読む・選ぶ・かく問題があるか */
-export const hasGraph = (u: Unit) => DRILLS[`./drills/${u.id}.tsx`].default.some((make) => isGraph(makeSet([make], 1, 1)[0]));
+export const hasGraph = (u: Unit) => graphsOf(DRILLS[`./drills/${u.id}.tsx`].default).length > 0;
 
 /** 単元への入り口。まだ無い単元は、字だけにする */
 export const UnitLink = ({ unit, children, hash = '' }: { unit: Unit; children?: ComponentChildren; hash?: string }) => {

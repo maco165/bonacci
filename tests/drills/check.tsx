@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import '../../src/content/open';
 import { UNIT } from '../../src/content/units';
 import DrillPart from '../../src/islands/Drill';
-import { answer, gcd, isGraph, judge, makeSet, rand, type Drill, type Q } from '../../src/lib/drill';
+import { answer, gcd, graphsOf, isGraph, judge, makeSet, rand, type Drill, type Q } from '../../src/lib/drill';
 import { plain, T } from '../../src/lib/math';
 import { num } from '../../src/lib/svg';
 import { broken, wrong } from '../marks';
@@ -93,6 +93,10 @@ export const checkDrills = (school: string) => describe.each(DRILLS.filter(([id]
     expect(first.filter((q) => q.t === 'pick').length, '選ぶ問題 (pick) は 3 つまで').toBeLessThanOrEqual(3);
     expect(first.filter(isGraph).length, 'グラフの問題 (tests/drills/graphs.ts)').toBeGreaterThanOrEqual(GRAPHS[id] ?? 0);
     expect(first.filter((q) => q.fig || q.t === 'look' || q.t === 'plot' || q.t === 'rods').length, '図のある問題').toBeGreaterThanOrEqual(1);
+  });
+  it('「グラフの問題だけ」にすると、ほかの問題は出ない', () => {
+    const only = graphsOf(drill);
+    if (only.length) expect(makeSet(only, 3, 40).filter((q) => !isGraph(q)).map((q) => q.ask)).toEqual([]);
   });
   it('最初の画面が描ける。20 問でも、同じ問題は続かない', () => {
     const html = renderToString(<DrillPart unit={id} name="単元" data={drill} next={[]} />);
