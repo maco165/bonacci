@@ -49,8 +49,8 @@ const mini = (parts: Part[]) => {
 const TWISTS = [100, 200, 300, 400, 500].flatMap((v) => [100, 200, 300, 400, 500].filter((w) => w !== v).flatMap((w) => range(20, 50, 5).flatMap((p) => range(20, 50, 5).filter((q) => (q - p) * (w * q - v * p) < 0 || (p !== q && w * q === v * p)).map((q) => [v, p, w, q]))));
 const PEOPLE = [
   { who: '本が好きと答えた人', names: ['好き', 'ふつう', 'きらい'] },
-  { who: 'バスで通う人', names: ['バス', '徒歩', '自転車'] },
-  { who: '犬をかいたい人', names: ['犬', 'ねこ', 'その他'] },
+  { who: 'バスで通うと答えた人', names: ['バス', '徒歩', '自転車'] },
+  { who: '犬をかいたいと答えた人', names: ['犬', 'ねこ', 'その他'] },
 ];
 
 export default [
