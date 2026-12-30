@@ -36,19 +36,19 @@ export default [
     const g = r.int(2, 9);
     return frac(`$${fr(a * g, b * g)}$ を約分すると？`, [a, b], `${b * g} と ${a * g} の最大公約数は ${g} です。分母と分子を ${g} で割って、$${fr(a * g, b * g)} = ${fr(a, b)}$`);
   },
-  // わり算の答えを、1 つの分数で表す
-  (r) => {
-    const b = r.int(3, 9);
-    const a = r.pick(range(1, b - 1).filter((v) => gcd(v, b) === 1));
-    const { ask, unit } = r.pick(SHARED);
-    return frac(`${ask(a, b)} 分数で答えます。`, [a, b], `わり算の答えは、割られる数を分子、割る数を分母にした分数で表せます。$${a} ÷ ${b} = ${fr(a, b)}$ ${unit}`);
-  },
-  // 小数から分数へ、分数から小数へ
+  // わり算の答えを、1 つの分数で表す。または、分数をわり算に戻して、小数で表す
   (r) => {
     if (r.int(0, 1)) {
       const [a, b] = r.pick(ENDS);
       return num(`$${fr(a, b)}$ を小数で表すと？`, a / b, `分数は、分子を分母で割った数と同じ大きさです。$${a} ÷ ${b} = ${n(a / b)}$`);
     }
+    const b = r.int(3, 9);
+    const a = r.pick(range(1, b - 1).filter((v) => gcd(v, b) === 1));
+    const { ask, unit } = r.pick(SHARED);
+    return frac(`${ask(a, b)} 分数で答えます。`, [a, b], `わり算の答えは、割られる数を分子、割る数を分母にした分数で表せます。$${a} ÷ ${b} = ${fr(a, b)}$ ${unit}`);
+  },
+  // 小数から分数へ
+  (r) => {
     const fine = r.int(0, 1) === 1;
     const v = fine ? r.pick([15, 35, 45, 55, 65, 85]) : r.int(2, 9) * 10;
     const [a, b] = reduce(v, 100);

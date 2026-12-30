@@ -32,10 +32,10 @@ const TABLES = [
   { what: 'けがをした場所', names: ['校庭', '教室', '階段'] },
 ];
 const COUNTS = [[20, 12, 8], [25, 15, 10], [24, 16, 10], [27, 18, 15], [30, 12, 8], [44, 20, 16], [36, 15, 9], [22, 10, 8]];
-/** 伝えたいことと、合うグラフ */
+/** 伝えたいことと、合うグラフ。棒グラフの文は、数そのものを聞く (「いちばん多いのはどこか」だと、円グラフの広さでも分かる) */
 const AIMS = [
   { graph: '折れ線グラフ', why: '時間とともに変わる様子は、線のかたむきで見せる折れ線グラフが合います。', tells: ['気温が、1 年の間にどう変わったか', '身長が、1 年生から 5 年生までにどうのびたか', 'プールの水温が、朝から夕方までにどう変わったか'] },
-  { graph: '棒グラフ', why: '別々のものの数や量を比べるときは、棒の長さで見せる棒グラフが合います。', tells: ['5 つの図書館のうち、本の数がいちばん多いのはどこか', '4 つの川のうち、いちばん長いのはどれか', '6 つの学級のうち、欠席した人がいちばん多いのはどこか'] },
+  { graph: '棒グラフ', why: '別々のものの数や量を比べるときは、棒の長さで見せる棒グラフが合います。円グラフで見えるのは、割合です。', tells: ['5 つの図書館に、本がそれぞれ何さつあるか', '4 つの川の長さが、それぞれ何 km か', '6 つの学級で、欠席した人がそれぞれ何人いたか'] },
   { graph: '円グラフ', why: '全体の中の割合は、1 つの円を分けて見せる円グラフが合います。', tells: ['好きな給食ごとの人数が、それぞれ全体の何 % か', '町の土地のうち、畑や林が占める割合はどれだけか', '図書館の本のうち、物語が占める割合はどれだけか'] },
 ];
 const total = (vs: number[]) => vs.reduce((s, v) => s + v, 0);
@@ -68,12 +68,8 @@ export default [
     const [from, to] = [total(ps.slice(0, i)), total(ps.slice(0, i + 1))];
     return num(`${what}を聞いた結果です。${names[i]}の割合は何 %？`, ps[i], i ? `${names[i]}は、${from} の目もりから ${to} の目もりまでです。$${to} − ${from} = ${ps[i]}$` : `${names[i]}は 0 から ${to} の目もりまでなので、${to}% です。`, { unit: '%', fig: <Pie hide parts={ps.map((p, k): Part => [names[k], p])} /> });
   },
-  // 割合のちがいから、人数のちがいを出す。または、伝えたいことに合うグラフを選ぶ
+  // 割合のちがいから、人数のちがいを出す
   (r) => {
-    if (r.int(0, 1)) {
-      const best = r.pick(AIMS);
-      return pick(`${r.pick(best.tells)}を伝えます。いちばん合うグラフは、どれ？`, [best.graph, ...AIMS.filter((v) => v !== best).map((v) => v.graph)], best.why);
-    }
     const { what, names } = r.pick(VOTES);
     const ps = r.pick(SHARES);
     const whole = r.pick([200, 300, 400, 500]);
@@ -91,8 +87,12 @@ export default [
     const [up, moved] = [k === 0 ? '増え' : '減り', trend[k]];
     return pick(`${what}の、割合の変化です。割合が${up}続けているのは、どれ？`, [own[k], ...own.filter((_, i) => i !== k)], `${own[k]}は ${moved.map((v) => `${v}%`).join('、')} と、${up}続けています。ほかの 3 つは、${k === 0 ? '減ったり' : '増えたり'}、変わらなかったりした年があります。`, { fig: <Band rows={rows} /> });
   },
-  // 人数の表を割合に直して、合う円グラフを選ぶ
+  // 人数の表を割合に直して、合う円グラフを選ぶ。または、伝えたいことに合うグラフを選ぶ
   (r) => {
+    if (r.int(0, 1)) {
+      const best = r.pick(AIMS);
+      return pick(`${r.pick(best.tells)}を伝えます。いちばん合うグラフは、どれ？`, [best.graph, ...AIMS.filter((v) => v !== best).map((v) => v.graph)], best.why);
+    }
     const { what, names } = r.pick(TABLES);
     const cs = r.pick(COUNTS);
     const all = total(cs);
