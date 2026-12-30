@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'try/**'] # try/ で始まる枝は、検査だけを走らせる
   pull_request:
 
 permissions:
@@ -10,9 +10,20 @@ permissions:
 
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # 公開の途中では止めない
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }} # 公開の途中では止めない
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -22,18 +33,44 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm test
       - run: npm run build
-      - run: npm run e2e
-      - if: github.event_name == 'push'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+      - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
-  deploy:
-    if: github.event_name == 'push'
+  # ブラウザーの検査。組み立てたサイトを、4 台で分けて動かす
+  e2e:
     needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - run: npm run e2e
+        env:
+          PART: ${{ matrix.part }}
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [test, e2e]
     runs-on: ubuntu-latest
     permissions:
       pages: write

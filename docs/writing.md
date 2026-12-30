@@ -19,7 +19,7 @@
 - 記号は × ÷ − ≤ ≥ ≠ を使う。`*` `/` `-` `<=` で代わりにしない。
 - 使わないもの: ダッシュ (—、--)、感嘆符、絵文字、「みなさん」「実は」「なんと」「〜してみましょう」「〜ですよね」。
 - その単元で習う言葉は、最初に 1 文で説明する。その学年でまだ習わない言葉や記号は使わない (x は小学 6 年から、負の数と π は中学 1 年から)。
-- 言葉は教科書に合わせる: たて、横、目もり、くり上がり、割合、百分率、二等辺三角形、ひし形、台形、おうぎ形、直方体、変化の割合。
+- 言葉は教科書に合わせる: たて、横、目もり、くり上がり、割合、百分率、二等辺三角形、ひし形、台形、おうぎ形、直方体、変化の割合。計算の名前は、どの学年でも、たし算・ひき算・かけ算・わり算。
 - 出てくる人は「A さん」。例は、買い物・乗り物・水そう・天気のような身近なものにする。
 
 ## 式と印
@@ -102,8 +102,8 @@ export default [
 | `frac(問い, [分子, 分母], わけ, { neg, fig })` | 分数を打つ。約分した形で書く。分母は 2 以上 (整数になる組は避ける) |
 | `pick(問い, [正解, 誤答…], わけ, { fig, keep })` | 言葉や式から選ぶ。先頭が正解で、並びは毎回変わる。はい・いいえのように順番を変えたくないときは `keep: 正解の番号` |
 | `look(問い, [正解の図, 誤答の図…], わけ)` | 図から選ぶ。先頭が正解。4 つが目安。`Plane` は `small` を付ける |
-| `plot(問い, { x, y, need, on, show }, わけ)` | 座標平面に点を打つ。`on(x, y)` に合う点を `need` 個。`need: 2` で直線を引く。打てるのは整数の点だけ。`show` は答え合わせで見せる線 |
-| `rods(問い, { names, ans, max, step, unit }, わけ)` | 棒グラフをかく。`ans` は `step` の倍数 |
+| `plot(問い, { x, y, need, on, show }, わけ)` | 座標平面に点を打つ。`on(x, y)` に合う点を `need` 個。`need: 2` で直線を引く。打てるのは整数の点だけ。`show` は答え合わせで見せる線。小学校の単元では `zero: true` を付ける (原点が O ではなく 0 になる) |
+| `rods(問い, { names, ans, max, step, unit, line }, わけ)` | 棒グラフをかく。`line: true` で折れ線グラフ。`ans` は `step` の倍数 |
 
 **乱数の道具**: `r.int(a, b, [避ける数])` 整数、`r.signed(b, [避ける数])` 0 でない −b〜b、`r.dec(a, b, 小数の桁)` 小数、`r.some(個数, a, b)` 重ならない整数、`r.pick(配列)`、`r.shuffle(配列)`、`r.opts(正解, [誤答…], 4)` 数の選択肢 (重なりと 0 以下を除き、足りなければ近い数で補う)。
 
@@ -112,8 +112,8 @@ export default [
 ```tsx
 export default play({
   sliders: [{ key: 'n', name: '個数', min: 1, max: 9, start: 3, unit: '個' }],
-  draw: ({ n }) => <Dots rows={n} cols={4} />,
-  say: ({ n }) => `4 個の列が ${n} つで、$4 × ${n} = ${4 * n}$ 個です。`,
+  draw: ({ n }) => <Fracs rows={[[n, 9]]} />,
+  say: ({ n }) => `1 を 9 つに分けた、${n} つ分です。${n === 9 ? 'もとの 1 に戻ります。' : ''}`,
 });
 ```
 
@@ -165,7 +165,7 @@ export default {
 | `Boxes` 箱ひげ図 | `rows={[{ name, five: [最小, Q1, 中央, Q3, 最大] }]} from to step label unit`。label は字の付く間隔 |
 | `NumLine` 数直線 | `from to step label points={[[値, '名前', 白丸か], …]} spans={[[左, 右, 左が白丸か, 右が白丸か], …]} fmt`。spans の端が null なら、先へ続く |
 | `Scatter` 散布図 | `points={[[1, 2], …]} x={[0, 10]} y={[0, 10]} xstep ystep xname yname line={(x) => …}` |
-| `Plane` 座標平面 | `x={[-5, 5]} y={[-5, 5]} curves points segs fill region polys label small`。下を参照 |
+| `Plane` 座標平面 | `x={[-5, 5]} y={[-5, 5]} curves points segs fill region polys label small zero`。小学校の単元では `zero` を付ける。下を参照 |
 
 `Plane` の細かい所:
 
@@ -197,7 +197,7 @@ export default {
 | `Clock` / `Ruler` / `Dial` / `Cups` / `Protractor` | 時計 `h m s` / ものさし `mm` / はかり `g max step big` / ます `cups max step unit` / 分度器 `deg` |
 | `Abacus` / `Sum` / `LongDiv` | そろばん `n digits decimals` / 筆算 `rows={['23', '× 14', '―', '92']} small="くり上がり"` / わり算の筆算 `a b steps` |
 | `Tree` / `Venn` | 樹形図 `items={[['A', [['B'], ['C']]]]} label` / 集合の図 `names nums hi label` |
-| `Tab` / `Steps` / `Pair` | 表 `head rows hi` / 式と理由 `rows` / 横に並べる `figs names` |
+| `Tab` / `Steps` / `Pair` | 表 `head rows hi` / 式と理由 `rows` / 横に並べる `figs names`。練習の `fig` では、数だけを受け取る部品で包む (同じ問題かどうかを、部品に渡した値で見分けるため) |
 
 部品に無い図は、`src/lib/svg.tsx` の `Svg`・`Tx`・`C` を使って、自分のファイルの中に描きます。幅は 340 が基準です。色は `C.blue` のように書きます (暗い画面でも合うように、色の番号を直接書かない)。
 
