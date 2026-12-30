@@ -74,8 +74,8 @@ async function roam(sets) {
   };
   for (let s = 0; s < sets; s++) {
     $('.q .go-on').click(); // ちがう数でもう一度
-    await until('1 問目', () => $('.q small')?.innerText.endsWith(' 1 問目'));
-    for (let i = 1; $('.q small'); i++) {
+    await until('1 問目', () => $('.q > small')?.innerText.endsWith(' 1 問目'));
+    for (let i = 1; $('.q > small'); i++) {
       check('問い');
       await look.guess();
       await until('答え合わせ', () => $('.q .go-next'));
@@ -126,7 +126,7 @@ for (const { id } of OPEN) {
   scene(`練習 ${id}`, { ...PHONE, shared: 'drills' }, async (page, ok, open) => {
     await open(`practice/${id}/`);
     for (const [i, q] of setOf(id).entries()) {
-      ok(`${i + 1} 問目`, await page.locator('.q small').first().innerText(), `5 問中 ${i + 1} 問目`);
+      ok(`${i + 1} 問目`, await page.locator('.q > small').first().innerText(), `5 問中 ${i + 1} 問目`);
       await solve(page, q);
       ok(`${i + 1} 問目の正しい答えが、正解になる`, await page.locator('.res b').first().innerText(), '正解です');
       await page.locator('.go-next').click();
@@ -332,8 +332,8 @@ if (graphed) {
     await open('practice/graphs/');
     await page.locator(`.grade[open], .grade:has([data-unit=${graphed.id}])`).last().evaluate((e) => (e.open = true));
     await page.locator(`[data-unit=${graphed.id}]`).click();
-    await page.locator('.q small', { hasText: 'グラフの問題' }).waitFor();
-    ok('見出し', await page.locator('.q small').first().innerText(), 'グラフの問題 5 問中 1 問目');
+    await page.locator('.q > small', { hasText: 'グラフの問題' }).waitFor();
+    ok('見出し', await page.locator('.q > small').first().innerText(), 'グラフの問題 5 問中 1 問目');
     ok('図が 5 問とも出る', await page.evaluate(async () => {
       let n = 0;
       const next = (test) => new Promise((done) => { const id = setInterval(() => test() && done(clearInterval(id)), 5); });
@@ -349,6 +349,6 @@ if (graphed) {
     ok('記録は付けない', await page.evaluate(() => localStorage.getItem('bonacci.v1')), null);
     await page.getByRole('button', { name: '全部の問題を解く' }).click();
     await asked(page);
-    ok('全部の問題に戻れる', await page.locator('.q small').first().innerText(), '5 問中 1 問目');
+    ok('全部の問題に戻れる', await page.locator('.q > small').first().innerText(), '5 問中 1 問目');
   });
 }

@@ -135,7 +135,7 @@ scene('設定', {}, async (page, ok, open) => {
   await open('practice/');
   ok('練習は、選んだ学年から始まる', [await page.locator('.next-unit a').first().evaluate((a) => new URL(a.href).pathname), await page.locator('.next-unit a').first().innerText(), await page.locator('.grade[open]').evaluateAll((all) => all.map((d) => d.dataset.grade))], [`/bonacci/practice/${first.id}/`, '10 問を解く', [last.grade]]);
   await page.locator('.next-unit a').first().click();
-  await page.locator('.q small', { hasText: '10 問中 1 問目' }).waitFor();
+  await page.locator('.q > small', { hasText: '10 問中 1 問目' }).waitFor();
   await open('themes/');
   await opened(page, first.id);
   ok('地図は、選んだ学年の単元が見える所から始まる', await page.evaluate(seen, `#${first.id}`));
@@ -226,7 +226,7 @@ scene('記録を残せないブラウザー', {}, async (page, ok, open) => {
   await page.getByRole('button', { name: '10 問', exact: true }).click();
   ok('残せないと言う', await page.locator('.toast').innerText(), 'このブラウザーでは、設定を残せませんでした。');
   await open(`practice/${OPEN[0].id}/`);
-  ok('練習は動く', await page.locator('.q small').first().innerText(), '5 問中 1 問目');
+  ok('練習は動く', await page.locator('.q > small').first().innerText(), '5 問中 1 問目');
 });
 
 for (const width of [195, 390, 1280]) {

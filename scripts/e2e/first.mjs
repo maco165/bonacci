@@ -77,7 +77,7 @@ scene('問題', {}, async (page, ok, open) => {
   ok('終わり', await page.locator('.q h3').innerText(), '6 問中 5 問、正解でした');
   ok('間違えたら、テーマのページへ行ける', await page.getByRole('link', { name: 'テーマのページ' }).evaluate((e) => new URL(e.href).pathname), '/bonacci/themes/tally/');
   await go('もう一度解く');
-  ok('1 問目に戻る', await page.locator('.q small').innerText(), '6 問中 1 問目');
+  ok('1 問目に戻る', await page.locator('.q > small').innerText(), '6 問中 1 問目');
 });
 
 scene('JavaScript が遅れて届くとき', {}, async (page, ok) => {
