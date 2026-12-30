@@ -16,7 +16,7 @@ export default [
     // 逆数を a にした式、符号をまちがえた式、読みちがえた式
     const other = KS.find(([v]) => Math.abs(v * k - 1) < 1e-9 && v !== k)?.[1] ?? (k === 1 ? '2' : '{1|2}');
     const third = r.pick(KS.filter(([, t]) => t !== tex && t !== other))[1];
-    return pick('このグラフの式は？', [eq(tex, minus), eq(other, minus), eq(tex, !minus), eq(third, minus)], `原点を通る放物線で、点 $(${p}, ${n(q)})$ を通ります。$y = ax^2$ に入れると $${n(q)} = a × ${p}^2$ なので、$a = ${minus ? '−' : ''}${tex || 1}$ です。`, {
+    return pick('このグラフの式は？', [eq(tex, minus), eq(other, minus), eq(tex, !minus), eq(third, minus)], `$y = ax^2$ のグラフは、放物線という曲線です。点 $(${p}, ${n(q)})$ を通るので、$${n(q)} = a × ${p}^2$ から、$a = ${minus ? '−' : ''}${tex || 1}$ です。`, {
       fig: <Plane x={[-5, 5]} y={minus ? [-7, 2] : [-2, 7]} num={2} curves={[{ f: (x) => s * k * x * x, c: 'blue' }]} points={[{ at: [p, q] }]} label={`原点を通り、${minus ? '下' : '上'}に開いた放物線。点 (${p}, ${n(q)}) を通る`} />,
     });
   },
@@ -50,7 +50,7 @@ export default [
   (r) => {
     const [p, q] = r.some(2, 1, 5).sort((s, t) => s - t);
     const ball = r.pick([true, false]);
-    const a = ball ? r.int(1, 4) : r.signed(3);
+    const a = ball ? r.int(1, 3) : r.signed(3); // 転がる球は、どんなに急な坂でも 3.5x² m ほどまで
     const [y1, y2] = [a * p * p, a * q * q];
     const calc = `$(${n(y2)} − ${into(y1)}) ÷ (${q} − ${p}) = ${n(a * (p + q))}$`;
     return ball

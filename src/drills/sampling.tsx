@@ -27,7 +27,7 @@ const TOPICS: [string, [string, string][]][] = [
   ['1 日の勉強時間', [['3 年生だけから選ぶ', '3 年生だけでは、受験の勉強をする人にかたよります'], ['放課後に、自習室にいた人から選ぶ', '自習室にいた人だけでは、よく勉強する人にかたよります'], ['自分の友だちから選ぶ', '自分の友だちだけでは、全校のようすと合うとはかぎりません']]],
 ];
 /** 標本の平均のグラフ。[調べること, 単位, 全体の平均, 1 人分の散らばり] */
-const MEANS: [string, string, number, number][] = [['通学時間', '分', 20, 1], ['1 日の読書時間', '分', 25, 1.2], ['テストの点数', '点', 30, 1.4], ['ハンドボール投げの記録', 'm', 20, 0.9]];
+const MEANS: [string, string, number, number][] = [['通学時間', '分', 20, 1], ['1 日の読書時間', '分', 25, 1.2], ['テストの点数', '点', 30, 1.4], ['1 日に手伝いをする時間', '分', 20, 0.9]];
 
 export default [
   // 標本調査と全数調査
@@ -53,7 +53,7 @@ export default [
       v.push(some - v[0] - v[1] - v[2]);
       if (v[3] < 3 || v[3] > 19) continue;
       const i = r.int(0, 3);
-      return num(`全校 ${all} 人から ${some} 人を無作為に選び、${what}を 1 つずつ聞きました。全校で「${names[i]}」と答える人は、およそ何人？`, (all * v[i]) / some, `標本では、${some} 人のうち ${v[i]} 人です。全校でも同じ割合とみて、$${all} × ${fr(v[i], some)} = ${(all * v[i]) / some}$ 人です。`, { unit: '人', fig: <Bars data={names.map((s, k): [string, number] => [s, v[k]])} max={20} step={5} minor={1} unit="人" /> });
+      return num(`全校 ${all} 人から ${some} 人を無作為に選び、${what}を 1 つずつ聞きました。全校で「${names[i]}」と答える人は、およそ何人？`, (all * v[i]) / some, `標本 (選んだ ${some} 人) のうち、${v[i]} 人です。母集団 (全校) でも同じ割合とみて、$${all} × ${fr(v[i], some)} = ${(all * v[i]) / some}$ 人です。`, { unit: '人', fig: <Bars data={names.map((s, k): [string, number] => [s, v[k]])} max={20} step={5} minor={1} unit="人" /> });
     }
   },
   // 印を付けて、全体の数を見積もる

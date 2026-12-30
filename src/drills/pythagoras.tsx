@@ -13,7 +13,7 @@ export default [
   (r) => {
     const [p, q, c] = r.pick(TRIPLES);
     const [a, b] = r.shuffle([p, q]);
-    return num('直角三角形の、斜辺の長さは何 cm？', c, `斜辺 (直角の向かいの辺) の 2 乗は、残りの 2 辺の 2 乗の和です。$${a}^2 + ${b}^2 = ${a * a + b * b} = ${c}^2$ なので、${c} cm です。`, {
+    return num('直角三角形の、斜辺の長さは何 cm？', c, `斜辺 (直角の向かいの辺) の 2 乗は、残りの 2 辺の 2 乗の和です。これを、三平方の定理といいます。$${a}^2 + ${b}^2 = ${a * a + b * b} = ${c}^2$ なので、${c} cm です。`, {
       unit: 'cm',
       fig: <Geo box={[-a * 0.14, 0, a, b]} max={190} label={`直角をはさむ 2 辺が ${a} cm と ${b} cm の直角三角形。残りの斜辺の長さを求める`} items={[poly([O, [a, 0], [0, b]], { c: 'blue', fill: 'blue' }), right([a, 0], O, [0, b]), seg(O, [a, 0], { c: 'blue', name: `${a} cm` }), seg([0, b], O, { c: 'blue', name: `${b} cm`, gap: 10 }), seg([a, 0], [0, b], { c: 'red', name: '？' })]} />,
     });
@@ -33,7 +33,7 @@ export default [
     const [p, q, c] = r.pick(TRIPLES.slice(0, 7));
     const near = r.shuffle([[4, 5, 6], [2, 3, 4], [5, 6, 8], [6, 7, 9], [5, 11, 12], [7, 8, 10], [8, 9, 12], [6, 9, 11], [9, 10, 13], [8, 14, 16], [4, 6, 7], [10, 12, 15]]).slice(0, 3);
     const say = (v: number[]) => `${v[0]} cm、${v[1]} cm、${v[2]} cm`;
-    return pick('3 辺の長さが次のような三角形のうち、直角三角形は？', [say([p, q, c]), ...near.map(say)], `いちばん長い辺の 2 乗が、残りの 2 辺の 2 乗の和なら、直角三角形です。$${p}^2 + ${q}^2 = ${p * p + q * q} = ${c}^2$ で、ほかの 3 つは等しくなりません。`);
+    return pick('3 辺の長さが次のような三角形のうち、直角三角形は？', [say([p, q, c]), ...near.map(say)], `いちばん長い辺の 2 乗が、残りの 2 辺の 2 乗の和なら、直角三角形です (三平方の定理の逆)。$${p}^2 + ${q}^2 = ${p * p + q * q} = ${c}^2$ で、ほかの 3 つは等しくなりません。`);
   },
   // 2 点の間の距離
   (r) => {
@@ -56,7 +56,7 @@ export default [
     const at = (i: number, j: number, m: number): P2 => [i * a + j * b * 0.5, m * c + j * b * 0.36];
     const [w, h] = [a + b * 0.5, c + b * 0.36];
     const face = (...v: [number, number, number][]) => poly(v.map((p) => at(...p)), { c: 'blue' });
-    return num('直方体の、頂点 P と Q を結ぶ対角線の長さは何 cm？', d, `底の長方形の対角線の 2 乗は $${a}^2 + ${b}^2 = ${a * a + b * b}$ です。これと高さで直角三角形ができ、$${a * a + b * b} + ${c}^2 = ${d * d} = ${d}^2$ なので、${d} cm です。`, {
+    return num('直方体の、頂点 P と Q を結ぶ対角線の長さは何 cm？', d, `底の長方形の対角線の 2 乗は $${a}^2 + ${b}^2 = ${a * a + b * b}$ です。この対角線と高さで直角三角形ができ、$${a * a + b * b} + ${c}^2 = ${d * d} = ${d}^2$ なので、${d} cm です。`, {
       unit: 'cm',
       fig: <Geo box={[-Math.max(w, h) * 0.12, 0, w + Math.max(w, h) * 0.12, h]} max={220} label={`横 ${a} cm、奥行き ${b} cm、高さ ${c} cm の直方体。P は底の手前の左、Q は上の奥の右の頂点`} items={[
         seg(at(0, 0, 0), at(0, 1, 0), { c: 'blue', dash: true, w: 1.4 }), seg(at(0, 1, 0), at(1, 1, 0), { c: 'blue', dash: true, w: 1.4 }), seg(at(0, 1, 0), at(0, 1, 1), { c: 'blue', dash: true, w: 1.4 }), seg(at(0, 0, 0), at(1, 1, 0), { c: 'soft', dash: true, w: 1.4 }),
