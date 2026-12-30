@@ -15,7 +15,7 @@ export function Lift({ k }: { k: number }) {
     </>
   );
   return (
-    <Svg h={200} label={`上の数直線に 1 と 3、下の数直線に、それぞれを ${num(k)} 倍した ${num(k * A)} と ${num(k * B)}。${k < 0 ? '2 本の矢印は交わる' : k ? '2 本の矢印は交わらない' : '2 本の矢印は 0 に集まる'}`}>
+    <Svg h={200} label={`上の数直線に 1 と 3、下の数直線に、それぞれを ${num(k)} 倍した ${num(k * A)} と ${num(k * B)}。${k < 0 ? '2 本の点線は交わる' : k ? '2 本の点線は交わらない' : '2 本の点線は 0 に集まる'}`}>
       {line(TOP)}{line(LOW)}
       <Tx x={8} y={18} s="もとの数" at="start" size={13} c="soft" />
       <Tx x={8} y={LOW + 45} s={`${num(k)} 倍した数`} at="start" size={13} c="soft" />
