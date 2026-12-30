@@ -157,7 +157,7 @@ figcaption{color:var(--soft);font-size:14px;margin-top:6px}
 .q h2{font-size:24px}
 .q .fig{display:flex;flex-wrap:wrap;gap:4px;min-height:56px;align-items:center;margin:14px 0}
 .q form{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.q input{font:700 20px/1 inherit;font-family:inherit;width:7em;height:48px;padding:0 12px;border:2px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}
+.q input{font-family:inherit;font-size:20px;font-weight:700;line-height:1;width:7em;height:48px;padding:0 12px;border:2px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}
 .opts{display:grid;gap:10px;margin-top:14px}
 .opts button{text-align:left;padding:10px 16px;line-height:1.5}
 .res{margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
