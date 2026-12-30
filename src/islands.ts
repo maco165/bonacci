@@ -2,6 +2,7 @@
 import { island, loader } from './lib/island';
 import type { Drill as Makers } from './lib/drill';
 import type { Play as Moving } from './lib/play';
+import AskAiPart from './islands/AskAi';
 import DrillPart from './islands/Drill';
 import FourWaysPart from './islands/FourWays';
 import GlancePart from './islands/Glance';
@@ -17,6 +18,7 @@ import UnitMapPart from './islands/UnitMap';
 export const DRILLS = import.meta.glob<{ default: Makers }>('./drills/*.tsx', { eager: true });
 export const PLAYS = import.meta.glob<{ default: Moving }>('./plays/*.tsx', { eager: true });
 
+export const AskAi = island('AskAi', AskAiPart);
 export const Drill = loader('Drill', DrillPart, 'drills', DRILLS);
 export const FourWays = island('FourWays', FourWaysPart);
 export const Glance = island('Glance', GlancePart);

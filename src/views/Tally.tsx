@@ -68,7 +68,7 @@ export function TallyTheme() {
         <div class="in">
           <h2>解いて確かめる</h2>
           <p class="sub">1 つずつの合わせ方、刻み目の読み方、エジプトの数字の読み書き、0 が要る理由を、6 問で確かめます。</p>
-          <p class="acts"><A class="button main" to="practice/">6 問を解く</A><A class="button" to="practice/rewrite/">昔の数字の読み書きを練習する</A></p>
+          <p class="acts"><A class="button main" to="practice/tally/">6 問を解く</A><A class="button" to="practice/rewrite/">昔の数字の読み書きを練習する</A></p>
         </div>
       </section>
 

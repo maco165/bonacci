@@ -10,6 +10,8 @@ const { OPEN, READS } = await server.ssrLoadModule('/src/content/open.ts');
 const { DRILLS } = await server.ssrLoadModule('/src/islands.ts');
 const { isGraph, makeSet, seedOf } = await server.ssrLoadModule('/src/lib/drill.tsx');
 const { plane } = await server.ssrLoadModule('/src/lib/charts.tsx');
+const { asked: given, prompt, told } = await server.ssrLoadModule('/src/lib/ask.ts');
+const { fromOf } = await server.ssrLoadModule('/src/views/Unit.tsx');
 export const { needsOf, nextOf, UNIT } = await server.ssrLoadModule('/src/content/units.ts');
 await server.close();
 
@@ -72,8 +74,8 @@ async function roam(sets) {
   };
   for (let s = 0; s < sets; s++) {
     $('.q .go-on').click(); // ちがう数でもう一度
-    await until('1 問目', () => $('.q small')?.innerText.endsWith(' 1 問目'));
-    for (let i = 1; $('.q small'); i++) {
+    await until('1 問目', () => $('.q > small')?.innerText.endsWith(' 1 問目'));
+    for (let i = 1; $('.q > small'); i++) {
       check('問い');
       await look.guess();
       await until('答え合わせ', () => $('.q .go-next'));
@@ -124,7 +126,7 @@ for (const { id } of OPEN) {
   scene(`練習 ${id}`, { ...PHONE, shared: 'drills' }, async (page, ok, open) => {
     await open(`practice/${id}/`);
     for (const [i, q] of setOf(id).entries()) {
-      ok(`${i + 1} 問目`, await page.locator('.q small').first().innerText(), `5 問中 ${i + 1} 問目`);
+      ok(`${i + 1} 問目`, await page.locator('.q > small').first().innerText(), `5 問中 ${i + 1} 問目`);
       await solve(page, q);
       ok(`${i + 1} 問目の正しい答えが、正解になる`, await page.locator('.res b').first().innerText(), '正解です');
       await page.locator('.go-next').click();
@@ -281,14 +283,58 @@ if (typed) {
   });
 }
 
+scene('AI に聞く', {}, async (page, ok, open) => {
+  // コピーの成り行きを、どのブラウザーでも同じにする
+  await page.addInitScript(() => {
+    window.put = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { if (window.shut) throw new Error('使えない'); window.put.push(text); } } });
+  });
+  const [id, from] = ['area-triangle', fromOf(UNIT.get('area-triangle'))];
+  const set = setOf(id);
+  const links = page.locator('.ask a');
+  const words = () => links.evaluateAll((all) => all.map((a) => new URL(a.href).searchParams.get('q')));
+  const both = (text) => [text, text];
+  await open(`practice/${id}/`);
+  await page.locator('.ask a[href]').nth(1).waitFor(); // 行き先は、画面が動き出してから入る
+  ok('2 つの AI を、新しいタブで開く', await links.evaluateAll((all) => all.map((a) => [new URL(a.href).host, a.target, a.rel])), ['claude.ai', 'chatgpt.com'].map((host) => [host, '_blank', 'noopener noreferrer']));
+  ok('1 問目の、答えの無い文', await words(), both(prompt(given(from, set[0]))));
+  await page.locator('.q input').first().fill('0.5');
+  await page.getByRole('button', { name: '答える', exact: true }).click();
+  await page.locator('.go-next').waitFor();
+  ok('答えたあとは、自分の答えと正しい答えが入る', await words(), both(prompt(given(from, set[0]), told(set[0], [0.5], false))));
+  await page.locator('.go-next').click();
+  await asked(page);
+  ok('2 問目へ進むと、2 問目の文になる', await words(), both(prompt(given(from, set[1]))));
+
+  const copy = page.getByRole('button', { name: 'プロンプトをコピー' });
+  const status = page.locator('.ask [role=status]');
+  await copy.click();
+  await status.filter({ hasText: 'コピーしました' }).waitFor();
+  ok('コピーした文は、リンクの文と同じ', await page.evaluate(() => window.put), [(await words())[0]]);
+  await page.waitForFunction(() => !document.querySelector('.ask [role=status]').textContent);
+  await page.evaluate(() => { window.shut = true; document.execCommand = () => false; });
+  await copy.click();
+  ok('コピーできなければ、文を見せる', [await page.locator('.ask textarea').inputValue(), (await status.innerText()).startsWith('コピーできませんでした')], [(await words())[0], true]);
+
+  for (const q of set.slice(1)) { await solve(page, q); await page.locator('.go-next').click(); await asked(page); }
+  ok('結果の画面には出さない', await page.locator('.ask').count(), 0);
+  await page.getByRole('button', { name: 'ちがう数でもう一度' }).click();
+  await page.locator('.q > small').waitFor();
+  await page.evaluate(() => look.guess());
+  await page.locator('.go-next').click();
+  await asked(page);
+  const [text] = await words();
+  ok('ちがう数にすると、その図の文になる', [text.includes(await page.locator('.q .fig svg').first().getAttribute('aria-label')), text === prompt(given(from, set[1]))], [true, false]);
+});
+
 const graphed = OPEN.find(({ id }) => { const set = setOf(id); return set.some(isGraph) && !set.every(isGraph); });
 if (graphed) {
   scene('グラフの問題だけを解く', {}, async (page, ok, open) => {
     await open('practice/graphs/');
     await page.locator(`.grade[open], .grade:has([data-unit=${graphed.id}])`).last().evaluate((e) => (e.open = true));
     await page.locator(`[data-unit=${graphed.id}]`).click();
-    await page.locator('.q small', { hasText: 'グラフの問題' }).waitFor();
-    ok('見出し', await page.locator('.q small').first().innerText(), 'グラフの問題 5 問中 1 問目');
+    await page.locator('.q > small', { hasText: 'グラフの問題' }).waitFor();
+    ok('見出し', await page.locator('.q > small').first().innerText(), 'グラフの問題 5 問中 1 問目');
     ok('図が 5 問とも出る', await page.evaluate(async () => {
       let n = 0;
       const next = (test) => new Promise((done) => { const id = setInterval(() => test() && done(clearInterval(id)), 5); });
@@ -304,6 +350,6 @@ if (graphed) {
     ok('記録は付けない', await page.evaluate(() => localStorage.getItem('bonacci.v1')), null);
     await page.getByRole('button', { name: '全部の問題を解く' }).click();
     await asked(page);
-    ok('全部の問題に戻れる', await page.locator('.q small').first().innerText(), '5 問中 1 問目');
+    ok('全部の問題に戻れる', await page.locator('.q > small').first().innerText(), '5 問中 1 問目');
   });
 }

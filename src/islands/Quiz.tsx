@@ -1,19 +1,34 @@
 import type { TargetedEvent } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { prompt } from '../lib/ask';
 import { Egypt, Match, Signs, Tally } from '../lib/figures';
 import { A } from '../lib/link';
 import { sayEgypt, spell } from '../lib/notation';
 import { readNumber, SETS, type Fig, type Question, type SetId } from '../lib/quiz';
+import AskAi from './AskAi';
 
 const EMPTY = [0, 0, 0];
 
-function Figure({ fig }: { fig: Fig }) {
-  if (fig[0] === 'egypt') return <div class="fig" role="img" aria-label={`エジプトの数字の図: ${sayEgypt(fig[1])}`}><Egypt n={fig[1]} h={44} /></div>;
-  if (fig[0] === 'match') return <div class="fig" role="img" aria-label={`刻み目 ${fig[1]} 本のうち ${fig[2]} 本に羊がつながっていない図`}><Match all={fig[1]} left={fig[2]} /></div>;
-  return <div class="fig" role="img" aria-label={`刻み目の図: 5 本の束が ${Math.floor(fig[1] / 5)} つと、残り ${fig[1] % 5} 本`}><Tally n={fig[1]} width={230} height={60} grouped /></div>;
-}
+/** 図の説明。読み上げと、AI に渡す文に使う */
+const say = (fig: Fig) =>
+  fig[0] === 'egypt' ? `エジプトの数字の図: ${sayEgypt(fig[1])}`
+  : fig[0] === 'match' ? `刻み目 ${fig[1]} 本のうち ${fig[2]} 本に羊がつながっていない図`
+  : `刻み目の図: 5 本の束が ${Math.floor(fig[1] / 5)} つと、残り ${fig[1] % 5} 本`;
+const Figure = ({ fig }: { fig: Fig }) => (
+  <div class="fig" role="img" aria-label={say(fig)}>
+    {fig[0] === 'egypt' ? <Egypt n={fig[1]} h={44} /> : fig[0] === 'match' ? <Match all={fig[1]} left={fig[2]} /> : <Tally n={fig[1]} width={230} height={60} grouped />}
+  </div>
+);
 
-const answerOf = (x: Question) => (x.type === 'pick' ? x.opts[x.ans] : x.type === 'num' ? `${x.ans}${x.unit && ` ${x.unit}`}` : spell(x.ans));
+/** 答えを文にする。v は、選んだ番号か、入れた数か、並べた記号の数 */
+const write = (x: Question, v: number | number[]) => (x.type === 'pick' ? x.opts[v as number] : x.type === 'num' ? `${v}${x.unit && ` ${x.unit}`}` : spell(v as number[]));
+/** AI に貼る文。mine は、答えたあとの、自分の答え */
+export const wordsOf = (x: Question, mine: string, result: boolean | null) => prompt({
+  from: '数の歴史の「数の始まり」',
+  ask: x.q,
+  fig: x.type === 'num' ? `図の説明: ${say(x.fig)}` : undefined,
+  form: x.type === 'pick' ? `選択肢:\n${x.opts.map((o) => `- ${o}`).join('\n')}` : x.type === 'num' ? `答えの形: 数${x.unit && ` (${x.unit})`}` : '答えの形: 100・10・1 のエジプトの記号を、いくつずつ並べるか',
+}, result === null ? undefined : { mine, ok: result, right: write(x, x.ans), why: x.why });
 
 export default function Quiz({ set }: { set: SetId }) {
   const quiz = SETS[set];
@@ -21,6 +36,7 @@ export default function Quiz({ set }: { set: SetId }) {
   const [right, setRight] = useState(0);
   const [result, setResult] = useState<boolean | null>(null);
   const [built, setBuilt] = useState(EMPTY);
+  const [mine, setMine] = useState('');
   const [hint, setHint] = useState('');
   const box = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
@@ -30,9 +46,10 @@ export default function Quiz({ set }: { set: SetId }) {
     if (moved.current) box.current!.querySelector<HTMLElement>(result === null ? 'h3' : '.next')?.focus({ preventScroll: true });
   }, [at, result]);
 
-  const mark = (ok: boolean) => {
+  const mark = (ok: boolean, v: number | number[]) => {
     moved.current = true;
     setHint('');
+    setMine(write(quiz[at], v));
     if (ok) setRight(right + 1);
     setResult(ok);
   };
@@ -62,11 +79,11 @@ export default function Quiz({ set }: { set: SetId }) {
   const submit = (e: TargetedEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (done) return;
-    if (x.type === 'build') return mark(built.every((k, i) => k === x.ans[i]));
+    if (x.type === 'build') return mark(built.every((k, i) => k === x.ans[i]), built);
     // この部品が動き出す前に打たれた答えも読めるように、欄の中の字をそのまま読む
     const v = readNumber(e.currentTarget.querySelector('input')!.value);
     if (v === null) return setHint('数字で入れてください。');
-    mark(v === x.ans);
+    mark(v === x.ans, v);
   };
 
   return (
@@ -76,7 +93,7 @@ export default function Quiz({ set }: { set: SetId }) {
       {x.type === 'num' && <Figure fig={x.fig} />}
       {x.type === 'pick' && (
         <div class="opts">
-          {x.opts.map((o, i) => <button key={o} disabled={done} onClick={() => mark(i === x.ans)}>{o}</button>)}
+          {x.opts.map((o, i) => <button key={o} disabled={done} onClick={() => mark(i === x.ans, i)}>{o}</button>)}
         </div>
       )}
       {x.type === 'build' && (
@@ -102,12 +119,13 @@ export default function Quiz({ set }: { set: SetId }) {
         {hint && <p class="res">{hint}</p>}
         {done && (
           <div class="res">
-            <b class={result ? 'y' : 'n'}>{result ? '正解です' : `答えは ${answerOf(x)} です`}</b>
+            <b class={result ? 'y' : 'n'}>{result ? '正解です' : `答えは ${write(x, x.ans)} です`}</b>
             <p>{x.why}</p>
             <div class="acts"><button class="go-on next" onClick={() => go(at + 1)}>{at + 1 < quiz.length ? '次の問題へ' : '結果を見る'}</button></div>
           </div>
         )}
       </div>
+      <AskAi text={wordsOf(x, mine, result)} lead={done ? 'もっと詳しく聞く' : 'AI にヒントを聞く'} />
     </div>
   );
 }

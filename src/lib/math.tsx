@@ -188,22 +188,25 @@ const DOWN = pairs('0123456789+−=()aehijklmnoprstuvx', '₀₁₂₃₄₅₆�
 const tiny = (s: string, to: Record<string, string>, mark: string) => { const t = s.replaceAll(' ', ''); return [...t].every((c) => c in to) ? [...t].map((c) => to[c]).join('') : mark + ([...t].length > 1 ? `(${t})` : t); };
 /** 1 行に続けて書くとき、かっこが要るか。(x + 1)/2 を x + 1/2 と、√(x + 1) を √x + 1 と書くと、ちがう式になる */
 export const wraps = (nodes: Node[], root?: boolean) => { const s = flat(nodes); return root ? s.length > 1 && !/^\d+$/.test(s) : / /.test(s); };
-/** 式を、ふつうの文字だけで書く。ページの題や説明に使う */
-const flat = (nodes: Node[]): string =>
-  nodes
+/** 式を、ふつうの文字だけで書く。over を付けると、ベクトルの矢印と上の線も残す */
+const flat = (nodes: Node[], over = false): string => {
+  const go = (a: Node[]) => flat(a, over);
+  return nodes
     .map((n, i) => {
       switch (n.t) {
         case 'text': case 'var': case 'fn': return n.s;
-        case 'group': return flat(n.a);
-        case 'frac': { const [a, b] = [n.a, n.b].map((side) => (wraps(side) ? `(${flat(side)})` : flat(side))); return `${mixed(nodes, i) ? 'と' : ''}${a}/${b}`; }
-        case 'root': return wraps(n.a, true) ? `√(${flat(n.a)})` : `√${flat(n.a)}`;
-        case 'vec': case 'bar': return flat(n.a);
-        case 'paren': return n.open + flat(n.a) + n.close;
-        case 'script': return (n.down ? tiny(flat(n.down), DOWN, '_') : '') + (n.up ? tiny(flat(n.up), UP, '^') : '');
-        case 'matrix': return `(${n.rows.map((row) => row.map(flat).join(' ')).join('; ')})`;
+        case 'group': return go(n.a);
+        case 'frac': { const [a, b] = [n.a, n.b].map((side) => (wraps(side) ? `(${go(side)})` : go(side))); return `${mixed(nodes, i) ? 'と' : ''}${a}/${b}`; }
+        case 'root': return wraps(n.a, true) ? `√(${go(n.a)})` : `√${go(n.a)}`;
+        case 'vec': return go(n.a) + (over ? '\u20d7' : '');
+        case 'bar': { const s = go(n.a); return !over ? s : s.length > 1 ? `\\overline{${s}}` : `${s}\u0304`; }
+        case 'paren': return n.open + go(n.a) + n.close;
+        case 'script': return (n.down ? tiny(go(n.down), DOWN, '_') : '') + (n.up ? tiny(go(n.up), UP, '^') : '');
+        case 'matrix': return `(${n.rows.map((row) => row.map(go).join(' ')).join('; ')})`;
       }
     })
     .join('');
+};
 
 const simple = (nodes: Node[]): boolean => nodes.every((n) => n.t === 'text' || n.t === 'var' || n.t === 'fn' || (n.t === 'paren' && simple(n.a)) || (n.t === 'group' && simple(n.a)));
 
@@ -243,9 +246,12 @@ export function T({ s }: { s: string }): ComponentChildren {
   return <>{out}</>;
 }
 
+const strip = (s: string, over: boolean): string =>
+  s.replace(MARK, (_, math, bold, reading, id, label) => (math ? flat(parse(math), over) : bold ? strip(bold, over) : id ? strip(label ?? (reading ? names.reading(id) : names.unit(id)), over) : ''));
 /** 印を取って、ふつうの文字だけにする */
-export const plain = (s: string): string =>
-  s.replace(MARK, (_, math, bold, reading, id, label) => (math ? flat(parse(math)) : bold ? plain(bold) : id ? plain(label ?? (reading ? names.reading(id) : names.unit(id))) : ''));
+export const plain = (s: string): string => strip(s, false);
+/** 1 行の文に打つ形にする。ベクトルの矢印と上の線も残す (落とすと、$~a$ と $a$ が同じ字になる) */
+export const typed = (s: string): string => strip(s, true);
 /** 図の説明 (aria-label) に使う、読み上げの文 */
 export const spoken = (s: string): string => plain(s.replace(/\$([^$]+)\$/g, (_, math) => say(parse(math))));
 

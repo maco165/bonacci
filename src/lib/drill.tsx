@@ -17,6 +17,9 @@ export type Look = Base & { t: 'look'; opts: VNode[]; ans: number };
 export type Plot = Base & { t: 'plot'; x: P2; y: P2; need: number; on: (x: number, y: number) => boolean; show: Curve[]; zero?: boolean };
 export type Rods = Base & { t: 'rods'; names: string[]; ans: number[]; max: number; step: number; unit?: string; line?: boolean };
 export type Q = Num | Frac | Pick | Look | Plot | Rods;
+type Hide<T> = T extends unknown ? Omit<T, 'ans' | 'why' | 'on' | 'show'> : never;
+/** 答えと解き方の無い問題。答える前に人や AI に見せる文は、これから作る */
+export type Hidden = Hide<Q>;
 /** 問題を 1 つ作る。呼ぶたびに、ちがう数にする */
 export type Maker = (r: Rand) => Q;
 export type Drill = Maker[];
@@ -171,18 +174,27 @@ const joined = (parts: [string, string?][], ans: number[]) => {
     return `${i ? (a ? '、' : ' ') : ''}${`${a} ${glued && /^−?1$/.test(v) ? v.replace('1', '') : v}${glued ? '' : ' '}${b}`.trim()}`;
   }).join('');
 };
-/** 点を打つ問題で、正解の点が need 個だけのとき、その座標。ほかにもあるなら、線で見せる */
-const spots = (q: Plot) => {
-  const all = range(Math.ceil(q.x[0]), q.x[1]).flatMap((x) => range(Math.ceil(q.y[0]), q.y[1]).filter((y) => q.on(x, y)).map((y) => `$(${show(x)}, ${show(y)})$`));
-  return all.length === q.need ? all.join('、') : '赤い線のとおり';
+const dots = (at: P2[]) => at.map(([x, y]) => `$(${show(x)}, ${show(y)})$`).join('、');
+/** 点を打つ問題で、正解の点が need 個だけのとき、その座標。ほかにもあれば undefined */
+export const spots = (q: Plot) => {
+  const all = range(Math.ceil(q.x[0]), q.x[1]).flatMap((x) => range(Math.ceil(q.y[0]), q.y[1]).filter((y) => q.on(x, y)).map((y): P2 => [x, y]));
+  return all.length === q.need ? dots(all) : undefined;
 };
 /** 数に単位を付ける */
 const sized = (v: number, unit?: string) => `${show(v)}${unit ? `${unit === '%' ? '' : ' '}${unit}` : ''}`;
-/** 答えを、文に出す形にする */
-export const answer = (q: Q): string =>
-  q.t === 'num' ? (q.parts ? joined(q.parts, q.ans) : sized(q.ans[0], q.unit))
-  : q.t === 'frac' ? `$${q.ans[0] < 0 ? '−' : ''}{${Math.abs(q.ans[0])}|${q.ans[1]}}$`
-  : q.t === 'pick' ? q.opts[q.ans]
-  : q.t === 'look' ? `${'①②③④⑤⑥'[q.ans]}`
-  : q.t === 'rods' ? q.names.map((name, i) => `${name} ${sized(q.ans[i], q.unit)}`).join('、')
-  : spots(q);
+/** 図から選ぶ問題の、選択肢の印 */
+export const RINGS = '①②③④⑤⑥';
+/** 入れた答え。選ぶ問題は選んだ番号だけ、点を打つ問題は打った点、ほかは欄や棒の順の数 */
+export type Got = number[] | P2[];
+/** 入れた答えを、文に出す形にする */
+export const written = (q: Hidden, got: Got): string => {
+  if (q.t === 'plot') return dots(got as P2[]);
+  const v = got as number[];
+  return q.t === 'num' ? (q.parts ? joined(q.parts, v) : sized(v[0], q.unit))
+    : q.t === 'frac' ? `$${v[0] < 0 ? '−' : ''}{${show(Math.abs(v[0]))}|${show(v[1])}}$`
+    : q.t === 'pick' ? q.opts[v[0]]
+    : q.t === 'look' ? RINGS[v[0]]
+    : q.names.map((name, i) => `${name} ${sized(v[i], q.unit)}`).join('、');
+};
+/** 正しい答えを、文に出す形にする */
+export const answer = (q: Q): string => (q.t === 'plot' ? spots(q) ?? '赤い線のとおり' : written(q, [q.ans].flat()));

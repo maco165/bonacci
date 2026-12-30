@@ -1,7 +1,7 @@
 import { renderToString } from 'preact-render-to-string';
 import { expect, test } from 'vitest';
 import { UNITS } from '../src/content/units';
-import { M, parse, plain, spoken, T } from '../src/lib/math';
+import { M, parse, plain, spoken, T, typed } from '../src/lib/math';
 import { Svg, Tx } from '../src/lib/svg';
 
 const html = (s: string) => renderToString(<T s={s} />);
@@ -18,6 +18,8 @@ test('式を、ふつうの文字にする', () => {
   expect(plain('$∫_0^2 3x^2 dx$')).toBe('∫₀² 3x² dx');
   expect(plain('$2^{x + 1}$, $lim_{x→0} {sin x|x}$')).toBe('2^(x+1), lim_(x→0) (sin x)/x');
   expect(plain('$~a + ~{AB}$')).toBe('a + AB');
+  // AI に渡す文では、矢印と上の線を落とさない
+  expect(typed('$|~a| = {~a · ~b|2}$, $¯z$, $¯{A ∪ B}$, $x^2$')).toBe('|a\u20d7| = (a\u20d7 · b\u20d7)/2, z\u0304, \\overline{A ∪ B}, x²');
   expect(plain('**強く** [^zero]')).toBe('強く ');
   // 帯分数は、11/4 に読めないように分ける
   expect(plain('$1{1|4} + 2{3|4}$')).toBe('1と1/4 + 2と3/4');

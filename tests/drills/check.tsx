@@ -106,7 +106,7 @@ export const checkDrills = (school: string) => describe.each(DRILLS.filter(([id]
     if (only.length) expect(makeSet(only, 3, 40).filter((q) => !isGraph(q)).map((q) => q.ask)).toEqual([]);
   });
   it('最初の画面が描ける。20 問でも、同じ問題は続かない', () => {
-    const html = renderToString(<DrillPart unit={id} name="単元" data={drill} next={[]} />);
+    const html = renderToString(<DrillPart unit={id} from="小学 1 年の算数" name="単元" data={drill} next={[]} />);
     expect(html).toContain('5 問中 1 問目');
     const set = makeSet(drill, 5, 20);
     expect(set.length).toBe(20);

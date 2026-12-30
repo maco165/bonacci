@@ -19,4 +19,8 @@ export const FieldIcon = ({ field }: { field: FieldId }) => (
 export const Done = () => <span class="ok"><Icon><path d="M2.500 8.500L6.500 12.500L13.500 4" stroke-width="2.600" /></Icon><span class="vh">できた</span></span>;
 export const Sliders = () => <Icon size={20}><path d="M1.500 4.500h6M12.500 4.500h2M1.500 11.500h2M8.500 11.500h6" /><circle cx="10" cy="4.500" r="2.200" /><circle cx="6" cy="11.500" r="2.200" /></Icon>;
 export const Code = () => <Icon size={20}><path d="M5 4L1.500 8L5 12M11 4L14.500 8L11 12M9.300 2.500L6.700 13.500" stroke-width="1.700" /></Icon>;
+/** AI に聞く */
+export const Chat = () => <Icon><path d="M2 3h12v8H8l-3.500 3v-3H2z" stroke-width="1.700" /></Icon>;
+/** コピーする */
+export const Copy = () => <Icon><path d="M6 5.500h7.500v8.500H6zM10.500 5.500V2H2.500v9H6" stroke-width="1.700" /></Icon>;
 export const Out = () => <Icon size={12}><path d="M5 2.500H2.500v11h11V11M9 2h5v5M14 2L7.500 8.500" stroke-width="1.700" /></Icon>;

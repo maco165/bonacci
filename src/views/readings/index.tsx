@@ -1,13 +1,15 @@
 import { SCHOOLS } from '../../content/curriculum';
 import { DOCS, READS, titleOf, unitsOf } from '../../content/open';
 import { UNITS } from '../../content/units';
-import { Play } from '../../islands';
+import { AskAi, Play } from '../../islands';
+import { afterReading } from '../../lib/ask';
 import { A, Words } from '../../lib/link';
-import { T } from '../../lib/math';
+import { T, typed } from '../../lib/math';
 import { phrase } from '../../lib/phrase';
 import { Blocks } from '../../lib/reading';
+import { SITE } from '../../site';
 import { Title } from '../parts';
-import { gradeOf, UnitLink } from '../Unit';
+import { fromOf, gradeOf, UnitLink } from '../Unit';
 import { READINGS } from './older';
 
 /** 学校ごとの読み物。単元の順に並べる */
@@ -52,6 +54,7 @@ export const docPage = (id: string) => () => {
       <div class="band near prose">
         <Play file={id} />
         <Blocks body={doc.body} />
+        <AskAi lead="まだ分からなければ AI に聞く" text={afterReading(`${fromOf(unitsOf(id)[0])}の読み物`, typed(titleOf(id)), typed(doc.lead), `${SITE.origin}${SITE.base}readings/${id}/`)} />
         <section class="do">
           <h2>解いて確かめる</h2>
           <ul>{unitsOf(id).map((u) => <li key={u.id}><small>{gradeOf(u)!.name}</small><UnitLink unit={u} /></li>)}</ul>

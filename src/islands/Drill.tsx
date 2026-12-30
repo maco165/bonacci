@@ -1,11 +1,13 @@
 import type { TargetedEvent, VNode } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { asked, prompt, told } from '../lib/ask';
 import { plane, Plane, type P2 } from '../lib/charts';
-import { answer, graphsOf, judge, makeSet, seedOf, type Drill as Makers, type Plot, type Q, type Rods } from '../lib/drill';
+import { answer, graphsOf, judge, makeSet, readNumber, RINGS, seedOf, type Drill as Makers, type Got, type Plot, type Q, type Rods } from '../lib/drill';
 import { useHref } from '../lib/link';
 import { plain, spoken, T } from '../lib/math';
 import { addResult, load, PASS, save, stamp, today } from '../lib/store';
 import { C, num, r1, range, Svg, Tx } from '../lib/svg';
+import AskAi from './AskAi';
 
 /** 答えの線は、赤で見せる */
 const red = (show: Plot['show']) => show.map((c) => ({ c: 'red' as const, ...c }));
@@ -118,16 +120,17 @@ const nameOf = (parts: [string, string?][], i: number) => {
   return words.join('') ? spoken(words.join(' □ ')).trim() : `${i + 1} つ目の答え`;
 };
 
-type Props = { unit: string; name: string; data: Makers; read?: { to: string; ask: string }; next: { to: string; name: string }[] };
+/** from は、AI に渡す文の始まり。「小学 5 年の算数「面積」」 */
+type Props = { unit: string; name: string; from: string; data: Makers; read?: { to: string; ask: string }; next: { to: string; name: string }[] };
 
-export default function Drill({ unit, name, data, read, next }: Props) {
+export default function Drill({ unit, name, from, data, read, next }: Props) {
   const href = useHref();
   const [graph, setGraph] = useState(false);
   const [set, setSet] = useState<Q[]>(() => makeSet(data, seedOf(unit), 5));
   const [at, setAt] = useState(0);
   const [results, setResults] = useState<boolean[]>([]);
   const [hint, setHint] = useState('');
-  const [chose, setChose] = useState(-1); // 選択肢で押したもの
+  const [got, setGot] = useState<Got>([]); // 答え合わせをした、自分の答え
   const [dots, setDots] = useState<P2[]>([]);
   const [tall, setTall] = useState<number[]>([]);
   const [kept, setKept] = useState(true); // 記録を残せたか
@@ -138,6 +141,7 @@ export default function Drill({ unit, name, data, read, next }: Props) {
   const q = set[at] as Q | undefined;
   const done = results.length > at;
   const right = results.filter(Boolean).length;
+  const words = useMemo(() => (q ? prompt(asked(from, q), done ? told(q, got, results[at]) : undefined) : ''), [q, done]);
 
   const start = (only: boolean, seed = Math.floor(Math.random() * 2 ** 31)) => {
     const makers = only ? graphsOf(data) : data;
@@ -168,10 +172,10 @@ export default function Drill({ unit, name, data, read, next }: Props) {
     else if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' });
   }, [at, done, set]);
 
-  const mark = (ok: boolean, i = -1) => {
+  const mark = (ok: boolean, mine: Got) => {
     moved.current = true;
     setHint('');
-    setChose(i);
+    setGot(mine);
     setResults([...results, ok]);
   };
   const go = () => {
@@ -219,14 +223,15 @@ export default function Drill({ unit, name, data, read, next }: Props) {
   const submit = (e: TargetedEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (done) return;
-    if (q.t === 'plot') return dots.length < q.need ? setHint(`点を ${q.need} つ打ってください。`) : mark(dots.every(([x, y]) => q.on(x, y)));
+    if (q.t === 'plot') return dots.length < q.need ? setHint(`点を ${q.need} つ打ってください。`) : mark(dots.every(([x, y]) => q.on(x, y)), dots);
     if (q.t === 'rods' && !tall.length) return setHint(`${q.line ? '点' : '棒'}の高さを合わせてください。`);
-    if (q.t === 'rods') return mark(heights(q, tall).every((v, i) => Math.abs(v - q.ans[i]) < 1e-9));
+    if (q.t === 'rods') return mark(tall.every((v, i) => Math.abs(v - q.ans[i]) < 1e-9), tall);
     if (q.t !== 'num' && q.t !== 'frac') return;
     // この部品が動き出す前に打たれた答えも読めるように、欄の中の字をそのまま読む
-    const got = judge(q, [...e.currentTarget.querySelectorAll('input')].map((el) => el.value));
-    if (typeof got === 'string') setHint(got);
-    else mark(got);
+    const typed = [...e.currentTarget.querySelectorAll('input')].map((el) => el.value);
+    const ok = judge(q, typed);
+    if (typeof ok === 'string') setHint(ok);
+    else mark(ok, typed.map((s) => readNumber(s)!));
   };
   const flip = (e: Event) => {
     const input = (e.currentTarget as HTMLElement).parentElement!.querySelector('input')!;
@@ -234,7 +239,7 @@ export default function Drill({ unit, name, data, read, next }: Props) {
     input.focus();
   };
   /** 答えたあとの選択肢の色。正解と、まちがえて押したもの */
-  const look = (i: number, ans: number) => (!done ? undefined : i === ans ? 'hit' : i === chose ? 'miss' : undefined);
+  const look = (i: number, ans: number) => (!done ? undefined : i === ans ? 'hit' : i === got[0] ? 'miss' : undefined);
   const field = (i: number, label: string) => (
     <span class="field">
       {(q.t === 'num' || q.t === 'frac') && q.neg && <button type="button" class="minus" disabled={done} aria-label="符号を変える" onClick={flip}>±</button>}
@@ -248,10 +253,10 @@ export default function Drill({ unit, name, data, read, next }: Props) {
       <h2 tabIndex={-1} class={plain(q.ask).length > 42 ? 'long' : undefined}><T s={q.ask} /></h2>
       {q.fig && <div class="fig">{q.fig}</div>}
       {q.t === 'pick' && (
-        <div class={q.opts.every((o) => plain(o).length < 15) ? 'opts short' : 'opts'}>{q.opts.map((o, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} onClick={() => mark(i === q.ans, i)}><T s={o} /></button>)}</div>
+        <div class={q.opts.every((o) => plain(o).length < 15) ? 'opts short' : 'opts'}>{q.opts.map((o, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} onClick={() => mark(i === q.ans, [i])}><T s={o} /></button>)}</div>
       )}
       {q.t === 'look' && (
-        <div class="looks">{q.opts.map((o: VNode, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} onClick={() => mark(i === q.ans, i)}><span>{'①②③④⑤⑥'[i]}</span>{o}</button>)}</div>
+        <div class="looks">{q.opts.map((o: VNode, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} onClick={() => mark(i === q.ans, [i])}><span>{RINGS[i]}</span>{o}</button>)}</div>
       )}
       {q.t === 'plot' && <PlotPad q={q} dots={dots} done={done} onDots={(change) => { setDots(change); setHint(''); }} />}
       {q.t === 'rods' && <RodPad q={q} tall={heights(q, tall)} done={done} onTall={(change) => { setTall((now) => change(heights(q, now))); setHint(''); }} />}
@@ -274,6 +279,7 @@ export default function Drill({ unit, name, data, read, next }: Props) {
           </div>
         )}
       </div>
+      <AskAi text={words} lead={done ? 'もっと詳しく聞く' : 'AI にヒントを聞く'} />
     </div>
   );
 }

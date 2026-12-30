@@ -8,7 +8,7 @@ import { GRADES } from '../src/content/curriculum';
 import { DOCS, isOpen, OLDER, OPEN, titleOf, unitsOf } from '../src/content/open';
 import { UNITS } from '../src/content/units';
 import { DRILLS } from '../src/islands';
-import { plain as words } from '../src/lib/math';
+import { plain as words, typed } from '../src/lib/math';
 import { NOT_FOUND, PAGES } from '../src/pages';
 import { render, sitemap } from '../src/render';
 import { MENU, SITE } from '../src/site';
@@ -76,6 +76,18 @@ describe.each(PAGES.map((p) => [p.path || '(ホーム)', p] as const))('%s', (_,
     for (const [tag] of doc.matchAll(/<svg[^>]*>/g)) expect(tag).toMatch(/aria-hidden="true"|role="img" aria-label="[^"]+"/);
     for (const [tag] of doc.matchAll(/<[^>]*role="img"[^>]*>/g)) expect(tag).toMatch(/aria-label="[^"]+"/);
   });
+  it('AI に渡す文は、このページのもの。長いリンクは、HTML に入れない', () => {
+    expect(doc).not.toMatch(/claude\.ai|chatgpt\.com/);
+    const props = [...doc.matchAll(/data-island="AskAi" data-props="([^"]+)"/g)].map((m) => JSON.parse(m[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>')) as { text: string });
+    expect(props.length).toBe(/^readings\/./.test(page.path) ? 1 : 0);
+    for (const { text } of props) {
+      expect(text).toContain(`\n読んだページ: ${here}\n`);
+      const older = READINGS.find((r) => r.path === page.path);
+      expect(text).toContain(`\n題: ${older ? older.name.replaceAll('|', '') : typed(titleOf(page.path.split('/')[1]))}\n`);
+      expect(text).not.toMatch(/\$|\*\*|\[\[|\[\^/);
+      expect(text.length).toBeLessThanOrEqual(1500);
+    }
+  });
   it('出典の番号と一覧が合う', () => {
     const cited = new Set([...doc.matchAll(/href="#s(\d+)"/g)].map((m) => Number(m[1])));
     const listed = ids(doc).filter((id) => /^s\d+$/.test(id)).map((id) => Number(id.slice(1)));
@@ -99,6 +111,11 @@ describe('サイト全体', () => {
       expect(Object.keys(html), n).toContain(path);
       if (hash) expect(ids(html[path]), n).toContain(hash);
     }
+  });
+  it('「6 問を解く」を押すと、6 問のページが開く', () => {
+    const wrong = Object.entries(html).flatMap(([path, doc]) => [...doc.matchAll(/<a [^>]*?href="([^"]+)"[^>]*>(\d+) 問を解く<\/a>/g)].map(([, href, n]) => ({ path, n, to: new URL(href, SITE.origin + SITE.base + path).pathname.slice(SITE.base.length) })))
+      .filter(({ to, n }) => !plain(html[to]).includes(`${n} 問中 1 問目`));
+    expect(wrong).toEqual([]);
   });
   it('使っていない出典が無い', () => {
     const all = Object.values(html).join('');
