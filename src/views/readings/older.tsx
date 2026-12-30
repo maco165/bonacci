@@ -1,6 +1,9 @@
 import type { ComponentChildren, ComponentType } from 'preact';
 import { GRADES } from '../../content/curriculum';
 import { isOpen, unitsOf } from '../../content/open';
+import { AskAi } from '../../islands';
+import { afterReading } from '../../lib/ask';
+import { SITE } from '../../site';
 import { Clock60, TenHours } from './Clock60';
 import { Fibonacci } from './Fibonacci';
 import { Reading } from './Reading';
@@ -45,5 +48,5 @@ export const READINGS: Item[] = [
 /** この読み物で分かる単元の練習にも、つなげる */
 export const readingPage = ({ path, name, lead, Body, next }: Item) => () => {
   const drills = unitsOf(path.split('/')[1]).filter((u) => isOpen(u.id));
-  return <Reading name={name} lead={lead} next={[...next, ...drills.map((u): [string, string] => [`practice/${u.id}/`, `${GRADES.find((g) => g.id === u.grade)!.name}「${u.name}」を解く`])]}><Body /></Reading>;
+  return <Reading name={name} lead={lead} next={[...next, ...drills.map((u): [string, string] => [`practice/${u.id}/`, `${GRADES.find((g) => g.id === u.grade)!.name}「${u.name}」を解く`])]}><Body /><AskAi lead="まだ分からなければ AI に聞く" text={afterReading('数の歴史の読み物', name.replaceAll('|', ''), lead, SITE.origin + SITE.base + path)} /></Reading>;
 };

@@ -6,11 +6,13 @@ import { Drill, DRILLS } from '../islands';
 import { graphsOf } from '../lib/drill';
 import { Done, FieldIcon } from '../lib/icons';
 import { A } from '../lib/link';
-import { T } from '../lib/math';
+import { T, typed } from '../lib/math';
 import { phrase } from '../lib/phrase';
 import { READINGS } from './readings/older';
 
 export const gradeOf = (u: Unit) => GRADES.find((g) => g.id === u.grade);
+/** AI に渡す文の始まり。「小学 5 年の算数「面積」」「高校の数学 I「三角比」」 */
+export const fromOf = (u: Unit) => { const { name, school } = gradeOf(u)!; return `${school === '高校' ? `高校の${name}` : `${name}の${school === '小学校' ? '算数' : '数学'}`}「${typed(u.name)}」`; };
 /** グラフを読む・選ぶ・かく問題があるか */
 export const hasGraph = (u: Unit) => graphsOf(DRILLS[`./drills/${u.id}.tsx`].default).length > 0;
 
@@ -73,7 +75,7 @@ export const unitPage = (unit: Unit) => () => {
       <section class="title band quiz">
         <div class="in">
           <div><p class="where"><A to={`themes/#${unit.id}`}>{gradeOf(unit)!.name}</A>・{FIELDS[unit.field]}</p><h1><T s={phrase(unit.name)} /></h1></div>
-          <Drill file={unit.id} unit={unit.id} name={unit.name} read={{ to: `readings/${reads[0]}/`, ask: titleOf(reads[0]) }} next={go} />
+          <Drill file={unit.id} unit={unit.id} name={unit.name} from={fromOf(unit)} read={{ to: `readings/${reads[0]}/`, ask: titleOf(reads[0]) }} next={go} />
           <noscript><p class="q">問題を解くには、ブラウザーの設定で JavaScript を使えるようにしてください。読み物は、このままで読めます。</p></noscript>
         </div>
       </section>

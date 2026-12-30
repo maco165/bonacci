@@ -10,6 +10,8 @@ const { OPEN, READS } = await server.ssrLoadModule('/src/content/open.ts');
 const { DRILLS } = await server.ssrLoadModule('/src/islands.ts');
 const { isGraph, makeSet, seedOf } = await server.ssrLoadModule('/src/lib/drill.tsx');
 const { plane } = await server.ssrLoadModule('/src/lib/charts.tsx');
+const { asked: given, prompt, told } = await server.ssrLoadModule('/src/lib/ask.ts');
+const { fromOf } = await server.ssrLoadModule('/src/views/Unit.tsx');
 export const { needsOf, nextOf, UNIT } = await server.ssrLoadModule('/src/content/units.ts');
 await server.close();
 
@@ -280,6 +282,49 @@ if (typed) {
     ok('打っていた問題のまま、答え合わせをする', [await ask(), await field.inputValue()], [was, '123']);
   });
 }
+
+scene('AI に聞く', {}, async (page, ok, open) => {
+  // コピーの成り行きを、どのブラウザーでも同じにする
+  await page.addInitScript(() => {
+    window.put = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { if (window.shut) throw new Error('使えない'); window.put.push(text); } } });
+  });
+  const [id, from] = ['area-triangle', fromOf(UNIT.get('area-triangle'))];
+  const set = setOf(id);
+  const links = page.locator('.ask a');
+  const words = () => links.evaluateAll((all) => all.map((a) => new URL(a.href).searchParams.get('q')));
+  const both = (text) => [text, text];
+  await open(`practice/${id}/`);
+  ok('2 つの AI を、新しいタブで開く', await links.evaluateAll((all) => all.map((a) => [new URL(a.href).host, a.target, a.rel])), ['claude.ai', 'chatgpt.com'].map((host) => [host, '_blank', 'noopener noreferrer']));
+  ok('1 問目の、答えの無い文', await words(), both(prompt(given(from, set[0]))));
+  await page.locator('.q input').first().fill('0.5');
+  await page.getByRole('button', { name: '答える', exact: true }).click();
+  await page.locator('.go-next').waitFor();
+  ok('答えたあとは、自分の答えと正しい答えが入る', await words(), both(prompt(given(from, set[0]), told(set[0], [0.5], false))));
+  await page.locator('.go-next').click();
+  await asked(page);
+  ok('2 問目へ進むと、2 問目の文になる', await words(), both(prompt(given(from, set[1]))));
+
+  const copy = page.getByRole('button', { name: 'プロンプトをコピー' });
+  const status = page.locator('.ask [role=status]');
+  await copy.click();
+  await status.filter({ hasText: 'コピーしました' }).waitFor();
+  ok('コピーした文は、リンクの文と同じ', await page.evaluate(() => window.put), [(await words())[0]]);
+  await page.waitForFunction(() => !document.querySelector('.ask [role=status]').textContent);
+  await page.evaluate(() => { window.shut = true; document.execCommand = () => false; });
+  await copy.click();
+  ok('コピーできなければ、文を見せる', [await page.locator('.ask textarea').inputValue(), (await status.innerText()).startsWith('コピーできませんでした')], [(await words())[0], true]);
+
+  for (const q of set.slice(1)) { await solve(page, q); await page.locator('.go-next').click(); await asked(page); }
+  ok('結果の画面には出さない', await page.locator('.ask').count(), 0);
+  await page.getByRole('button', { name: 'ちがう数でもう一度' }).click();
+  await page.locator('.q > small').waitFor();
+  await page.evaluate(() => look.guess());
+  await page.locator('.go-next').click();
+  await asked(page);
+  const [text] = await words();
+  ok('ちがう数にすると、その図の文になる', [text.includes(await page.locator('.q .fig svg').first().getAttribute('aria-label')), text === prompt(given(from, set[1]))], [true, false]);
+});
 
 const graphed = OPEN.find(({ id }) => { const set = setOf(id); return set.some(isGraph) && !set.every(isGraph); });
 if (graphed) {

@@ -169,6 +169,17 @@ figcaption{color:var(--soft);font-size:14px;margin-top:6px}
 .res b{font-size:20px}
 .res .y{color:var(--blue2)}
 .res .n{color:var(--red2)}
+/* AI に聞く。PC は 1 行、スマホは見出しの下に 1 つずつ、左の端をそろえる */
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:20px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
+.ask p,.ask small,.ask [role=status]{color:var(--soft)}
+.ask p{font-weight:700}
+.ask>div{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
+.ask a,.ask button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0;border:0;color:var(--blue2);font-size:14px;font-weight:700;text-decoration:none}
+.ask a:hover,.ask button:hover{text-decoration:underline}
+.ask small,.ask textarea{flex:1 0 100%}
+.ask small{font-size:13px}
+.ask textarea{font:inherit;font-size:16px;max-width:100%;padding:8px 12px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}
+@media(max-width:559px){.ask{display:grid}.ask>div{display:grid;justify-items:start}}
 .keys{display:flex;flex-wrap:wrap;gap:10px}
 .keys button{display:flex;align-items:center;gap:6px}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px;margin-top:14px}

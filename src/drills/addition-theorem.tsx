@@ -41,7 +41,7 @@ export default [
     const [f, g] = isSin ? ['sin', 'cos'] : ['cos', 'sin'];
     return frac(`図の角 $α$, $β$ について、$${f}(α ${plus ? '+' : '−'} β)$ の値は？`, ans, `$${f} α cos β ${op} ${g} α sin β$ にあてはめます。$${mul(first)} ${op} ${mul(second)} = ${part(sum, ac * bc)}$`, {
       neg: true,
-      fig: <Geo box={[0, 0, 15, 6]} max={180} label={`直角三角形が 2 つ。角 α の三角形は、横 ${aw}、高さ ${ah}、斜辺 ${ac}。角 β の三角形は、横 ${bw}、高さ ${bh}、斜辺 ${bc}`} items={[...tri(0.6, 5 / 4, A, 'α'), ...tri(8.4, bh > bw ? 5.5 / 12 : 5.6 / bw, B, 'β')]} />,
+      fig: <Geo box={[0, 0, 15, 6]} max={180} label={`直角三角形が 2 つ。角 α の三角形は、横 ${aw}、高さ ${ah}、斜辺 ${ac}。角 β の三角形は、横 ${bw}、高さ ${bh}、斜辺 ${bc}。どちらの角も、横の辺と斜辺の間`} items={[...tri(0.6, 5 / 4, A, 'α'), ...tri(8.4, bh > bw ? 5.5 / 12 : 5.6 / bw, B, 'β')]} />,
     });
   },
   // 2 倍角
