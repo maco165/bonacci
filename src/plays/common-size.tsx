@@ -15,7 +15,7 @@ export default play({
         {range(1, n - 1).map((i) => <path key={i} d={`M${x(i / n)} ${y}v36`} stroke={C.ink} stroke-width="1.200" />)}
         <rect x={LEFT} y={y} width={WIDE} height="36" fill="none" stroke={C.ink} stroke-width="2" />
         {parts.map(([c, , b]) => <path key={c} d={`M${x(b)} ${y - 5}v46`} stroke={C[c]} stroke-width="3" />)}
-        <Tx x={LEFT - 9} y={y + 24} s={name} at="end" size={15} bold />
+        <Tx x={LEFT - 9} y={y + 24} s={name} at="end" size={name === '合わせる' ? 13 : 15} bold />
       </>
     );
     return (

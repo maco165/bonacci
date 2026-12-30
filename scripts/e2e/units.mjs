@@ -1,7 +1,7 @@
 // 単元の練習と、読み物の動く図。どの単元も、正しい答えを入れて最後まで解き、ちがう数でも図と文字の置き方を見る
 import path from 'node:path';
 import { createServer } from 'vite';
-import { asked, base, ready, scene } from './stage.mjs';
+import { asked, base, engine, ready, scene } from './stage.mjs';
 
 // 正しい答えは、サイトと同じ種から作った問題から読む
 const root = path.resolve(import.meta.dirname, '../..');
@@ -204,7 +204,7 @@ if (dotted) {
 
 // 図の上を指でなぞって、画面を送る
 for (const [what, at] of [['棒', drawn], ['点', dotted]]) {
-  if (!at) continue;
+  if (!at || engine !== 'chromium') continue; // 指でなぞる動きは、Chromium にだけ送れる
   scene(`図の上をなぞっても、${what}の答えは変わらない`, { still: true, hasTouch: true, isMobile: true }, async (page, ok, open) => {
     await reach(page, open, at);
     const pad = page.locator('.pad');

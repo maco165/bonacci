@@ -3,6 +3,8 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* Safari は、端末を回したり拡大したりして幅が変わったあと、枠の高さを前のまま残すことがある。境目で字の間をごくわずかに変えて、測り直させる */
+@media(max-width:259px),(min-width:560px) and (max-width:899px){main{word-spacing:.01px}}
 html{scroll-behavior:smooth;scroll-padding-block:14px calc(var(--menu) + 24px);-webkit-text-size-adjust:100%}
 body{margin:0;padding-bottom:calc(var(--menu) + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:500 16px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
 .num{font-family:"Bodoni Moda","Bodoni 72",Didot,serif;font-weight:800;font-variant-numeric:lining-nums}
@@ -45,9 +47,10 @@ h2:focus,h3:focus{outline:none}
 
 header{background:var(--blue);color:#fff;padding:0 max(var(--side),50% - 580px);display:flex;align-items:center}
 /* 大文字の高さが、ちょうど 20px になる大きさ */
-.logo{display:grid;align-content:center;height:48px;color:#fff}
+.logo{flex:none;display:grid;align-content:center;height:48px;color:#fff}
 .logo svg{height:20.667px}
-.tools{display:flex;align-items:center;gap:4px;margin-left:auto}
+.tools{flex:none;display:flex;align-items:center;gap:4px;margin-left:auto}
+.tools svg{flex:none}
 .tools a{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;height:44px;color:#fff;font-size:14px;font-weight:700;text-decoration:none;border-radius:6px}
 .tools .repo{height:36px;padding:0 10px;border:2px solid #ffffff80;margin-block:4px}
 .tools .repo span{display:none}
@@ -71,6 +74,8 @@ header nav a[aria-current] svg{color:#fff}
   .tools{margin-left:10px}
 }
 @media(min-width:420px){.tools .repo span{display:inline}}
+/* スマホで 200% に拡大したとき。ロゴを、拡大する前と同じくらいの大きさにする */
+@media(max-width:259px){header{flex-wrap:wrap}.logo svg{height:12px}.tools .repo{padding:0}.tools .repo span+svg{display:none}}
 
 .title,.hero,.map{background:var(--blue);color:#fff}
 .title a,.hero a,.map a{color:#fff}

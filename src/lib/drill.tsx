@@ -131,6 +131,10 @@ export function makeSet(drill: Drill, seed: number, count: number): Q[] {
   }
   return out;
 }
+/** グラフの問題を作るものだけにする。ほかの問いが混ざる作り方は、グラフの問題が出るまで作り直す */
+export const graphsOf = (drill: Drill): Drill => drill
+  .filter((make) => { const r = rand(1); return Array.from({ length: 20 }, () => make(r)).some(isGraph); })
+  .map((make) => (r) => { let q = make(r); for (let k = 0; k < 60 && !isGraph(q); k++) q = make(r); return q; });
 /** 名前から決まる種。書き出した HTML と、開いた直後の画面を同じにする */
 export const seedOf = (name: string) => [...name].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
 

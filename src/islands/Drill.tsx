@@ -1,7 +1,7 @@
 import type { TargetedEvent, VNode } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { plane, Plane, type P2 } from '../lib/charts';
-import { answer, isGraph, judge, makeSet, seedOf, type Drill as Makers, type Plot, type Q, type Rods } from '../lib/drill';
+import { answer, graphsOf, judge, makeSet, seedOf, type Drill as Makers, type Plot, type Q, type Rods } from '../lib/drill';
 import { useHref } from '../lib/link';
 import { plain, spoken, T } from '../lib/math';
 import { addResult, load, PASS, save, stamp, today } from '../lib/store';
@@ -140,8 +140,7 @@ export default function Drill({ unit, name, data, read, next }: Props) {
   const right = results.filter(Boolean).length;
 
   const start = (only: boolean, seed = Math.floor(Math.random() * 2 ** 31)) => {
-    // 組の中の作り方のうち、グラフの問題を作るものだけにする
-    const makers = only ? data.filter((make) => isGraph(makeSet([make], 1, 1)[0])) : data;
+    const makers = only ? graphsOf(data) : data;
     setGraph(only);
     setSet(makeSet(makers.length ? makers : data, seed, load().count));
     setAt(0);

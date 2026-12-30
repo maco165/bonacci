@@ -44,13 +44,15 @@ jobs:
         with:
           path: dist
 
-  # ブラウザーの検査。組み立てたサイトを、4 台で分けて動かす
+  # ブラウザーの検査。組み立てたサイトを、ブラウザーごとに 4 台で分けて動かす
   e2e:
+    name: e2e (${{ matrix.browser }} ${{ matrix.part }})
     needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
+        browser: [chromium, webkit] # webkit は、Safari と同じ系統
         part: [1/4, 2/4, 3/4, 4/4]
     steps:
       - uses: actions/checkout@v7
@@ -59,13 +61,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist
       - run: npm run e2e
         env:
+          BROWSER: ${{ matrix.browser }}
           PART: ${{ matrix.part }}
 
   deploy:
