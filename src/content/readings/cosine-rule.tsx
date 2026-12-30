@@ -17,7 +17,7 @@ export default {
     fig(<Geo box={[0, 0, 7, 4.2]} label="三角形 ABC。A から BC へ垂線 AH を下ろし、直角三角形を 2 つに分けた図。CH は p、AH は q、HB は a − p" items={[
       poly([O, B, A], { c: 'blue', fill: 'blue' }), right(B, H, A), ang(B, O, A, { name: '$C$' }),
       seg(A, O, { c: 'blue', name: '$b$' }), seg(B, A, { c: 'red', w: 3, name: '$c$' }), seg(H, A, { dash: true, name: '$q$', gap: 12 }),
-      seg(O, H, { name: '$p$' }), seg(H, B, { name: '$a − p$' }),
+      seg(O, H, { name: '$p$', gap: 10 }), seg(H, B, { name: '$a − p$', gap: 10 }),
       pt(O, 'C', { none: true, d: [-10, -4] }), pt(B, 'B', { none: true, d: [10, -4] }), pt(A, 'A', { none: true, d: [0, 11] }), pt(H, 'H', { d: [-8, 9] }),
     ]} />),
     steps(['$c^2 = q^2 + (a − p)^2$', '右の直角三角形に、三平方の定理'], ['$= q^2 + a^2 − 2ap + p^2$', 'かっこを展開する'], ['$= a^2 + b^2 − 2ap$', '左の直角三角形では、$p^2 + q^2 = b^2$'], ['$= a^2 + b^2 − 2ab cos C$', '$cos C$ は $p ÷ b$ なので、$p = b cos C$']),

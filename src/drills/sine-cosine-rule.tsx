@@ -36,7 +36,7 @@ export default [
     // S = bc/4 (に √2 か √3 が付く)
     const [b, c] = r.pick(root ? [[8, 5], [6, 4], [4, 6], [8, 3], [8, 7], [10, 6], [4, 5], [6, 8]] : [[8, 5], [6, 5], [7, 4], [10, 6], [5, 4], [9, 8], [3, 4], [7, 6]]);
     const k = (b * c) / 4;
-    return num(`図の △ABC の面積は、何 cm²？`, k, `2 辺を $b$, $c$ とすると、高さは $b sin A$ なので、面積は ${'${1|2}bc sin A$'} です。$${fr(1, 2)} × ${b} × ${c} × ${SIN[deg]} = ${n(k)}${root}$ cm² です。`, {
+    return num(`図の △ABC の面積は、何 cm²？`, k, `2 辺を $b$, $c$ とすると、高さは $b sin A$ なので、面積は $${fr(1, 2)}bc sin A$ です。$${fr(1, 2)} × ${b} × ${c} × ${SIN[deg]} = ${n(k)}${root}$ cm² です。`, {
       ...(root ? { parts: [['', `$${root}$ cm²`]] as [string, string][] } : { unit: 'cm²' }),
       fig: tri(b, c, deg, [`${b} cm`, `${c} cm`], `2 辺が ${b} cm と ${c} cm で、その間の角 A が ${deg}° の三角形 ABC`),
     });
@@ -57,8 +57,8 @@ export default [
         ...([[PA, 'A'], [PB, 'B'], [PC, 'C']] as [P2, string][]).map(([at, name]) => pt(at, name, { none: true, d: [(at[0] / R) * 13, (at[1] / R) * 13] })),
       ]} />
     );
-    if (wantR) return num(`△ABC で、$BC = ${p}${s}$, $A = ${A}°$ です。外接円の半径 $R$ は？`, R, `正弦定理 ${'${BC|sin A} = 2R$'} を使います。$2R = ${p}${s} ÷ ${SIN[A]} = ${2 * R}$ なので、$R = ${R}$ です。`, { fig });
-    return num(`△ABC で、$BC = ${p}${s}$, $A = ${A}°$, $B = ${B}°$ です。$AC$ の長さは？`, q, `正弦定理 ${'${BC|sin A} = {AC|sin B}$'} を使います。$AC = ${p}${s} ÷ ${SIN[A]} × ${SIN[B]} = ${q}${t}$ です。`, { ...(t ? { parts: [['', `$${t}$`]] as [string, string][] } : {}), fig });
+    if (wantR) return num(`△ABC で、$BC = ${p}${s}$, $A = ${A}°$ です。外接円の半径 $R$ は？`, R, `正弦定理 $${fr('BC', 'sin A')} = 2R$ を使います。$2R = ${p}${s} ÷ ${SIN[A]} = ${2 * R}$ なので、$R = ${R}$ です。`, { fig });
+    return num(`△ABC で、$BC = ${p}${s}$, $A = ${A}°$, $B = ${B}°$ です。$AC$ の長さは？`, q, `正弦定理 $${fr('BC', 'sin A')} = ${fr('AC', 'sin B')}$ を使います。$AC = ${p}${s} ÷ ${SIN[A]} × ${SIN[B]} = ${q}${t}$ です。`, { ...(t ? { parts: [['', `$${t}$`]] as [string, string][] } : {}), fig });
   },
   // 余弦定理で、残りの辺を出す
   (r) => {
@@ -77,7 +77,7 @@ export default [
     const [a, b, c] = r.pick(THREE);
     const top = b * b + c * c - a * a;
     const [p, q] = reduce(top, 2 * b * c);
-    return frac(`△ABC の辺は、$BC = ${a}$, $CA = ${b}$, $AB = ${c}$ です。$cos A$ の値は？`, [p, q], `余弦定理を $cos A$ について解くと、${'${CA^2 + AB^2 − BC^2|2 × CA × AB}$'} です。$${fr(`${b * b} + ${c * c} − ${a * a}`, `2 × ${b} × ${c}`)} = ${top < 0 ? '−' : ''}${fr(Math.abs(p), q)}$ です。${top < 0 ? '負なので、A は鈍角です。' : ''}`, { neg: true });
+    return frac(`△ABC の辺は、$BC = ${a}$, $CA = ${b}$, $AB = ${c}$ です。$cos A$ の値は？`, [p, q], `余弦定理を $cos A$ について解くと、$${fr('CA^2 + AB^2 − BC^2', '2 × CA × AB')}$ です。$${fr(`${b * b} + ${c * c} − ${a * a}`, `2 × ${b} × ${c}`)} = ${top < 0 ? '−' : ''}${fr(Math.abs(p), q)}$ です。${top < 0 ? '負なので、A は鈍角です。' : ''}`, { neg: true });
   },
   // 辺の 2 乗をくらべて、角の種類を見分ける
   (r) => {
