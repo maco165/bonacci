@@ -7,7 +7,7 @@ import { range } from '../lib/svg';
 const SIDES = [[4, 5, 6], [4, 6, 7], [5, 6, 8], [5, 7, 8], [4, 7, 8], [6, 7, 9], [5, 8, 9], [6, 8, 9], [7, 8, 10]];
 const center = (ps: P2[]): P2 => [ps.reduce((s, p) => s + p[0], 0) / ps.length, ps.reduce((s, p) => s + p[1], 0) / ps.length];
 /** 辺の長さを、図形の外側に書く */
-const edge = (p: P2, q: P2, g: P2, name?: string) => seg(p, q, { c: 'blue', name, side: (q[0] - p[0]) * (g[1] - p[1]) - (q[1] - p[1]) * (g[0] - p[0]) > 0 ? 1 : -1 });
+const edge = (p: P2, q: P2, g: P2, name?: string) => seg(p, q, { c: 'blue', name, gap: 18, side: (q[0] - p[0]) * (g[1] - p[1]) - (q[1] - p[1]) * (g[0] - p[0]) > 0 ? 1 : -1 });
 /** 頂点の名前を、図形の外側に書く */
 const corner = (p: P2, g: P2, name: string) => { const d = Math.hypot(p[0] - g[0], p[1] - g[1]); return pt(p, name, { none: true, d: [((p[0] - g[0]) / d) * 13, ((p[1] - g[1]) / d) * 13] }); };
 /** 図形を裏返して、いくつか回す。もとの大きさは変えない */
@@ -33,8 +33,8 @@ const quad = (a: number, b: number, d: number): P2[] => {
   const t = (p[1] * (8 - D[0]) + p[0] * D[1]) / (p[0] * q[1] - p[1] * q[0]);
   return [[0, 0], [8, 0], [8 + q[0] * t, q[1] * t], D];
 };
-/** 4 つともちがう角の組 [左下, 右下, 左上]。角度の字が、となりの角の字と重ならない形だけを選んだ */
-const ANGLES = [[90, 85, 110], [85, 80, 120], [80, 90, 120], [85, 90, 105], [80, 90, 115], [100, 80, 95], [95, 80, 85], [90, 80, 105], [90, 70, 115], [75, 90, 115], [80, 85, 100], [85, 80, 95], [95, 75, 90], [75, 95, 105], [105, 75, 95], [70, 90, 120]];
+/** 4 つともちがう角の組 [左下, 右下, 左上]。どの角とどの角が重なるかを、目で見分けられる形にしてある (まちがえて重ねると、角が 20 度以上か、辺が 1.35 倍以上ちがう)。角度の字は、となりの角の字と重ならない */
+const ANGLES = [[80, 90, 120], [80, 90, 115], [90, 65, 85], [90, 70, 80], [85, 95, 110], [95, 60, 75], [65, 90, 120], [60, 90, 130], [60, 95, 125], [65, 95, 120], [70, 90, 115], [85, 90, 115], [75, 95, 120], [85, 70, 90], [90, 70, 85], [95, 65, 80]];
 
 export default [
   // 向きや裏表がちがっても、合同
@@ -49,22 +49,22 @@ export default [
       .filter((ps) => { const key = lengths(ps); return !seen.has(key) && seen.add(key); }).slice(0, 3);
     return look('赤い三角形と合同なのは、どれ？', [it, ...wrong].map((ps) => tile(ps.map(r.pick(TURNS)))), '回したり裏返したりして、ぴったり重なる形をさがします。底辺と高さのますの数と、頂点がどのますの上にあるかを比べます。', { fig: tile(it, 'red') });
   },
-  // 対応する辺
+  // 対応する辺。底辺のほかの 2 辺は、長さのちがいが目で分かるもの
   (r) => {
-    const [p, q, c] = r.pick(SIDES);
+    const [p, q, c] = r.pick(SIDES.filter(([p, q]) => q - p > 1));
     const [left, side] = r.shuffle([p, q]);
     const x = (left * left + c * c - side * side) / (2 * c);
     const one: P2[] = [[0, 0], [c, 0], [x, Math.sqrt(left * left - x * x)]];
-    const two = place(flip(one, r.pick([0, 180])), [c + 6.5, 0]);
+    const two = place(flip(one, r.pick([0, 180])), [c + 7.5, 0]);
     const names = r.shuffle(['D', 'E', 'F']);
     const k = r.int(0, 2);
     const long = [c, side, left];
     const [g1, g2] = [center(one), center(two)];
     const pair = [names[k], names[(k + 1) % 3]].sort().join('');
     const same = ['BC', 'CA', 'AB'][k];
-    return num(`2 つの三角形は合同です。辺 ${pair} の長さは何 cm？`, long[k], `重ねると、辺 ${pair} は辺 ${same} と重なります。対応する辺の長さは等しいので、${long[k]} cm です。`, {
+    return num(`2 つの三角形は合同です。辺 ${pair} の長さは何 cm？`, long[k], `裏返して重ねると、辺 ${pair} は辺 ${same} と重なります。対応する辺の長さは等しいので、${long[k]} cm です。`, {
       unit: 'cm',
-      fig: <Geo box={[-0.8, -1, right(two) + 0.8, top(one) + 1]} max={230} label={`合同な三角形が 2 つ。三角形 ABC は、BC が ${c} cm、CA が ${side} cm、AB が ${left} cm。もう 1 つの三角形は、それを裏返した形で、B と ${names[0]}、C と ${names[1]}、A と ${names[2]} が対応する`} items={[
+      fig: <Geo box={[-1.4, -1, right(two) + 1.4, top(one) + 1]} max={230} label={`合同な三角形が 2 つ。三角形 ABC は、BC が ${c} cm、CA が ${side} cm、AB が ${left} cm。もう 1 つの三角形は、それを裏返した形で、B と ${names[0]}、C と ${names[1]}、A と ${names[2]} が対応する`} items={[
         poly(one, { c: 'blue', fill: 'blue' }), poly(two, { c: 'blue', fill: 'blue' }),
         ...range(0, 2).map((i) => edge(one[i], one[(i + 1) % 3], g1, `${long[i]} cm`)),
         edge(two[k], two[(k + 1) % 3], g2, '□ cm'),
@@ -83,7 +83,7 @@ export default [
     const k = r.int(0, 3);
     const [g1, g2] = [center(one), center(two)];
     const mark = (ps: P2[], i: number, name: string) => ang(ps[(i + 3) % 4], ps[i], ps[(i + 1) % 4], { name, r: 14 });
-    return num(`2 つの四角形は合同です。角 ${names[k]} の大きさは何度？`, angles[k], `重ねると、角 ${names[k]} は角 ${'ABCD'[k]} と重なります。対応する角の大きさは等しいので、${angles[k]} 度です。`, {
+    return num(`2 つの四角形は合同です。角 ${names[k]} の大きさは何度？`, angles[k], `裏返して重ねると、角 ${names[k]} は角 ${'ABCD'[k]} と重なります。対応する角の大きさは等しいので、${angles[k]} 度です。`, {
       unit: '度',
       fig: <Geo box={[-0.6, -1, right(two) + 0.6, Math.max(top(one), top(two)) + 1]} max={230} label={`合同な四角形が 2 つ。四角形 ABCD は、角 A が ${a} 度、角 B が ${b} 度、角 C が ${c} 度、角 D が ${d} 度。もう 1 つの四角形は、それを裏返した形で、A と ${names[0]}、B と ${names[1]}、C と ${names[2]}、D と ${names[3]} が対応する`} items={[
         poly(one, { c: 'blue', fill: 'blue' }), poly(two, { c: 'blue', fill: 'blue' }),
