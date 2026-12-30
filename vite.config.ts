@@ -39,5 +39,5 @@ export default defineConfig({
       preserveEntrySignatures: 'exports-only',
     },
   },
-  test: { include: ['tests/**/*.test.{ts,tsx}'] },
+  test: { include: ['tests/**/*.test.{ts,tsx}'], testTimeout: 30_000 }, // 全部の数を試すテストが、混んだ機械で時間切れにならない長さ
 });

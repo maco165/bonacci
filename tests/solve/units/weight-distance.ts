@@ -1,4 +1,4 @@
-import { numbers, type Solve } from '../check';
+import { type Solve } from '../check';
 
 /** g か m を 1 とした、単位の大きさ */
 const SIZE: Record<string, number> = { t: 1_000_000, kg: 1000, g: 1, km: 1000, m: 1, cm: 0.01, mm: 0.001 };
@@ -45,11 +45,13 @@ const tool = (ask: string, opts: string[]) => {
 
 export default [
   ({ ask }) => { const at = ask.indexOf('何'); return split(amount(ask.slice(0, at)), ask.slice(at)); },
-  // 「4 kg まで量れて、1 目もり 50 g。針は 0 から 67 目もり」
+  // 「4 kg まで量れて、数字は 500 g ごと、その間は 10 目もり。針は 3 kg から 7 目もり進んだ所」
   ({ fig }) => {
-    const [max, one, step, from, ticks] = numbers(fig.label);
-    if (one !== 1 || from !== 0 || step * ticks > max * 1000) throw new Error(`針が読めない: ${fig.label}`);
-    return step * ticks;
+    const hit = /^はかり。(.+) まで量れて、数字は (.+) ごと、その間は (\d+) 目もり。針は (0|\d+ k?g)(?: から (\d+) 目もり進んだ所)?$/.exec(fig.label);
+    if (!hit) throw new Error(`針が読めない: ${fig.label}`);
+    const g = (hit[4] === '0' ? 0 : amount(hit[4])) + (amount(hit[2]) / Number(hit[3])) * Number(hit[5] ?? 0);
+    if (g > amount(hit[1])) throw new Error(`針が、量れる重さをこえている: ${fig.label}`);
+    return g;
   },
   ({ ask, fig }) => split(amount(fig.label), ask.slice(ask.indexOf('何'))),
   ({ ask, opts }) => {

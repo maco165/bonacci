@@ -1,9 +1,9 @@
 import { type Solve } from '../check';
 
-/** 時計の説明から、0 時からの分を読む。「短い針は 8 を過ぎた所、長い針は 11」は 8 時 55 分 */
-const clocks = (label: string) => [...label.matchAll(/短い針は (\d+) (を過ぎた所|ちょうど)、長い針は (\d+)( 番目の目もり)?/g)].map(([, h, how, long, tick]) => {
-  const m = tick ? Number(long) : (Number(long) % 12) * 5;
-  if ((how === 'ちょうど') !== (m === 0)) throw new Error(`2 本の針が合わない: ${label}`);
+/** 時計の説明から、0 時からの分を読む。「短い針は 8 と 9 の間、長い針は 10 から 3 目もり進んだ所」は 8 時 53 分 */
+const clocks = (label: string) => [...label.matchAll(/短い針は (\d+)(?: と (\d+) の間)?、長い針は (\d+)(?: から (\d) 目もり進んだ所)?/g)].map(([, h, next, long, more = 0]) => {
+  const m = (Number(long) % 12) * 5 + Number(more);
+  if (m === 0 ? next : Number(next) !== (Number(h) % 12) + 1) throw new Error(`2 本の針が合わない: ${label}`);
   return Number(h) * 60 + m;
 });
 /** 何時何分。12 時を過ぎて 1 時か 13 時か決まらない問いは、出てはいけない */

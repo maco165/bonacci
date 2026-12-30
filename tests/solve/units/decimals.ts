@@ -5,7 +5,10 @@ const value = (s: string) => { const [a, b = 1] = s.split('/').map(Number); retu
 
 export default [
   // 「1 L のますに 0.8 L」が並ぶ。1 目もりの大きさは、足さない
-  ({ fig }) => [...fig.label.matchAll(/ますに ([\d.]+) L/g)].reduce((sum, m) => sum + Number(m[1]), 0),
+  ({ fig }) => {
+    const [, each, waters] = /^1 L のます。1 つは (\d+) 目もり。(.+)$/.exec(fig.label)!;
+    return waters.split('、').reduce((sum, water) => sum + (water === 'いっぱい' ? Number(each) : Number(/^下から (\d) 目もり$/.exec(water)![1])), 0) / Number(each);
+  },
   // 数直線の説明は「4 から右へ 16 目もり」
   ({ fig }) => {
     const at = fig.points[0][0];
