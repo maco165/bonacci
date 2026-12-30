@@ -63,7 +63,7 @@ export default [
     const shape: P2[] = kind === '三角形' ? [[0, 0], [w, 0], [top, h]] : kind === '台形' ? [[0, 0], [w, 0], [slant + top - 1, h], [slant - 1, h]] : [[0, 0], [w - slant, 0], [w, h], [slant, h]];
     const base = shape[1][0];
     const foot = kind === '三角形' ? top : slant + (kind === '台形' ? 0 : 1);
-    const marks: Item[] = [seg([0, 0], [base, 0], { c: 'red', name: `${base} ${u}`, gap: 20 }), seg([foot, h], [foot, 0], { c: 'ink', dash: true, name: `${h} ${u}`, side: -1 })];
+    const marks: Item[] = [seg([0, 0], [base, 0], { c: 'red', name: `${base} ${u}`, gap: 20 }), seg([foot, h], [foot, 0], { c: 'ink', dash: true, name: `${h} ${u}`, side: kind === '三角形' && top > w / 2 ? 1 : -1 })]; // 高さの字は、広い側に置く
     const [ans, why, told] = kind === '三角形'
       ? [(w * h) / 2, `三角形の面積は、底辺 × 高さ ÷ 2 です。$${w} × ${h} ÷ 2 = ${(w * h) / 2}$`, `底辺 ${w} ${u}、高さ ${h} ${u}`]
       : kind === '台形'

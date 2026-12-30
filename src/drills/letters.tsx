@@ -24,7 +24,7 @@ export default [
     const kind = r.pick(['長方形', '正方形', 'テープ']);
     if (kind === '長方形') {
       const [x, w] = [r.int(3, 9), r.int(4, 12)];
-      return num(`長方形の面積から、$x × ${w} = ${x * w}$ という式ができました。$x$ に当てはまる数は？`, x, `${w} を掛けて ${x * w} になる数なので、わり算で求めます。$x = ${x * w} ÷ ${w} = ${x}$`, { fig: <Geo box={[0, 0, w, x]} max={190} label={`たて x cm、横 ${w} cm、面積 ${x * w} cm² の長方形`} items={[poly([[0, 0], [w, 0], [w, x], [0, x]], { c: 'blue', fill: 'blue' }), seg([0, x], [0, 0], { c: 'red', w: 3, name: '$x$ cm' }), seg([0, 0], [w, 0], { c: 'blue', name: `${w} cm` }), txt([w / 2, x / 2], `${x * w} cm²`, { bold: true })]} /> });
+      return num(`長方形の面積から、$x × ${w} = ${x * w}$ という式ができました。$x$ に当てはまる数は？`, x, `${w} を掛けて ${x * w} になる数なので、わり算で求めます。$x = ${x * w} ÷ ${w} = ${x}$`, { fig: <Geo box={[-w * 0.14, 0, w * 1.14, x]} max={190} label={`たて x cm、横 ${w} cm、面積 ${x * w} cm² の長方形`} items={[poly([[0, 0], [w, 0], [w, x], [0, x]], { c: 'blue', fill: 'blue' }), seg([0, x], [0, 0], { c: 'red', w: 3, name: '$x$ cm' }), seg([0, 0], [w, 0], { c: 'blue', name: `${w} cm` }), txt([w / 2, x / 2], `${x * w} cm²`, { bold: true })]} /> });
     }
     if (kind === '正方形') {
       const x = r.int(4, 15);

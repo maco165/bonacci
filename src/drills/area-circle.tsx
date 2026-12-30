@@ -48,7 +48,8 @@ export default [
   (r) => {
     const kind = r.pick(['正方形と円', '正方形と四分円', '2 つの円']);
     if (kind === '2 つの円') {
-      const [b, a] = r.some(2, 2, 10).sort((x, y) => y - x);
+      let [b, a] = [8, 4];
+      do [b, a] = r.some(2, 2, 10).sort((x, y) => y - x); while (a < b * 0.4); // 小さすぎると、半径の字が円からはみ出す
       const ans = tidy((b * b - a * a) * 3.14);
       return num(`${PI}色のついた部分の面積は何 cm²？`, ans, `大きい円の面積から、小さい円の面積を引きます。$${b} × ${b} × 3.14 − ${a} × ${a} × 3.14 = ${n(ans)}$`, {
         unit: 'cm²',
@@ -59,9 +60,9 @@ export default [
     const a = whole ? r.int(2, 10) : r.pick([2, 4, 6, 8, 10, 20]);
     const side = whole ? a * 2 : a;
     const ans = tidy(side * side - (a * a * 3.14) / (whole ? 1 : 4));
-    return num(`${PI}色のついた部分の面積は何 cm²？`, ans, `正方形の面積から、${whole ? '円' : `円の $${fr(1, 4)}$ `}の面積を引きます。$${side} × ${side} − ${a} × ${a} × 3.14${whole ? '' : ' ÷ 4'} = ${n(ans)}$`, {
+    return num(`${PI}色のついた部分の面積は何 cm²？`, ans, `正方形の面積から、半径 ${a} cm の円${whole ? '' : `の $${fr(1, 4)}$ `}の面積を引きます。$${side} × ${side} − ${a} × ${a} × 3.14${whole ? '' : ' ÷ 4'} = ${n(ans)}$`, {
       unit: 'cm²',
-      fig: <Geo box={[-1, -1, 1, 1]} max={210} label={`1 辺 ${side} cm の正方形から、${whole ? `ぴったり入る半径 ${a} cm の円` : `左下の角を中心とする、半径 ${a} cm の円の 4 分の 1`}を切り取った残りに色がついている`} items={[
+      fig: <Geo box={[-1, -1, 1, 1]} max={210} label={`1 辺 ${side} cm の正方形から、${whole ? `ぴったり入る半径 ${a} cm の円` : `左下の角を中心とする、半径 ${a} cm の円の 4 分の 1 `}を切り取った残りに色がついている`} items={[
         whole ? hole((X, Y, k) => `M${X(-1)} ${Y(-1)}H${X(1)}V${Y(1)}H${X(-1)}z${ring(X, Y, 1, k)}`) : hole((X, Y, k) => `M${X(-1)} ${Y(-1)}H${X(1)}V${Y(1)}H${X(-1)}zM${X(1)} ${Y(-1)}A${2 * k} ${2 * k} 0 0 0 ${X(-1)} ${Y(1)}V${Y(-1)}z`),
         seg([-1, -1], [1, -1], { c: 'blue', name: `${side} cm` }), poly([[-1, -1], [1, -1], [1, 1], [-1, 1]], { c: 'blue' }),
       ]} />,

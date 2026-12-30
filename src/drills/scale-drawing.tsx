@@ -38,18 +38,18 @@ export default [
   },
   // 対応する辺の比は等しく、対応する角の大きさは変わらない
   (r) => {
-    const k = r.pick([2, 3, 1.5, 0.5]);
-    let [a, c, deg, foot] = [4, 6, 60, 3];
-    do { [a, c, deg] = [r.int(2, 4) * 2, r.int(2, 4) * 2, r.int(8, 15) * 5]; foot = c * Math.cos((deg * Math.PI) / 180); } while (a === c || foot < a * 0.2 || foot > a * 0.85);
-    const high = c * Math.sin((deg * Math.PI) / 180);
-    const [all, off] = [a * (1 + k) * 1.3, a + a * (1 + k) * 0.3];
+    const k = r.pick([2, 1.5, 0.5]); // 3 倍だと、もとの三角形が小さくなり、角の大きさの字が収まらない
+    let [a, c, deg, foot, high] = [4, 6, 60, 3, 5.2];
+    do { [a, c, deg] = [r.int(2, 4) * 2, r.int(2, 4) * 2, r.int(8, 15) * 5]; [foot, high] = [Math.cos, Math.sin].map((f) => c * f((deg * Math.PI) / 180)); } while (a === c || foot < a * 0.2 || foot > a * 0.85 || high < a * 0.5);
+    const gap = Math.max(a * (1 + k) * 0.25, high * Math.max(k, 1) * 0.28); // C と E の字が、くっつかない幅
+    const [all, off] = [a * (1 + k) + gap, a + gap];
     const [A, B, C, D, E, F]: P2[] = [[foot, high], [0, 0], [a, 0], [off + foot * k, high * k], [off, 0], [off + a * k, 0]];
     return num(`三角形 DEF は、三角形 ABC の${k > 1 ? '拡大図' : '縮図'}です。辺 DE の長さと、角 E の大きさは？`, [c * k, deg], `対応する辺の比は、どこも同じです。辺 EF は辺 BC の $${n(a * k)} ÷ ${a} = ${n(k)}$ 倍なので、辺 DE は $${c} × ${n(k)} = ${n(c * k)}$ cm です。角の大きさは変わらず、角 E は ${deg} 度です。`, {
       parts: [['辺 DE', 'cm'], ['角 E', '度']],
-      fig: <Geo box={[-all * 0.1, -all * 0.04, all * 1.1, high * Math.max(k, 1) + all * 0.05]} label={`三角形 ABC は、辺 AB が ${c} cm、辺 BC が ${a} cm、角 B が ${deg} 度。三角形 DEF は、辺 EF が ${n(a * k)} cm`} items={[
+      fig: <Geo box={[-all * 0.05, -all * 0.04, all * 1.01, high * Math.max(k, 1) + all * 0.05]} label={`三角形 ABC は、辺 AB が ${c} cm、辺 BC が ${a} cm、角 B が ${deg} 度。三角形 DEF は、辺 EF が ${n(a * k)} cm`} items={[
         poly([A, B, C], { c: 'blue', fill: 'blue' }), poly([D, E, F], { c: 'blue', fill: 'blue' }),
         seg(A, B, { c: 'blue', name: `${c} cm` }), seg(B, C, { c: 'blue', name: `${a} cm` }), seg(E, F, { c: 'blue', name: `${n(a * k)} cm` }), seg(D, E, { c: 'red', w: 3 }),
-        ang(C, B, A, { name: `${deg}°`, c: 'ink' }), ang(F, E, D),
+        ang(C, B, A, { name: `${deg}°`, c: 'ink', r: 16 }), ang(F, E, D, { r: 16 }),
         ...([[A, 'A', [0, 12]], [B, 'B', [-10, -4]], [C, 'C', [10, -4]], [D, 'D', [0, 12]], [E, 'E', [-10, -4]], [F, 'F', [10, -4]]] as [P2, string, P2][]).map(([p, s, d]) => pt(p, s, { d, none: true })),
       ]} />,
     });

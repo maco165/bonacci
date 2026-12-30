@@ -9,7 +9,7 @@ export const tree = (x: number, h: number): Item[] => [seg([x, 0], [x, h * 0.3],
 type Props = { h: number; t: number; p: number; q: number; at: number; box: [number, number, number, number]; names: [string, string, string, string]; label: string; max?: number };
 /** 木 (高さ h、影 t) と、at の所に立てた棒 (高さ p、影 q)。names は、木の高さ・木の影・棒の高さ・棒の影 */
 export const Shadows = ({ h, t, p, q, at, box, names, label, max = 230 }: Props) => {
-  const up = box[3] - h;
+  const up = Math.min(box[3] - h, (-box[0] * h) / t); // 光の線が、図の上にも左にも出ない高さまで
   // 太陽の光。てっぺんを通って、影の先まで
   const ray = (x: number, high: number, long: number) => seg([x - (long * up) / high, high + up], [x + long, 0], { c: 'gold', dash: true });
   const tip = (x: number, high: number, long: number) => ang([x, 0], [x + long, 0], [x, high], { c: 'ink', r: 13 });

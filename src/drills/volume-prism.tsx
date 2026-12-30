@@ -1,12 +1,18 @@
 import type { P2 } from '../lib/charts';
 import { n, num, type Drill } from '../lib/drill';
 import { Geo, Pair, poly, seg, Solid } from '../lib/shapes';
-import { C, r1, Svg, tidy, Tx } from '../lib/svg';
+import { C, r1, range, Svg, tidy, Tx } from '../lib/svg';
 
 const range2 = (v: number[]) => [Math.min(...v), Math.max(...v)];
+/** 見取図で、奥を右へずらす割合。奥の頂点が手前の辺に重なると柱に見えないので、たての線どうしがいちばんはなれる値を選ぶ */
+const shift = (at: P2[]) => {
+  const apart = (s: number) => { const v = at.map(([x, y]) => x + y * s).sort((a, b) => a - b); return Math.min(...v.slice(1).map((x, i) => x - v[i])) / (v[v.length - 1] - v[0]); };
+  return [0.5, 0.6, 0.4, 0.3].reduce((a, b) => (apart(b) > apart(a) ? b : a));
+};
 /** 柱の見取図。at は底面の頂点 (左まわり。奥の点ほど y が大きい)、h は高さ、name は高さの字 */
 const Stand = ({ at, h, name, w = 170, tall = 130, label }: { at: P2[]; h: number; name: string; w?: number; tall?: number; label: string }) => {
-  const flat = ([x, y]: P2, z: number): P2 => [x + y * 0.5, y * 0.36 + z];
+  const s = shift(at);
+  const flat = ([x, y]: P2, z: number): P2 => [x + y * s, y * 0.36 + z];
   const all = at.flatMap((p) => [flat(p, 0), flat(p, h)]);
   const [[x0, x1], [y0, y1]] = [range2(all.map((p) => p[0])), range2(all.map((p) => p[1]))];
   const k = Math.min((w - 76) / (x1 - x0), tall / (y1 - y0));
@@ -14,7 +20,7 @@ const Stand = ({ at, h, name, w = 170, tall = 130, label }: { at: P2[]; h: numbe
   const spot = (p: P2, z: number): P2 => { const [x, y] = flat(p, z); return [r1(left + (x - x0) * k), r1(10 + (y1 - y) * k)]; };
   const next = (i: number) => at[(i + 1) % at.length];
   // 手前を向いた面か。見える面の辺は実線、かくれる辺は点線
-  const near = at.map((p, i) => next(i)[0] - p[0] + (next(i)[1] - p[1]) * 0.5 > 1e-9);
+  const near = at.map((p, i) => next(i)[0] - p[0] + (next(i)[1] - p[1]) * s > 1e-9);
   const lines = at.flatMap((p, i) => [{ from: spot(p, 0), to: spot(next(i), 0), front: near[i] }, { from: spot(p, 0), to: spot(p, h), front: near[i] || near[(i + at.length - 1) % at.length] }]);
   const edge = at.reduce((a, b) => (flat(b, 0)[0] > flat(a, 0)[0] ? b : a));
   const [ex, ey] = [spot(edge, 0)[0], (spot(edge, 0)[1] + spot(edge, h)[1]) / 2];
@@ -31,10 +37,12 @@ const Stand = ({ at, h, name, w = 170, tall = 130, label }: { at: P2[]; h: numbe
 const Pillar = ({ at, marks, h, label }: { at: P2[]; marks: [P2, P2, string, boolean?][]; h: number; label: string }) => {
   const [[x0, x1], [y0, y1]] = [range2(at.map((p) => p[0])), range2(at.map((p) => p[1]))];
   const [a, b] = [(x1 - x0) * 0.24, (y1 - y0) * 0.06];
+  // 点線 (底面の高さ) の字は、下のほうの、広い側に置く。真ん中に置くと、斜めの辺に重なる
+  const inner = ([[x, y], q]: P2[], name: string) => [seg([x, y], [x, y * 0.6], { dash: true, w: 1.5 }), seg([x, y * 0.6], q, { dash: true, w: 1.5, name, gap: 8, side: x > (x0 + x1) / 2 ? 1 : -1 })];
   return (
     <Pair
       figs={[
-        <Geo w={170} max={170} box={[x0 - a, y0 - b, x1 + a, y1 + b]} label={label} items={[poly(at, { c: 'blue', fill: 'red' }), ...marks.map(([p, q, name, dash]) => seg(p, q, { c: dash ? 'ink' : 'blue', dash, name, w: dash ? 1.5 : 2, side: dash ? -1 : 1, gap: dash ? 8 : 15 }))]} />,
+        <Geo w={170} max={170} box={[x0 - a, y0 - b, x1 + a, y1 + b]} label={label} items={[poly(at, { c: 'blue', fill: 'red' }), ...marks.flatMap(([p, q, name, dash]) => (dash ? inner([p, q], name) : [seg(p, q, { c: 'blue', name })]))]} />,
         <Stand at={at} h={h} name={`${h} cm`} label={`同じ底面の柱。高さは ${h} cm`} />,
       ]}
       names={['底面', '見取図']}
@@ -56,10 +64,10 @@ export default [
   (r) => {
     const kind = r.pick(['直角三角形', '三角形', '台形', '平行四辺形']);
     let [a, b] = [6, 4];
-    do [a, b] = [r.int(4, 10), r.int(3, 8)]; while (a === b || (a * b) % 2);
+    do [a, b] = [r.int(4, 10), r.int(3, 8)]; while (a === b || (a * b) % 2 || b < a * 0.45 || b > a * 1.3); // 細長いと、高さの字が底面に収まらない
     const h = r.int(5, 12);
     const top = kind === '台形' ? r.pick([2, 3, 4, 5, 6].filter((t) => t < a - 1 && ((a + t) * b) % 2 === 0)) : a;
-    const lean = kind === '直角三角形' ? 0 : kind === '三角形' ? r.int(1, a - 1) : r.int(1, 2);
+    const lean = kind === '直角三角形' ? 0 : kind === '三角形' ? r.pick(range(1, a - 1).filter((v) => Math.max(v, a - v) >= a * 0.75)) : r.int(1, 2);
     const at: P2[] = kind.endsWith('三角形') ? [[0, 0], [a, 0], [lean, b]] : [[0, 0], [a, 0], [lean + top, b], [lean, b]];
     const [s, how] = kind === '台形' ? [((top + a) * b) / 2, `(${top} + ${a}) × ${b} ÷ 2`] : kind === '平行四辺形' ? [a * b, `${a} × ${b}`] : [(a * b) / 2, `${a} × ${b} ÷ 2`];
     const marks: [P2, P2, string, boolean?][] = [[[0, 0], [a, 0], `${a} cm`], [[lean, b], [lean, 0], `${b} cm`, lean > 0]];
