@@ -61,7 +61,7 @@ export const PAGES: Page[] = [
   ...OPEN.map((u) => ({
     path: `practice/${u.id}/`,
     menu: 'practice/',
-    title: `${plain(u.name)}の練習問題 (${gradeOf(u)!.name}) | Bonacci`,
+    title: `${plain(u.name).replace(/[\w)²]$/, '$& ')}の練習問題 (${gradeOf(u)!.name}) | Bonacci`, // 数字や記号の後ろは空ける
     description: `${gradeOf(u)!.name}「${plain(u.name)}」の練習問題です。毎回ちがう数で 5 問${hasGraph(u) ? '、グラフの問題も' : ''}出て、答えるとすぐに解き方が出ます。「${plain(u.ask)}」に、図で答える読み物つき。`,
     Body: unitPage(u),
   })),

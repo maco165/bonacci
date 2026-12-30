@@ -88,6 +88,9 @@ describe('サイト全体', () => {
   it('題と説明が、ページごとに違う', () => {
     for (const key of ['path', 'title', 'description'] as const) expect(PAGES.map((p) => p[key]).filter((v, i, all) => all.indexOf(v) !== i)).toEqual([]);
   });
+  it('題の数字や記号と、日本語の間が空いている', () => {
+    expect(PAGES.map((p) => p.title).filter((t) => /[\w)²][ぁ-んァ-ヶ一-龥]|[ぁ-んァ-ヶ一-龥][\w(]/.test(t))).toEqual([]);
+  });
   it('数の図鑑の話に、行き先がある', () => {
     // 開くまで HTML に出ないので、ページごとのリンクの検査では見えない
     for (const [n, { to }] of Object.entries(STORIES)) {
