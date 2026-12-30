@@ -17,8 +17,8 @@ export const fromOf = (u: Unit) => {
   const place = { 小学校: `${name}の算数`, 中学校: `${name}の数学`, 高校: `高校の${name}`, 大学: name, お金の数学: school }[school];
   return `${place}「${typed(u.name)}」`;
 };
-/** お金の単元に置く一言 */
-export const MoneyNote = ({ unit }: { unit: Unit }) => (gradeOf(unit)?.school === 'お金の数学' ? <p class="note">計算を学ぶためのページです。投資をすすめるものではありません。例の数は、計算のために作ったものです。</p> : null);
+/** お金の数学と、売買を例にする単元に置く一言 */
+export const MoneyNote = ({ unit }: { unit: Unit }) => (unit.money || gradeOf(unit)?.school === 'お金の数学' ? <p class="note">計算を学ぶためのページです。投資をすすめるものではありません。例の数は、計算用に作りました。</p> : null);
 /** グラフを読む・選ぶ・かく問題があるか */
 export const hasGraph = (u: Unit) => graphsOf(DRILLS[`./drills/${u.id}.tsx`].default).length > 0;
 

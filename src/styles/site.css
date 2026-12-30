@@ -29,7 +29,7 @@ svg{display:block}
 .near{padding-top:clamp(22px,4vw,56px)}
 .in{max-width:1160px;margin:auto}
 .sub{margin-top:14px}
-.note{max-width:none;padding-block:28px;font-size:14px;color:var(--soft)}
+.note{max-width:none;padding-block:28px;font-size:14px;color:var(--soft);text-wrap:pretty}
 .text{display:grid;gap:14px;align-content:start}
 .links{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:26px;max-width:none}
 .links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
