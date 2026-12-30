@@ -54,18 +54,19 @@ function PlotPad({ q, dots, done, onDots }: { q: Plot; dots: P2[]; done: boolean
 const heights = (q: Rods, tall: number[]) => q.names.map((_, i) => tall[i] ?? 0);
 /** 棒の高さか、折れ線の点の高さを合わせる。押すか、上下の矢印キー */
 function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: boolean; onTall: (change: (t: number[]) => number[]) => void }) {
-  const [left, h] = [36, 168];
+  const [left, top, h] = [36, 28, 168];
   const slot = 296 / q.names.length;
-  const y = (v: number) => r1(16 + h - (v / q.max) * h);
+  const y = (v: number) => r1(top + h - (v / q.max) * h);
   const set = (i: number, to: (was: number) => number) => !done && onTall((now) => now.map((t, k) => (k === i ? Math.min(Math.max(to(t), 0), q.max) : t)));
   const big = q.max / q.step > 10 ? q.step * 5 : q.max / q.step > 6 ? q.step * 2 : q.step;
   const mid = (i: number) => r1(left + slot * (i + 0.5));
   const join = (v: number[], c: string) => <path d={v.map((t, i) => `${i ? 'L' : 'M'}${mid(i)} ${y(t)}`).join('')} fill="none" stroke={c} stroke-width="2.600" />;
   return (
     <div class="pad">
-      <Svg h={h + 46} label={`高さを合わせる${q.line ? '折れ線' : '棒'}グラフ`}>
+      <Svg h={top + h + 30} label={`高さを合わせる${q.line ? '折れ線' : '棒'}グラフ`}>
         {range(0, q.max, q.step).map((v) => <path key={v} d={`M${left} ${y(v)}H332`} stroke={C.line} stroke-width={v % big ? 0.800 : 1.500} />)}
         {range(0, q.max, big).map((v) => <Tx key={v} x={left - 6} y={y(v) + 5} s={num(v)} at="end" size={13} c="soft" />)}
+        {q.unit && <Tx x={Math.max(left - 6, q.unit.length * 12 + 8)} y={12} s={`(${q.unit})`} at="end" size={12} c="soft" />}
         {q.line && <>{join(tall, C.blue)}{done && join(q.ans, C.red)}</>}
         {q.names.map((name, i) => {
           const x = left + slot * i;
@@ -78,32 +79,33 @@ function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: bool
               aria-valuemin={0}
               aria-valuemax={q.max}
               aria-valuenow={tall[i]}
+              aria-valuetext={q.unit && `${num(tall[i])} ${q.unit}`}
               aria-orientation="vertical"
               onClick={(e) => {
                 const box = e.currentTarget.ownerSVGElement!.getBoundingClientRect();
-                const py = ((e.clientY - box.y) / box.height) * (h + 46);
-                set(i, () => Math.round((((16 + h - py) / h) * q.max) / q.step) * q.step);
+                const py = ((e.clientY - box.y) / box.height) * (top + h + 30);
+                set(i, () => Math.round((((top + h - py) / h) * q.max) / q.step) * q.step);
               }}
               onKeyDown={(e) => {
                 const d = { ArrowUp: q.step, ArrowRight: q.step, ArrowDown: -q.step, ArrowLeft: -q.step }[e.key];
                 if (d) { e.preventDefault(); set(i, (was) => was + d); }
               }}
             >
-              <rect x={r1(x)} y="6" width={r1(slot)} height={h + 36} fill="transparent" />
+              <rect x={r1(x)} y={top - 10} width={r1(slot)} height={h + 36} fill="transparent" />
               {q.line ? (
                 <><circle cx={mid(i)} cy={y(tall[i])} r="7" fill={C.blue} />{done && <circle cx={mid(i)} cy={y(q.ans[i])} r="4.500" fill={C.red} />}</>
               ) : (
                 <>
-                  {tall[i] > 0 && <rect x={r1(x + slot * 0.24)} y={y(tall[i])} width={r1(slot * 0.52)} height={r1(16 + h - y(tall[i]))} fill={C.blue} />}
+                  {tall[i] > 0 && <rect x={r1(x + slot * 0.24)} y={y(tall[i])} width={r1(slot * 0.52)} height={r1(top + h - y(tall[i]))} fill={C.blue} />}
                   {done && <path d={`M${r1(x + slot * 0.14)} ${y(q.ans[i])}h${r1(slot * 0.72)}`} stroke={C.red} stroke-width="4" />}
                   <path d={`M${r1(x + slot * 0.24)} ${y(tall[i])}h${r1(slot * 0.52)}`} stroke={C.ink} stroke-width="3" />
                 </>
               )}
-              <Tx x={r1(x + slot / 2)} y={h + 35} s={name} size={Math.min(14, (slot / name.length) * 1.050)} />
+              <Tx x={r1(x + slot / 2)} y={top + h + 19} s={name} size={Math.min(14, (slot / name.length) * 1.050)} />
             </g>
           );
         })}
-        <path d={`M${left} 8V${16 + h}H332`} fill="none" stroke={C.ink} stroke-width="1.500" />
+        <path d={`M${left} ${top - 8}V${top + h}H332`} fill="none" stroke={C.ink} stroke-width="1.500" />
       </Svg>
     </div>
   );
