@@ -12,7 +12,7 @@ export default [
     const [from, v] = [base / 10, base * 10 + k];
     return num('数直線の「あ」が表す数は？ それは、0.01 がいくつ集まった数？', [v / 100, v], `0.1 を 10 に分けているので、1 目もりは 0.01 です。${n(Math.floor(v / 10) / 10)} から ${v % 10} 目もり進んで ${n(v / 100)}。0.01 が ${v} 個です。`, {
       parts: [['あは'], ['0.01 が', '個']],
-      fig: <NumLine from={from} to={(base + 2) / 10} step={0.01} label={0.1} points={[[v / 100, 'あ']]} fmt={() => `${n(from)} から ${k} 目もりの所`} />,
+      fig: <NumLine from={from} to={(base + 2) / 10} step={0.01} label={0.1} points={[[v / 100, 'あ']]} />,
     });
   },
   // けた数のちがう、たし算とひき算

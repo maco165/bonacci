@@ -31,7 +31,7 @@ export default [
     const [a, b] = [from + Math.floor(k / 10), (k % 10) * 1000];
     return num('数直線の「あ」が表す数は？', [a, b], `1 ${big}を 10 に分けているので、1 目もりは 1000 ${small}です。${a} ${big}から ${k % 10} 目もり進んで、${a} ${big} ${b} ${small}です。`, {
       parts: [['', big], ['', small]],
-      fig: <NumLine from={from} to={from + 2} step={0.1} label={1} unit={big} points={[[from + k / 10, 'あ']]} fmt={() => `${from} ${big}から ${k} 目もりの所`} />,
+      fig: <NumLine from={from} to={from + 2} step={0.1} label={1} unit={big} points={[[from + k / 10, 'あ']]} />,
     });
   },
   // 10 倍と、10 で割る

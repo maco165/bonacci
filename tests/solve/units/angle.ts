@@ -1,9 +1,12 @@
 import { numbers, type Solve } from '../check';
 
 export default [
+  // 1 目もりは、数字の間を目もりの数で割った大きさ。もう 1 つの辺は、数字のある目もりから数えて進む
   ({ fig }) => {
-    const [from, to] = [/右の (\d+) 度/, /もう 1 つの辺は (\d+) 度/].map((re) => Number(re.exec(fig.label)![1]));
-    return to - from;
+    const hit = /数字は (\d+) 度ごとで、その間は (\d+) 目もり。角の 1 つの辺は (\d+)、もう 1 つの辺は (\d+)(?: から (\d+) 目もり進んだ所)?$/.exec(fig.label);
+    if (!hit) throw new Error(`分度器の説明が読めない: ${fig.label}`);
+    const [every, ticks, from, near, more] = hit.slice(1).map((v) => Number(v ?? 0));
+    return near + more * (every / ticks) - from;
   },
   // となりの角と合わせると一直線 (180°)。向かい側は、そのとなりの、またとなり
   ({ fig }) => {
