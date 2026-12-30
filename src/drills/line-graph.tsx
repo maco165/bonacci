@@ -1,5 +1,5 @@
 import { Bars, Lines } from '../lib/charts';
-import { look, num, pick, type Drill, type Rand } from '../lib/drill';
+import { look, num, pick, rods, type Drill, type Rand } from '../lib/drill';
 import { Tab } from '../lib/shapes';
 
 const HOURS = ['8 時', '10 時', '12 時', '14 時', '16 時', '18 時'];
@@ -24,18 +24,17 @@ const TANKS: [string, number[], string][] = [
 ];
 
 export default [
-  // 点の高さを読む
+  // 点の高さ、変わり方の大きい所、2 本の線の差を読む
   (r) => {
+    const way = r.int(1, 3);
     const values = day(r);
-    const i = r.int(0, 5);
-    const v = values[i];
-    const base = Math.floor(v / 10) * 10;
-    return num(`1 日の気温を調べました。${HOURS[i]}の気温は何度？`, v, `10 度を 5 つに分けているので、1 目もりは 2 度です。${HOURS[i]}の点は、${base} 度${v === base ? 'の線の上' : `から ${(v - base) / 2} 目もり上`}なので ${v} 度です。`, { unit: '度', fig: <Lines {...TEMP} series={[{ values }]} /> });
-  },
-  // 変わり方の大きい所と、2 本の線の差
-  (r) => {
-    if (r.pick([true, false])) {
-      const values = day(r);
+    if (way === 1) {
+      const i = r.int(0, 5);
+      const v = values[i];
+      const base = Math.floor(v / 10) * 10;
+      return num(`1 日の気温を調べました。${HOURS[i]}の気温は何度？`, v, `10 度を 5 つに分けているので、1 目もりは 2 度です。${HOURS[i]}の点は、${base} 度${v === base ? 'の線の上' : `から ${(v - base) / 2} 目もり上`}なので ${v} 度です。`, { unit: '度', fig: <Lines {...TEMP} series={[{ values }]} /> });
+    }
+    if (way === 2) {
       const steps = values.slice(1).map((v, i) => ({ name: `${HOURS[i]}から ${HOURS[i + 1]}`, d: v - values[i] }));
       const [best, ...rest] = [...steps].sort((p, q) => q.d - p.d);
       return pick('気温の上がり方が、いちばん大きいのは？', [best.name, ...r.shuffle(rest).slice(0, 3).map((s) => s.name)], `上がり方が大きい所ほど、線の右上がりの傾きが急です。${best.name}までに ${best.d} 度上がり、ほかの所より大きく変わっています。`, { fig: <Lines {...TEMP} series={[{ values }]} /> });
@@ -47,6 +46,11 @@ export default [
     const k = gaps.indexOf(12);
     const others = r.shuffle(months.filter((_, i) => i !== k)).slice(0, 3);
     return pick('A 市と B 市の、月ごとの気温です。気温の差が、いちばん大きい月は？', [months[k], ...others], `2 本の線が、たてにいちばんはなれている月です。${months[k]}は ${south[k]} 度と ${north[k]} 度なので、差は $${south[k]} − ${north[k]} = 12$ 度です。`, { fig: <Lines x={months} series={[{ name: 'A 市', values: south }, { name: 'B 市', values: north }]} max={30} step={10} minor={2} unit="度" /> });
+  },
+  // 表を見て、折れ線グラフをかく
+  (r) => {
+    const [names, ans] = [HOURS.slice(0, 5), day(r).slice(0, 5)];
+    return rods('1 日の気温の表です。折れ線グラフに表してください。', { names, ans, max: 30, step: 2, unit: '度', line: true }, `10 度を 5 つに分けているので、1 目もりは 2 度です。${names[0]}の ${ans[0]} 度は、0 から ${ans[0] / 2} 目もり上に点を打ちます。点を順に線でつなぐと、変わり方が傾きで見えます。`, { fig: <Tab head={['時刻 (時)', 8, 10, 12, 14, 16]} rows={[['気温 (度)', ...ans]]} /> });
   },
   // 話に合うグラフを選ぶ
   (r) => {
