@@ -39,7 +39,8 @@ export default [
   (r) => {
     const [dx, dy] = r.pick([[3, 4], [4, 3], [6, 8], [8, 6], [3, 3], [2, 4], [4, 2], [6, 3], [3, 6], [2, 6], [6, 2], [4, 4], [5, 5], [4, 8], [8, 4], [4, 6], [6, 4]]);
     const up = r.pick([1, -1]);
-    const [x, y] = [r.int(-4, 4 - dx), up > 0 ? r.int(-4, 4 - dy) : r.int(-4 + dy, 4)];
+    const [left, y] = [r.int(-4, 4 - dx), up > 0 ? r.int(-4, 4 - dy) : r.int(-4 + dy, 4)];
+    const x = left || y ? left : -1; // 原点に来ると、A の字が O の字に重なる
     const [A, B]: P2[] = [[x, y], [x + dx, y + dy * up]];
     const d = dx * dx + dy * dy;
     const [k, m] = parts(d);
