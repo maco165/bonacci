@@ -19,7 +19,7 @@ export default play({
     const top = polar(O, 1, a + b);
     const mid: P = [top[0], Q[1]];
     return (
-      <Geo box={[-0.12, 0, 1.36, 1]} max={236} label={`角 ${a}° の直角三角形の上に、角 ${b}° で斜辺 1 の直角三角形を重ねた図。頂点 P の高さは、青い分 ${two(sin(a) * cos(b))} と赤い分 ${two(cos(a) * sin(b))} の和`} items={[
+      <Geo box={[-0.12, 0, 1.36, 1]} max={236} label={`角 ${a}° の直角三角形の上に、角 ${b}° で斜辺 1 の直角三角形を重ねた図。頂点 P の高さは、青い分の約 ${two(sin(a) * cos(b))} と、赤い分の約 ${two(cos(a) * sin(b))} の和`} items={[
         seg([-0.1, 0], [BAR + 0.08, 0], { c: 'soft' }),
         seg(mid, [BAR, Q[1]], { c: 'soft', dash: true, w: 1.300 }), seg(top, [BAR, top[1]], { c: 'soft', dash: true, w: 1.300 }),
         seg(O, Q), seg(O, top, { name: '1', side: -1 }), seg(Q, top),
@@ -33,6 +33,6 @@ export default play({
   },
   say: ({ a, b }) => {
     const [blue, red] = [sin(a) * cos(b), cos(a) * sin(b)];
-    return `青は $sin α cos β ≒ ${two(blue)}$、赤は $cos α sin β ≒ ${two(red)}$ です。足すと、頂点 $P$ の高さになります。約 **${two(sin(a + b))}** で、これが $sin(α + β) = sin ${a + b}°$ の値です。`;
+    return `青は $sin α cos β ≒ ${two(blue)}$、赤は $cos α sin β ≒ ${two(red)}$ です。四捨五入の前の数を足すと、頂点 $P$ の高さの、約 **${two(sin(a + b))}** になります。これが $sin(α + β) = sin ${a + b}°$ の値です。`;
   },
 });
