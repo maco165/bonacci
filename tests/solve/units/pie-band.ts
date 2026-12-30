@@ -18,9 +18,10 @@ export default [
   // 目もりは 1 周で 100。区切りの始めと終わりの目もりの差を読む
   ({ ask, fig }) => {
     const name = /。(.+)の割合は何 %？$/.exec(ask)![1];
-    let from = 0;
-    for (const [k, v] of shares(fig.label)) { if (k === name) return from + v - from; from += v; }
-    throw new Error(`図に無い名前: ${ask}`);
+    const parts = [...fig.label.replace('円グラフ。', '').matchAll(/([^、]+)は (\d+) から (\d+) の目もりまで/g)].map((m) => ({ name: m[1], from: Number(m[2]), to: Number(m[3]) }));
+    if (parts[0].from !== 0 || parts.at(-1)!.to !== 100 || parts.some((p, i) => i && p.from !== parts[i - 1].to)) throw new Error(`1 周がつながらない: ${fig.label}`);
+    const part = parts.find((p) => p.name === name)!;
+    return part.to - part.from;
   },
   ({ ask, nums: [all], fig }) => {
     const [, more, less] = /。(.+)と答えた人は、(.+)と答えた人より何人多い？$/.exec(ask)!;
