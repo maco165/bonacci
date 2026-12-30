@@ -22,7 +22,7 @@ const Discs = ({ n, outer }: { n: number; outer: boolean }) => (
 
 export default play({
   switches: [{ key: 'inner', name: '円板', opts: ['円すいを包む', '円すいに収まる'] }],
-  sliders: [{ key: 'n', name: '高さの分け方', min: 2, max: 40, start: 8, unit: '等分' }],
+  sliders: [{ key: 'n', name: '高さ', min: 2, max: 40, start: 8, unit: '等分' }],
   draw: ({ n, inner }) => {
     const [y, b, ry] = [TOP + HIGH, CX - R, r1(R * FLAT)];
     return (
