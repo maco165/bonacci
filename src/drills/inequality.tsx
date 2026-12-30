@@ -11,13 +11,13 @@ export default [
       const [a, right, open] = [r.int(-3, 3), r.pick([true, false]), r.pick([true, false])];
       const [s, t] = right ? (['>', '≥'] as const) : (['<', '≤'] as const);
       const [yes, no] = open ? [s, t] : [t, s];
-      return pick('数直線の青い所を表す不等式は？', [`$x ${yes} ${n(a)}$`, `$x ${no} ${n(a)}$`, `$x ${FLIP[yes]} ${n(a)}$`, `$x ${FLIP[no]} ${n(a)}$`], `${open ? '白丸は、その数を含まない印' : '黒丸は、その数を含む印'}です。${n(a)} ${open ? `より${right ? '大きい' : '小さい'}` : right ? '以上の' : '以下の'}数なので、$x ${yes} ${n(a)}$ です。`, { fig: <NumLine from={-5} to={5} step={1} spans={[right ? [a, null, open] : [null, a, false, open]]} /> });
+      return pick('数直線の青い所を表す不等式は？', [`$x ${yes} ${n(a)}$`, `$x ${no} ${n(a)}$`, `$x ${FLIP[yes]} ${n(a)}$`, `$x ${FLIP[no]} ${n(a)}$`], `${open ? '○ は、その数を含まない印' : '● は、その数を含む印'}です。${n(a)} ${open ? `より${right ? '大きい' : '小さい'}` : right ? '以上の' : '以下の'}数なので、$x ${yes} ${n(a)}$ です。`, { fig: <NumLine from={-5} to={5} step={1} spans={[right ? [a, null, open] : [null, a, false, open]]} /> });
     }
     const a = r.int(-4, 1);
     const b = a + r.int(2, 4);
     const [p, q] = r.pick([[true, false], [false, true], [true, true], [false, false]]);
     const say = (o: boolean, u: boolean) => `$${n(a)} ${o ? '<' : '≤'} x ${u ? '<' : '≤'} ${n(b)}$`;
-    return pick('数直線の青い所を表す不等式は？', [say(p, q), say(!p, !q), say(p, !q), say(!p, q)], `白丸はその数を含まず、黒丸は含みます。左の端の ${n(a)} は${p ? '含まず' : '含み'}、右の端の ${n(b)} は${q ? '含みません' : '含みます'}。だから ${say(p, q)} です。`, { fig: <NumLine from={-5} to={5} step={1} spans={[[a, b, p, q]]} /> });
+    return pick('数直線の青い所を表す不等式は？', [say(p, q), say(!p, !q), say(p, !q), say(!p, q)], `○ はその数を含まず、● は含みます。左の端の ${n(a)} は${p ? '含まず' : '含み'}、右の端の ${n(b)} は${q ? '含みません' : '含みます'}。だから ${say(p, q)} です。`, { fig: <NumLine from={-5} to={5} step={1} spans={[[a, b, p, q]]} /> });
   },
   // 負の数で割ると、向きが変わる
   (r) => {
@@ -32,7 +32,7 @@ export default [
     const b = a + r.int(2, 5);
     const [p, q] = [r.pick([true, false]), r.pick([true, false])];
     const all = Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((v) => (v > a || !p) && (v < b || !q));
-    return num('2 つの不等式の解を、1 つの数直線に重ねました。両方の解に入る整数は、何個？', all.length, `色の濃い所が、重なる範囲 $${n(a)} ${p ? '<' : '≤'} x ${q ? '<' : '≤'} ${n(b)}$ です。${p || q ? '白丸の数は入りません。' : '黒丸の数も入ります。'}整数は ${all.map(n).join('、')} の ${all.length} 個です。`, { unit: '個', fig: <NumLine from={-5} to={5} step={1} spans={[[a, null, p], [null, b, false, q]]} /> });
+    return num('2 つの不等式の解を、1 つの数直線に重ねました。両方の解に入る整数は、何個？', all.length, `色の濃い所が、重なる範囲 $${n(a)} ${p ? '<' : '≤'} x ${q ? '<' : '≤'} ${n(b)}$ です。${p || q ? '○ の数は入りません。' : '● の数も入ります。'}整数は ${all.map(n).join('、')} の ${all.length} 個です。`, { unit: '個', fig: <NumLine from={-5} to={5} step={1} spans={[[a, null, p], [null, b, false, q]]} /> });
   },
   // 連立不等式を解く
   (r) => {

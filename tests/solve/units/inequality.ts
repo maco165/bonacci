@@ -2,10 +2,10 @@ import type { Solve } from '../check';
 
 const num = (s: string) => Number(s.replace('−', '-'));
 type Side = { at: number; closed: boolean };
-/** 数直線の説明 (「−3 の黒丸から、2 の白丸まで」「4 の白丸から左へ続く」) から、左の端と右の端。黒丸はその数を含み、白丸は含まない */
+/** 数直線の説明 (「−3 の塗った丸から、2 の空いた丸まで」「4 の空いた丸から左へ続く」) から、左の端と右の端。塗った丸はその数を含み、空いた丸は含まない */
 const ends = (label: string) => {
-  const side = (m: RegExpExecArray | null): Side | null => m && { at: num(m[1]), closed: m[2] === '黒丸' };
-  return { low: side(/(−?\d+) の(黒丸|白丸)から(?:、|右へ)/.exec(label)), high: side(/(−?\d+) の(黒丸|白丸)(?:まで|から左へ)/.exec(label)) };
+  const side = (m: RegExpExecArray | null): Side | null => m && { at: num(m[1]), closed: m[2] === '塗った丸' };
+  return { low: side(/(−?\d+) の(塗った丸|空いた丸)から(?:、|右へ)/.exec(label)), high: side(/(−?\d+) の(塗った丸|空いた丸)(?:まで|から左へ)/.exec(label)) };
 };
 const inside = (x: number, low: Side | null, high: Side | null) => (!low || x > low.at || (low.closed && x === low.at)) && (!high || x < high.at || (high.closed && x === high.at));
 /** ax + b > c を解く。負の数で割ると、向きが変わる */

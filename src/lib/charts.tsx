@@ -231,7 +231,7 @@ export function Boxes({ rows, ...rule }: Rule & { rows: { name?: string; five: [
   );
 }
 
-/** 数直線。points は [値, 名前, 白丸か]、spans は [左の端, 右の端, 左が白丸か, 右が白丸か]。端に null を書くと、先へ続く矢印。name は、「数直線」を習う前の学年で使う呼び方 */
+/** 数直線。points は [値, 名前, 空いた丸か]、spans は [左の端, 右の端, 左が空いた丸か, 右が空いた丸か]。端に null を書くと、先へ続く矢印。name は、「数直線」を習う前の学年で使う呼び方 */
 export function NumLine({ points = [], spans = [], name: what = '数直線', fmt, ...rule }: Rule & { points?: [number, string?, boolean?][]; spans?: [number | null, number | null, boolean?, boolean?][]; name?: string; fmt?: (v: number) => string }) {
   const y = spans.length ? 52 : points.some((p) => p[1]) ? 38 : 20;
   const { from, to, step, label = step, unit = '' } = rule;
@@ -244,7 +244,7 @@ export function NumLine({ points = [], spans = [], name: what = '数直線', fmt
     const ticks = Math.round((v - left) / step);
     return every > 1 && ticks ? `${num(left)} から右へ ${ticks} 目もり` : num(v);
   });
-  const end = (v: number, open?: boolean) => `${at(v)} の${open ? '白丸' : '黒丸'}`;
+  const end = (v: number, open?: boolean) => `${at(v)} の${open ? '空いた丸' : '塗った丸'}`;
   const say = [
     `${what}。${num(from)} から ${amount(to, unit)} まで`,
     every > 1 ? `${amount(label, unit)}ごとに数字があって、その間は ${every} 目もり` : `1 目もり ${amount(step, unit)}`,
