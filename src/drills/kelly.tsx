@@ -2,17 +2,19 @@ import { Plane } from '../lib/charts';
 import { n, num, pick, type Drill } from '../lib/drill';
 import { range, tidy } from '../lib/svg';
 
-/** 勝つと賭けた分だけ増え、負けると賭けた分だけ減るときの、1 回あたりの増え方 (対数) */
-const growth = (p: number, f: number) => (p / 100) * Math.log(1 + f) + (1 - p / 100) * Math.log(1 - f);
+/** 勝つと賭けた分の b 倍だけ増え、負けると賭けた分だけ減るときの、1 回あたりの増え方 (対数) */
+const growth = (p: number, f: number, b = 1) => (p / 100) * Math.log(1 + b * f) + (1 - p / 100) * Math.log(1 - f);
 /** 勝率 (%) ごとの、賭ける割合。[いちばん速い割合, 増えるがいちばん速くはない割合, 減っていく割合]。0 に近くて見分けにくい所は外す */
 const RATES: [number, number, number[], number[]][] = [[55, 0.1, [], [0.3]], [60, 0.2, [0.1, 0.3], [0.5]], [65, 0.3, [0.1, 0.2, 0.4, 0.5], [0.7]], [70, 0.4, [0.2, 0.3, 0.5, 0.6], [0.8]], [75, 0.5, [0.2, 0.3, 0.6, 0.7], [0.9]]];
+/** 図から頂点を読む組。[勝率 (%), 勝ったときの倍率, いちばん速い割合]。山がなだらかで、頂点を読みにくい組 (勝率 80% で 2 倍など) は外す */
+const PEAKS = [[55, 1, 0.1], [60, 1, 0.2], [65, 1, 0.3], [70, 1, 0.4], [75, 1, 0.5], [80, 1, 0.6], [85, 1, 0.7], [40, 2, 0.1], [60, 2, 0.4], [40, 3, 0.2], [55, 3, 0.4], [60, 4, 0.5], [25, 5, 0.1], [50, 5, 0.4]];
 /** 増え方のグラフ。山の頂点と、軸より下がる所の両方が見える高さにする。曲線が目もりの字を横切る所だけ、字を書かない */
-const Growth = (p: number, best: number, last: number) => {
-  const top = growth(p, best);
-  const low = Math.max(top * 0.9, -growth(p, last) * 1.2);
-  const crossed = (v: number) => growth(p, v + 0.035) < 0 && growth(p, v - 0.035) > -0.1 * (low + top * 1.3);
-  const seen = range(0.1, 0.9, 0.1).filter((f) => growth(p, f) >= -low).map((f) => `${f} で ${n(+growth(p, f).toFixed(3))}`);
-  return <Plane x={[0, 1]} y={[-low, top * 1.3]} h={170} grid={[0.1, 0]} names={['$f$', '増え方']} xt={range(0.1, 1, 0.1).filter((v) => !crossed(v)).map((v) => [v, String(v)])} yt={[]} curves={[{ f: (f) => growth(p, f), c: 'blue', to: 0.999 }]} label={`横が賭ける割合 f、縦が 1 回あたりの増え方のグラフ。f が 0 で 0、${seen.join('、')}。その右は、さらに下がる`} />;
+const Growth = (p: number, best: number, last: number, b = 1) => {
+  const top = growth(p, best, b);
+  const low = Math.max(top * 0.9, -growth(p, last, b) * 1.2);
+  const crossed = (v: number) => growth(p, Math.min(v + 0.035, 0.999), b) < 0 && growth(p, v - 0.035, b) > -0.1 * (low + top * 1.3);
+  const seen = range(0.1, 0.9, 0.1).filter((f) => growth(p, f, b) >= -low).map((f) => `${f} で ${n(+growth(p, f, b).toFixed(3))}`);
+  return <Plane x={[0, 1]} y={[-low, top * 1.3]} h={170} grid={[0.1, 0]} names={['$f$', '増え方']} xt={range(0.1, 1, 0.1).filter((v) => !crossed(v)).map((v) => [v, String(v)])} yt={[]} curves={[{ f: (f) => growth(p, f, b), c: 'blue', to: 0.999 }]} label={`横が賭ける割合 f、縦が 1 回あたりの増え方のグラフ。f が 0 で 0、${seen.join('、')}。その右は、さらに下がる`} />;
 };
 /** 勝率 (%) と、勝ったときの倍率と、いちばん速く増える割合 */
 const ODDS = [2, 3, 4, 5].flatMap((b) => range(25, 80, 5).map((p) => [p, b, tidy(p / 100 - (100 - p) / 100 / b)])).filter(([, , f]) => f >= 0.1 && Number.isInteger(tidy(f * 1000)));
@@ -35,8 +37,10 @@ export default [
   },
   // いちばん速く増える割合を、グラフから読む
   (r) => {
-    const [p, best] = r.pick<[number, number]>([...RATES.map(([p, best]): [number, number] => [p, best]), [80, 0.6]]);
-    return num(`勝率 ${p}% で、勝つと賭けた分だけ増え、負けると賭けた分だけ減ります。図は、持ち点の割合 $f$ を賭け続けるときの、1 回あたりの増え方です。いちばん速く増える $f$ は？`, best, `グラフのいちばん高い所を読みます。勝つ額と負ける額が同じときは、勝率から負ける率を引いた数になります。$${p / 100} − ${tidy(1 - p / 100)} = ${best}$ です。`, { fig: Growth(p, best, best) });
+    const [p, b, best] = r.pick(PEAKS);
+    const q = tidy(1 - p / 100);
+    const why = b > 1 ? `計算でも、勝率から、負ける率を ${b} で割った数を引いて、$${p / 100} − ${q} ÷ ${b} = ${best}$ です。` : `勝つ額と負ける額が同じときは、勝率から負ける率を引いた数になります。$${p / 100} − ${q} = ${best}$ です。`;
+    return num(`勝率 ${p}% で、勝つと賭けた分${b > 1 ? `の ${b} 倍` : ''}だけ増え、負けると賭けた分だけ減ります。図は、持ち点の割合 $f$ を賭け続けるときの、1 回あたりの増え方です。いちばん速く増える $f$ は？`, best, `グラフのいちばん高い所を読みます。${why}`, { fig: Growth(p, best, best, b) });
   },
   // 勝ちのほうが大きいときの割合
   (r) => {
