@@ -15,7 +15,7 @@ const name = (n: number, k: number) => {
 const Term = ({ x, y, s }: { x: number; y: number; s: string }) => {
   const parts = [...s.matchAll(/(\d+)?([ab])(?:\^(\d))?/g)];
   return (
-    <text class="tx mt" x={x} y={y} text-anchor="middle" font-size="17" fill={C.ink}>
+    <text class="mt" x={x} y={y} text-anchor="middle" font-size="17" fill={C.ink}>
       {parts.flatMap(([, k, letter, up], i) => [k && <tspan key={`k${i}`}>{k}</tspan>, <tspan key={i} class="mi">{letter}</tspan>, up && <><tspan key={`u${i}`} dy="-6" font-size="11">{up}</tspan><tspan dy="6" font-size="11">{'\u200a'}</tspan></>])}
     </text>
   );
@@ -27,7 +27,7 @@ export default play({
     const left = 170 - (SLOT * (n + 1)) / 2;
     return (
       <Svg h={222} label={`${n} 個のかっこから a か b を 1 つずつ選ぶ選び方を、b の個数で分けた図。b が 0 個から ${n} 個まで順に、${range(0, n).map((k) => `${choose(n, k)} 通り`).join('、')}`}>
-        <text class="tx mt" x="170" y="22" text-anchor="middle" font-size="17" fill={C.ink}>
+        <text class="mt" x="170" y="22" text-anchor="middle" font-size="17" fill={C.ink}>
           {range(1, n).map((i) => <tspan key={i}>(<tspan class="mi">a</tspan> + <tspan class="mi">b</tspan>)</tspan>)}
         </text>
         {range(0, n).map((k) => {
@@ -37,7 +37,7 @@ export default play({
               {ways(n).filter((w) => count(w) === k).map((w, i) => (
                 <g key={w}>
                   <rect x={x - 29} y={FOOT - LINE * (i + 1) + 1} width="58" height={LINE - 3} rx="3" fill={C.blue} fill-opacity="0.12" />
-                  <text class="tx mt" x={x} y={FOOT - LINE * i - 6} text-anchor="middle" font-size="16" letter-spacing="2">
+                  <text class="mt" x={x} y={FOOT - LINE * i - 6} text-anchor="middle" font-size="16" letter-spacing="2">
                     {[...w].map((c, j) => <tspan key={j} class="mi" fill={c === 'b' ? C.red : C.ink} font-weight={c === 'b' ? 900 : undefined}>{c}</tspan>)}
                   </text>
                 </g>

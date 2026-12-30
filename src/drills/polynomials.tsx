@@ -1,4 +1,4 @@
-import { expr, n, num, pick, term, type Drill } from '../lib/drill';
+import { co, expr, n, num, pick, term, type Drill } from '../lib/drill';
 import { fr } from '../lib/math';
 import { Geo, poly, seg, txt } from '../lib/shapes';
 import { range, Svg, Tx } from '../lib/svg';
@@ -37,7 +37,7 @@ export default [
     const by = `x${term(d)}`;
     const mid = b + q * d;
     const [head, whole] = [`${q === 1 ? '' : q}x`, expr([q, mid, b * d + c])];
-    return num(`$(${whole}) ÷ (${by})$ の商と余りは？`, [b, c], `$x^2$ の項を合わせるので、商は $${head}$ から始まります。確かめると $(${by})(${head} + ${b}) + ${c} = ${whole}$ なので、商は $${head} + ${b}$、余りは ${c}`, { parts: [[`商は $${head} +$`], ['余りは']] });
+    return num(`$(${whole}) ÷ (${by})$ の商と余りは？`, [b, c], `$x^2$ の項を合わせるので、商は $${head}$ から始まります。$${head} × (${by})$ を引くと、残りは $${co(b)}x${term(b * d + c)}$ です。次に $${b} × (${by})$ を引くと ${c} が残るので、商は $${head} + ${b}$、余りは ${c}`, { parts: [[`商は $${head} +$`], ['余りは']] });
   },
   // 因数分解と、分数式
   (r) => {
@@ -63,7 +63,7 @@ export default [
     const [k, edge] = [r.int(2, 9), r.pick([true, false])];
     const [w, h] = [1.35 * k, k / 1.35];
     const area = k * k;
-    return num(edge ? `面積が ${area} cm² の長方形で、まわりの長さがいちばん短いのは何 cm？` : `面積が ${area} の長方形で、たて $x$ と横 $y$ の和 $x + y$ の最小値は？`, edge ? 4 * k : 2 * k, `$x > 0$, $y > 0$ なら $x + y ≥ 2√{xy} = 2√{${area}} = ${2 * k}$ です。$x = y = ${k}$ の正方形のとき、いちばん小さくなります。${edge ? `まわりの長さは $2 × ${2 * k} = ${4 * k}$ cm` : `最小値は ${2 * k}`}`, {
+    return num(edge ? `面積が ${area} cm² の長方形で、まわりの長さがいちばん短いのは何 cm？` : `面積が ${area} の長方形で、たて $x$ と横 $y$ の和 $x + y$ の最小値は？`, edge ? 4 * k : 2 * k, `$x > 0$, $y > 0$ なので、相加平均と相乗平均の関係から $x + y ≥ 2√{xy} = 2√{${area}} = ${2 * k}$ です。$x = y = ${k}$ の正方形のとき、いちばん小さくなります。${edge ? `まわりの長さは $2 × ${2 * k} = ${4 * k}$ cm` : `最小値は ${2 * k}`}`, {
       ...(edge ? { unit: 'cm' } : {}),
       fig: <Geo box={[0, 0, w, h]} max={170} label={`たて x、横 y、面積 ${area} の長方形`} items={[poly([[0, 0], [w, 0], [w, h], [0, h]], { fill: 'blue', c: 'blue' }), seg([0, 0], [w, 0], { name: '$y$', c: 'blue' }), seg([0, h], [0, 0], { name: '$x$', c: 'blue' }), txt([w / 2, h / 2], `面積 ${area}`)]} />,
     });

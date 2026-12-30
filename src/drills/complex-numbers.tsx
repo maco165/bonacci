@@ -42,9 +42,9 @@ export default [
     const size = p * p + q * q;
     const rest = expr([1, -2 * p, size]);
     const by = `x${term(-root)}`;
-    return num(`図は $y = f(x)$ のグラフで、$f(x) = ${expr([1, -(root + 2 * p), size + 2 * p * root, -root * size])}$ です。$f(x) = 0$ の虚数解を $p ± qi$ ($q > 0$) とすると、$p$ と $q$ は？`, [p, q], `グラフから $f(${n(root)}) = 0$ なので、$f(x)$ は $${by}$ で割り切れます。$(${by})(${rest}) = 0$ となり、$${rest} = 0$ を解くと $x = ${p ? `${n(p)} ± ` : '±'}${q === 1 ? '' : q}i$ です。$p = ${n(p)}$, $q = ${q}$`, {
+    return num(`図は $y = f(x)$ のグラフで、$f(x) = ${expr([1, -(root + 2 * p), size + 2 * p * root, -root * size])}$ です。$f(x) = 0$ の虚数解を $p ± qi$ ($q > 0$) とすると、$p$ と $q$ は？`, [p, q], `グラフから $f(${n(root)}) = 0$ なので、$f(x)$ は $${by}$ で割り切れます (因数定理)。$(${by})(${rest}) = 0$ となり、$${rest} = 0$ を解くと $x = ${p ? `${n(p)} ± ` : '±'}${q === 1 ? '' : q}i$ です。$p = ${n(p)}$, $q = ${q}$`, {
       neg: true, parts: [['$p =$'], ['$q =$']],
-      fig: <Plane x={[-4, 4]} y={[-20, 20]} h={210} num={1} yt={[]} grid={[1, 5]} curves={[{ f: (x) => (x - root) * ((x - p) ** 2 + q * q), c: 'blue' }]} points={[{ at: [root, 0] }]} label={`3 次関数 $y = f(x)$ のグラフ。$x$ 軸とは $x = ${n(root)}$ の 1 点だけで交わる`} />,
+      fig: <Plane x={[-4, 4]} y={[-25, 25]} h={210} num={1} yt={[]} grid={[1, 5]} curves={[{ f: (x) => (x - root) * ((x - p) ** 2 + q * q), c: 'blue' }]} points={[{ at: [root, 0] }]} label={`3 次関数 $y = f(x)$ のグラフ。$x$ 軸とは $x = ${n(root)}$ の 1 点だけで交わる`} />,
     });
   },
   // 共役な解と、剰余の定理
@@ -57,6 +57,6 @@ export default [
     const [t, b, c] = [r.pick([-2, -1, 1, 2, 3]), r.signed(5), r.signed(6)];
     const v = t ** 3 + b * t + c;
     const by = `x${term(-t)}`;
-    return num(`$x^3${term(b, 'x')}${term(c)}$ を $${by}$ で割った余りは？`, v, `商を $Q(x)$、余りを $R$ とすると、もとの式は $(${by})Q(x) + R$ です。$x = ${n(t)}$ を入れると、余りだけが残ります。$${par(t)}^3 ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : `${Math.abs(b)} × `}${par(t)}${term(c)} = ${n(v)}$`, { neg: true });
+    return num(`$x^3${term(b, 'x')}${term(c)}$ を $${by}$ で割った余りは？`, v, `商を $Q(x)$、余りを $R$ とすると、もとの式は $(${by})Q(x) + R$ です。$x = ${n(t)}$ を入れると、余りだけが残ります (剰余の定理)。$${par(t)}^3 ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : `${Math.abs(b)} × `}${par(t)}${term(c)} = ${n(v)}$`, { neg: true });
   },
 ] satisfies Drill;

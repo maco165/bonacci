@@ -51,11 +51,11 @@ export default [
     const b = r.signed(4 - R);
     const a = r.signed(3, [b, -b]);
     const opts = [circle(a, b, R * R), circle(-a, -b, R * R), circle(a, b, R), circle(b, a, R * R)];
-    // 目もりの字は、円の線に重ならない所にだけ付ける
+    // 目もりの字は、円の線に重ならない所にだけ付ける。x 軸の −1 は、右どなりの O と続いて −10 に見えるので付けない
     const clear = (x: number, y: number) => Math.abs(Math.hypot(x - a, y - b) - R) > 0.400;
     const marks = (max: number, ok: (v: number) => boolean) => range(-max, max).filter((v) => v && ok(v)).map((v): [number, string] => [v, n(v)]);
     if (r.pick([true, true, false])) return pick('この円の方程式は？', opts, `中心は $${at([a, b])}$、半径は ${R} です。中心からの距離の 2 乗が $${R}^2 = ${R * R}$ なので、${opts[0]}`, {
-      fig: <Plane x={[-6, 6]} y={[-4.500, 4.500]} xt={marks(6, (v) => clear(v, -0.450))} yt={marks(4, (v) => clear(-0.500, v))} curves={[ring(a, b, R)]} points={[{ at: [a, b] }]} label={`中心が $${at([a, b])}$ で、半径が ${R} の円`} />,
+      fig: <Plane x={[-6, 6]} y={[-4.500, 4.500]} xt={marks(6, (v) => v !== -1 && clear(v, -0.450))} yt={marks(4, (v) => clear(-0.500, v))} curves={[ring(a, b, R)]} points={[{ at: [a, b] }]} label={`中心が $${at([a, b])}$ で、半径が ${R} の円`} />,
     });
     return pick(`円 $x^2 + y^2${term(-2 * a, 'x')}${term(-2 * b, 'y')}${term(a * a + b * b - R * R)} = 0$ を、中心と半径が分かる形に直すと？`, opts, `$x$ と $y$ を、それぞれ平方完成します。両辺に ${a * a} と ${b * b} を足して整理すると、${opts[0]} です。中心は $${at([a, b])}$、半径は ${R}`);
   },
@@ -65,17 +65,18 @@ export default [
       const [[a, b, size], R] = [r.pick([[3, 4, 5], [4, 3, 5], [3, -4, 5], [4, -3, 5], [5, 12, 13], [12, 5, 13]]), r.int(1, 4)];
       const k = size * R;
       return num(`直線 $${a}x${term(b, 'y')} = k$ ($k > 0$) が、円 $x^2 + y^2 = ${R * R}$ に接します。$k$ の値は？`, k, `接するのは、中心 $(0, 0)$ から直線までの距離が、半径 ${R} と同じときです。距離は $${fr('k', `√{${a}^2 + ${par(b)}^2}`)} = ${fr('k', size)}$ なので、$k = ${R} × ${size} = ${k}$`, {
-        fig: <Plane x={[-7, 7]} y={[-4.800, 4.800]} num={0} grid={0} curves={[ring(0, 0, R), { f: (x) => (k - a * x) / b, to: 6.200, c: 'red' }]} label="原点を中心とする円と、円に 1 点で接する直線" />,
+        fig: <Plane x={[-7, 7]} y={[-4.800, 4.800]} num={0} grid={0} curves={[ring(0, 0, R), { f: (x) => (k - a * x) / b, from: b > 0 ? (k - 4.400 * b) / a : -7, to: 6.200, c: 'red' }]} label="原点を中心とする円と、円に 1 点で接する直線" />,
       });
     }
     const [m, c, low, high] = r.pick(CROSS);
     const line = `${co(m)}x${term(c)}`;
+    const ends = [-5.800, 5.800].map((y) => (y - c) / m); // 直線は、軸の名前の y に重ならない高さで止める
     const cs = [1 + m * m, 2 * m * c, c * c - 25];
     const g = gcd(gcd(cs[0], cs[1]), cs[2]);
     const factors = low && high ? `(x${term(-low)})(x${term(-high)})` : `x(x${term(-(low || high))})`;
     return num(`円 $x^2 + y^2 = 25$ と直線 $y = ${line}$ の、2 つの交点の $x$ 座標は？`, [low, high], `円の式の $y$ に $${line}$ を入れて整理すると、$${expr(cs.map((v) => v / g))} = 0$ です。$${factors} = 0$ なので、$x = ${n(low)}, ${n(high)}$`, {
       neg: true, parts: [['小さいほうは'], ['大きいほうは']],
-      fig: <Plane x={[-8, 8]} y={[-5.500, 5.500]} num={0} curves={[ring(0, 0, 5), { f: (x) => m * x + c, c: 'red' }]} label={`円 $x^2 + y^2 = 25$ と、直線 $y = ${line}$。2 点で交わる`} />,
+      fig: <Plane x={[-9, 9]} y={[-6.500, 6.500]} num={0} curves={[ring(0, 0, 5), { f: (x) => m * x + c, from: Math.min(...ends), to: Math.max(...ends), c: 'red' }]} label={`円 $x^2 + y^2 = 25$ と、直線 $y = ${line}$。2 点で交わる`} />,
     });
   },
 ] satisfies Drill;
