@@ -437,6 +437,7 @@ footer p{max-width:52em}
 
 /* 指で動かす図 (src/islands/PlayPart.tsx) */
 .play{border:3px solid var(--blue2);border-radius:6px;padding:clamp(14px,2.6vw,24px);background:var(--card);display:grid;gap:12px}
+p+[data-island]>.play{margin-block:24px}
 .play .say{min-height:3.5em;max-width:none;border-top:2px solid var(--line);padding-top:10px}
 .dials{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px}
 .dials>*{grid-column:1/-1}

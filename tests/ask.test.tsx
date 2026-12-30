@@ -6,7 +6,7 @@ import { wordsOf } from '../src/islands/Quiz';
 import { asked, figure, links, prompt, told } from '../src/lib/ask';
 import { answer, makeSet, seedOf, spots, type Got, type Q } from '../src/lib/drill';
 import { typed } from '../src/lib/math';
-import { SETS } from '../src/lib/quiz';
+import { SETS, type SetId } from '../src/lib/quiz';
 import { fromOf } from '../src/views/Unit';
 
 const LEFT = /\$|\*\*|\[\[|\[\^|\{[^{}]*\|[^{}]*\}|undefined|NaN|\[object/;
@@ -60,12 +60,12 @@ it('リンクを開くと、同じ文が入っている', () => {
   }
 });
 it('6 問の問題も、同じ形で渡す', () => {
-  for (const x of SETS.tally) {
-    const before = wordsOf(x, '', null);
+  for (const [set, list] of Object.entries(SETS)) for (const x of list) {
+    const before = wordsOf(set as SetId, x, '', null);
     expect(before).toContain(`問題: ${x.q}\n`);
     expect(before.endsWith(HINT)).toBe(true);
     expect(before).not.toContain(x.why);
-    const after = wordsOf(x, '1 本', false);
+    const after = wordsOf(set as SetId, x, '1 本', false);
     expect(after).toMatch(/私の答えは「1 本」で、まちがいでした。正しい答えは「[^」]+」です。/);
     expect(after).toContain(x.why);
     for (const text of [before, after]) expect(text).not.toMatch(LEFT);

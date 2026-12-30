@@ -4,11 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { longRun, reach, SHORT } from '../src/islands/Glance';
 import QuizPart from '../src/islands/Quiz';
 import { MODES, pick, why } from '../src/islands/Rewrite';
-import { readNumber, SETS } from '../src/lib/quiz';
-import { count, signs, strokes, wedges } from './again';
+import { AFTER, readNumber, SETS, type SetId } from '../src/lib/quiz';
+import { PAGES } from '../src/pages';
+import { count, piles, signs, strokes, wedges } from './again';
 
 // 計算で正解を出せない選択問題は、正解に入る言葉をここに持つ
-const WORDS: Record<string, string> = { '0 が必要になった': '26 と 206' };
+const WORDS: Record<string, string> = { '0 が必要になった': '26 と 206', '12 ÷ 0 の答え': '0 を掛けて 12 に戻る数が、1 つも無い', '1 と 60': '終わりの空いた位' };
 
 describe('テーマの問題', () => {
   for (const [set, quiz] of Object.entries(SETS)) {
@@ -24,6 +25,10 @@ describe('テーマの問題', () => {
           } else if (kind === 'egypt') {
             const [h, t, o] = signs(a);
             expect(x.why).toContain(`うずまき (100) が ${h} つ、門の形 (10) が ${t} つ、棒 (1) が ${o} 本なので ${h * 100} + ${t * 10} + ${o} = ${a}`);
+          } else if (kind === 'stones') {
+            const { values, counts } = piles(a, b || 10);
+            expect(x.why).toContain(`${values.map((v, k) => `${v} の溝に ${counts[k]} 個`).join('、')}なので、${values.map((v, k) => v * counts[k]).join(' + ')} = ${a} です`);
+            expect(nums).toEqual(b ? [b, 1] : []);
           } else {
             const full = a % 5 ? strokes(a) - 1 : strokes(a);
             expect(x.why).toContain(`5 本の束が ${full} つで ${full * 5} 本、残りが ${a - full * 5} 本なので ${a} 本`);
@@ -31,13 +36,22 @@ describe('テーマの問題', () => {
         } else if (x.type === 'build') {
           expect(x.ans).toEqual(signs(x.target));
           expect(nums[0]).toBe(x.target);
-          expect(x.why).toContain(`100 を ${x.ans[0]} つ、10 を ${x.ans[1]} つ、1 を ${x.ans[2]} つ`);
+          expect(x.why).toContain(x.board ? `100 の溝に ${x.ans[0]} 個、10 の溝に ${x.ans[1]} 個、1 の溝に ${x.ans[2]} 個` : `100 を ${x.ans[0]} つ、10 を ${x.ans[1]} つ、1 を ${x.ans[2]} つ`);
         } else if (x.count) {
           const [h, t, o] = signs(x.count);
           expect(x.opts[x.ans]).toBe(`${h + t + o} 個`);
           expect(new Set(x.opts).size).toBe(x.opts.length);
           expect(nums[0]).toBe(x.count);
           expect(x.why).toContain(`100 が ${h} 個、10 が ${t} 個、1 が ${o} 個で ${h + t + o} 個`);
+        } else if (x.bare) {
+          const left = (n: string) => n.replaceAll('0', '');
+          expect(nums[0]).toBe(x.bare);
+          expect(x.opts[x.ans]).toBe(left(`${x.bare}`));
+          expect(new Set(x.opts).size).toBe(x.opts.length);
+          // わけに挙げた別の数も、0 を書かないと同じになる
+          const others = /(\d+) や (\d+) も、0 を書かないと同じ (\d+) です/.exec(x.why)!.slice(1);
+          expect(others.map(left)).toEqual([x.opts[x.ans], x.opts[x.ans], x.opts[x.ans]]);
+          expect(new Set([...others, `${x.bare}`]).size).toBe(4);
         } else {
           const word = Object.entries(WORDS).find(([q]) => x.q.includes(q))?.[1];
           expect(word, '正解に入る言葉が、この検査に無い').toBeDefined();
@@ -51,6 +65,13 @@ describe('テーマの問題', () => {
     expect(html).toContain(SETS.tally[0].q);
     expect(html).toContain(`${SETS.tally.length} 問中 1 問目`);
     expect(count(/ d="([^"]*)"/.exec(html)![1], /M/g)).toBe(17);
+    const board = renderToString(<QuizPart set="zero" />);
+    expect(board).toContain(SETS.zero[0].q);
+    expect(count(board, /<circle/g)).toBe(8);
+  });
+  it('終わったあとの行き先が、組ごとにある', () => {
+    const paths = PAGES.map((p) => p.path);
+    for (const set of Object.keys(SETS) as SetId[]) for (const to of [`themes/${set}/`, `practice/${set}/`, AFTER[set].next[0]]) expect(paths, set).toContain(to);
   });
   it('打った答えの読み取り', () => {
     expect(['17', ' 17 ', '１７', '017'].map(readNumber)).toEqual([17, 17, 17, 17]);
