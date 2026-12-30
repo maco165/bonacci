@@ -34,7 +34,7 @@ export default [
     if (r.int(0, 2) === 0) {
       const [low, high] = [r.int(1, 4), r.int(7, 10)];
       const values = [low, high, ...Array.from({ length: 8 }, () => r.int(low, high))];
-      return num('図は、10 人の小テストの点数です。点数の範囲は？', high - low, `範囲は、いちばん大きい値から、いちばん小さい値を引いた数です。$${high} − ${low} = ${high - low}$ 点。データの広がりを、1 つの数で表します。`, {
+      return num('図は、10 人の小テストの点数です。点数の範囲は何点？', high - low, `範囲は、いちばん大きい値から、いちばん小さい値を引いた数です。$${high} − ${low} = ${high - low}$ 点。データの広がりを、1 つの数で表します。`, {
         unit: '点', fig: <DotPlot values={values} from={0} to={10} step={1} unit="点" />,
       });
     }

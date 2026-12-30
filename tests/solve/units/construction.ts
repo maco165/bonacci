@@ -24,11 +24,17 @@ export default [
     if (/^直線 ℓ から離れた所に点 P/.test(s) && s.includes('P と弧の交点を通る')) return '直線上にない点を通る垂線';
     throw new Error(`何の作図か分からない: ${s}`);
   },
-  ({ fig }) => {
-    const [pa, am] = numbers(fig.label);
-    must(pa > am && am > 0, '直角三角形 PAM ができるか');
+  ({ ask, fig }) => {
+    const [long, am] = numbers(fig.label);
+    must(long > am && am > 0, '直角三角形ができるか');
     // 垂直二等分線の上の点は、A と B から同じ距離。M は AB の真ん中
-    return [pa, am * 2];
+    if (!ask.includes('弦')) return [long, am * 2];
+    // 円の弦。O を (0, 0)、弦を横の線に置くと、OM は縦になる。A から M のほうへ進み、円ともう 1 度交わる所を B として測る
+    must(/OA は \d+ cm、AM は \d+ cm/.test(fig.label), 'OA と AM の順に書いてあるか');
+    const [A, go]: P[] = [[-am, -Math.sqrt(long ** 2 - am ** 2)], [am, 0]];
+    const t = (-2 * dot(go, A)) / dot(go, go);
+    const B: P = [A[0] + t * go[0], A[1] + t * go[1]];
+    return [Math.hypot(...minus(B, A)), Math.hypot(...B)];
   },
   ({ ask, nums, figs }) => {
     // 頂点を 1 つずつ動かして、赤い三角形の頂点と比べる

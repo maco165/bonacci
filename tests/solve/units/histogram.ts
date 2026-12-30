@@ -22,7 +22,13 @@ export default [
     const hit = all[theOne(all, (c) => c[0] === from && c[1] === to)];
     return [hit[1] - hit[0], hit[2]];
   },
-  ({ fig }) => {
+  ({ ask, nums, fig }) => {
+    if (ask.includes('範囲')) {
+      // ドットプロットの点を 1 人ずつに戻し、どの 2 人の差がいちばん大きいかを見る
+      const people = [...fig.label.matchAll(/(\d+) ?点 ?が (\d+) 個/g)].flatMap((m) => Array<number>(Number(m[2])).fill(Number(m[1])));
+      must(people.length === nums[0], '点の数が、人数と同じか');
+      return Math.max(...people.flatMap((a) => people.map((b) => a - b)));
+    }
     const all = classes(fig.label);
     const most = Math.max(...all.map((c) => c[2]));
     const [from, to] = all[theOne(all, (c) => c[2] === most)];
