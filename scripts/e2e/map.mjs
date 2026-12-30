@@ -10,6 +10,21 @@ const top = (page, id) => page.locator(`#${id}`).evaluate((e) => Math.round(e.ge
 /** その単元が開いて、画面を送り終わるまで待つ。送るのは描き直しの次のコマなので、すぐに測ると、まだ見えていないことがある */
 const opened = (page, id) => page.waitForFunction((to) => document.querySelector('.web .now')?.id === to && new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))), id);
 
+/** 2 行になった札のうち、言葉の途中で折れたもの。折れた所は / */
+const torn = () => [...document.querySelectorAll('.web-row>ul a>.ic+span')].map((name) => {
+  const [walk, spot] = [document.createTreeWalker(name, NodeFilter.SHOW_TEXT), document.createRange()];
+  let [text, top] = ['', Infinity];
+  while (walk.nextNode()) for (let i = 0; i < walk.currentNode.length; i++) {
+    spot.setStart(walk.currentNode, i);
+    spot.setEnd(walk.currentNode, i + 1);
+    const box = spot.getBoundingClientRect();
+    if (box.top > top + 8) text += '/';
+    if (box.width) top = box.top;
+    text += walk.currentNode.data[i];
+  }
+  return text;
+}).filter((text) => /[^のとをで、・ ]\//.test(text));
+
 for (const width of [320, 390, 1280]) {
   scene(`地図をたどる (幅 ${width})`, { fonts: true, keeps: false, still: true, viewport: { width, height: 700 } }, async (page, ok, open) => {
     await open('themes/');
@@ -17,6 +32,7 @@ for (const width of [320, 390, 1280]) {
     const chip = (id) => page.locator(`.web #${id}`);
     const needs = needsOf(UNIT.get('area-triangle'));
     const nexts = nextOf('area-triangle').map((u) => u.id);
+    ok('札の名前が、言葉の途中で折れない', await page.evaluate(torn), []);
     ok('はじめは、最初の単元が開いている', [await page.locator('.web a[aria-expanded=true]').count(), await page.locator('.web .now').getAttribute('id')], [1, OPEN[0].id]);
     // 上の欄が閉じても、押した札は動かない
     await chip('area-triangle').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
