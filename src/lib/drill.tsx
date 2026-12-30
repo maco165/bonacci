@@ -172,11 +172,13 @@ const spots = (q: Plot) => {
   const all = range(Math.ceil(q.x[0]), q.x[1]).flatMap((x) => range(Math.ceil(q.y[0]), q.y[1]).filter((y) => q.on(x, y)).map((y) => `$(${show(x)}, ${show(y)})$`));
   return all.length === q.need ? all.join('、') : '赤い線のとおり';
 };
+/** 数に単位を付ける */
+const sized = (v: number, unit?: string) => `${show(v)}${unit ? `${unit === '%' ? '' : ' '}${unit}` : ''}`;
 /** 答えを、文に出す形にする */
 export const answer = (q: Q): string =>
-  q.t === 'num' ? (q.parts ? joined(q.parts, q.ans) : `${show(q.ans[0])}${q.unit ? `${q.unit === '%' ? '' : ' '}${q.unit}` : ''}`)
+  q.t === 'num' ? (q.parts ? joined(q.parts, q.ans) : sized(q.ans[0], q.unit))
   : q.t === 'frac' ? `$${q.ans[0] < 0 ? '−' : ''}{${Math.abs(q.ans[0])}|${q.ans[1]}}$`
   : q.t === 'pick' ? q.opts[q.ans]
   : q.t === 'look' ? `${'①②③④⑤⑥'[q.ans]}`
-  : q.t === 'rods' ? q.names.map((name, i) => `${name} ${show(q.ans[i])}`).join('、')
+  : q.t === 'rods' ? q.names.map((name, i) => `${name} ${sized(q.ans[i], q.unit)}`).join('、')
   : spots(q);
