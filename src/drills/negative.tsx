@@ -41,14 +41,14 @@ export default [
     const right = times ? b * -c : b / -c;
     const [first, second] = [inside ? `(−${a})^2` : `−${a}^2`, `${inner(b)} ${times ? '×' : '÷'} (−${c})`];
     const ans = minus ? square - right : square + right;
-    return num(`$${first} ${minus ? '−' : '+'} ${second}$ を計算すると？`, ans, `累乗、${times ? 'かけ算' : 'わり算'}、${minus ? 'ひき算' : 'たし算'}の順です。$${first} = ${n(square)}$${inside ? '' : ` ($${a}^2$ に − を付けた数)`}、$${second} = ${n(right)}$ なので、$${n(square)} ${minus ? '−' : '+'} ${inner(right)} = ${n(ans)}$`, { neg: true });
+    return num(`$${first} ${minus ? '−' : '+'} ${second}$ を計算すると？`, ans, `累乗 (同じ数をくり返し掛けること)、${times ? 'かけ算' : 'わり算'}、${minus ? 'ひき算' : 'たし算'}の順です。$${first} = ${n(square)}$${inside ? '' : ` ($${a}^2$ に − を付けた数)`}、$${second} = ${n(right)}$ なので、$${n(square)} ${minus ? '−' : '+'} ${inner(right)} = ${n(ans)}$`, { neg: true });
   },
   // 目標との差を、正の数と負の数で表して使う
   (r) => {
     const { ask, unit, base: bases } = r.pick(GOALS);
     const [base, mean] = [r.pick(bases), r.signed(4)];
     const gaps = r.shuffle(r.pick([[-6, 1, 2, 3], [-5, -1, 2, 4], [-4, 0, 1, 3], [-3, -2, 1, 4], [-2, -1, 0, 3]])).map((v) => v + mean);
-    return num(`${ask}は、${base} ${unit}です。表は、目標との差です。4 日間の平均は、1 日に何${unit}？`, base + mean, `差の平均は、$(${n(gaps[0])}${gaps.slice(1).map((v) => term(v)).join('')}) ÷ 4 = ${n(mean)}$。目標より ${Math.abs(mean)} ${unit}${mean > 0 ? '多い' : '少ない'}ので、$${base}${term(mean)} = ${base + mean}$`, {
+    return num(`${ask}は、${base} ${unit}です。表は、目標との差です。4 日間の平均は、1 日に何${unit}？`, base + mean, `差の平均は、$(${n(gaps[0])}${gaps.slice(1).map((v) => (v ? term(v) : ' + 0')).join('')}) ÷ 4 = ${n(mean)}$。目標より ${Math.abs(mean)} ${unit}${mean > 0 ? '多い' : '少ない'}ので、$${base}${term(mean)} = ${base + mean}$`, {
       unit,
       fig: <Tab head={['曜日', '月', '火', '水', '木']} rows={[['差', ...gaps.map((v) => (v > 0 ? `+${v}` : n(v)))]]} label={`目標との差の表。単位は${unit}`} />,
     });

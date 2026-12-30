@@ -59,6 +59,6 @@ export default [
     const list = factors(v);
     const odd = [...new Set(list)].filter((p) => list.filter((q) => q === p).length % 2);
     const need = product(odd);
-    return num(`${v} に、できるだけ小さい自然数を掛けて、ある自然数の 2 乗にします。何を掛ける？`, need, `$${v} = ${powers(list)}$ です。どの素因数も偶数個にするので、奇数個ある ${odd.join(' と ')} を 1 つずつ掛けます。${odd.length > 1 ? `$${odd.join(' × ')} = ${need}$ で、` : ''}$${v} × ${need} = ${Math.round(Math.sqrt(v * need))}^2$`);
+    return num(`${v} に、できるだけ小さい自然数 (正の整数) を掛けて、ある自然数の 2 乗にします。何を掛ける？`, need, `$${v} = ${powers(list)}$ です。どの素因数も偶数個にするので、奇数個ある ${odd.join(' と ')} を 1 つ${odd.length > 1 ? 'ずつ' : ''}掛けます。${odd.length > 1 ? `$${odd.join(' × ')} = ${need}$ で、` : ''}$${v} × ${need} = ${Math.round(Math.sqrt(v * need))}^2$`);
   },
 ] satisfies Drill;

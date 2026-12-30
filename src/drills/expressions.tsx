@@ -63,7 +63,7 @@ export default [
     const [a, b, x] = [r.int(1, 3), r.signed(6), -r.int(2, 4)];
     const [p, q] = [a * x * x, b * x];
     const put = `(${n(x)})`;
-    return num(`$x = ${n(x)}$ のとき、$${expr([a, b, 0])}$ の値は？`, p + q, `負の数は、かっこに入れて代入します。$${a > 1 ? `${a} × ` : ''}${put}^2 ${b < 0 ? '−' : '+'} ${Math.abs(b) > 1 ? `${Math.abs(b)} × ` : ''}${put} = ${p}${term(q)} = ${n(p + q)}$`, { neg: true });
+    return num(`$x = ${n(x)}$ のとき、$${expr([a, b, 0])}$ の値は？`, p + q, `文字を数に置きかえることを、代入といいます。負の数は、かっこに入れます。$${a > 1 ? `${a} × ` : ''}${put}^2 ${b < 0 ? '−' : '+'} ${Math.abs(b) > 1 ? `${Math.abs(b)} × ` : ''}${put} = ${p}${term(q)} = ${n(p + q)}$`, { neg: true });
   },
   // 数とのかけ算と、ひき算
   (r) => {
@@ -77,7 +77,7 @@ export default [
     const [whole, k, rest, a] = [r.pick([8, 10, 12, 15, 20]), r.int(2, 4), r.int(1, 3), r.pick(['a', 'x'])];
     const [word, sign, flip, near, why] = r.pick(LIMITS);
     const left = `${whole} − ${k}${a}`;
-    return pick(`長さ ${whole} m のひもから、$${a}$ m のひもを ${k} 本切り取ると、残りは ${rest} m ${word}なりました。この関係を表す式は？`, [`$${left} ${sign} ${rest}$`, `$${left} ${flip} ${rest}$`, `$${left} ${near} ${rest}$`, `$${k}${a} ${sign} ${rest}$`], `残りは、全体から $${a}$ m の ${k} 本分を引いた長さで、$${left}$ (m) です。${why}ので、$${sign}$ を使います。`, {
+    return pick(`長さ ${whole} m のひもから、$${a}$ m のひもを ${k} 本切り取ると、残りは ${rest} m ${word}なりました。この関係を表す式は？`, [`$${left} ${sign} ${rest}$`, `$${left} ${flip} ${rest}$`, `$${left} ${near} ${rest}$`, `$${k}${a} ${sign} ${rest}$`], `残りは、全体から $${a}$ m の ${k} 本分を引いた長さで、$${left}$ (m) です。${why}ので、$${sign}$ を使います。大小の関係を表すこの式を、不等式といいます。`, {
       fig: <Rope k={k} a={a} whole={whole} label={`長さ ${whole} m のひもを、${a} m ずつの ${k} 本と、残りに分けた図`} />,
     });
   },
@@ -86,7 +86,7 @@ export default [
     const [{ name, by, add, first, at }, k] = [r.pick(ROWS), r.pick([3, 4])];
     return num(`マッチ棒で、${name}を横につなげます。図は ${k} ${by}の場合です。$n$ ${by}つなぐときの本数を、$n$ の式で表すと？`, [add, first], `左の端の ${first} 本に、1 ${by}増えるごとに ${add} 本ずつ足していきます。$${first} + ${add} × n = ${add}n + ${first}$`, {
       parts: [['', '$n +$'], ['']],
-      fig: <Sticks lines={at(k)} label={`マッチ棒で${name}を横に ${k} ${by}つなげた図。となりどうしは、マッチ棒を共有する。本数は、${[1, 2, k].map((m) => `${m} ${by}で ${first + add * m} 本`).join('、')}`} />,
+      fig: <Sticks lines={at(k)} label={`マッチ棒で、${name}を横に ${k} ${by}つなげた図。となりどうしは、マッチ棒を共有する。本数は、${[1, 2, k].map((m) => `${m} ${by}で ${first + add * m} 本`).join('、')}`} />,
     });
   },
 ] satisfies Drill;
