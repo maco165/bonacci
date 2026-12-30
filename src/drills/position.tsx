@@ -16,7 +16,7 @@ export default [
     const [a, b]: P2[] = [[xs[0], ys[0]], [xs[1], ys[1]]];
     return num(`左下の点をもとにします。点 A の位置は ${say(a)} です。点 B の位置は？`, b, `点 B から、まっすぐ下と、まっすぐ左を見ます。横は ${b[0]}、たては ${b[1]} の目もりなので、${say(b)} です。`, {
       parts: [['横', 'm'], ['たて', 'm']],
-      fig: <Plane x={[0, 8]} y={[0, 6]} num={1} names={NAMES} points={[{ at: a, name: 'A', c: 'blue' }, { at: b, name: 'B' }]} label={`方眼。点 A は、${where(a)}。点 B は、${where(b)}`} />,
+      fig: <Plane zero x={[0, 8]} y={[0, 6]} num={1} names={NAMES} points={[{ at: a, name: 'A', c: 'blue' }, { at: b, name: 'B' }]} label={`方眼。点 A は、${where(a)}。点 B は、${where(b)}`} />,
     });
   },
   // 位置に合う点を選ぶ。横とたてを取りちがえた点も置く
@@ -27,7 +27,7 @@ export default [
     const spots: P2[] = [[x, y], [y, x], far, last].filter((p, i, all) => all.findIndex((q) => q[0] === p[0] && q[1] === p[1]) === i) as P2[];
     const names = r.shuffle(['A', 'B', 'C', 'D'].slice(0, spots.length));
     return pick(`左下の点をもとにします。${say([x, y])} の点は？`, names.map((v) => `点 ${v}`), `横の数は右へ、たての数は上へ進む長さです。右へ ${x}、上へ ${y} 進んだ所は、点 ${names[0]} です。点 ${names[1]} は、横とたてが逆になっています。`, {
-      fig: <Plane x={[0, 7]} y={[0, 6]} num={1} names={NAMES} points={spots.map((at, i) => ({ at, name: names[i] }))} label={`方眼の上の点。${spots.map((at, i): [string, P2] => [names[i], at]).sort((p, q) => (p[0] < q[0] ? -1 : 1)).map(([name, at]) => `点 ${name} は、${where(at)}`).join('。')}`} />,
+      fig: <Plane zero x={[0, 7]} y={[0, 6]} num={1} names={NAMES} points={spots.map((at, i) => ({ at, name: names[i] }))} label={`方眼の上の点。${spots.map((at, i): [string, P2] => [names[i], at]).sort((p, q) => (p[0] < q[0] ? -1 : 1)).map(([name, at]) => `点 ${name} は、${where(at)}`).join('。')}`} />,
     });
   },
   // 進んだあとの位置
@@ -43,7 +43,7 @@ export default [
     const [A, B, C, D]: P2[] = [[x, y], [x + w, y], [x + w + s, y + h], [x + s, y + h]];
     return num(`四角形 ABCD が${s ? '平行四辺形' : '長方形'}になるように、点 D を決めます。点 D の位置は？`, D, `向かい合う辺は平行で、長さも等しくなります。辺 AD は、辺 BC と同じ進み方です。点 A から${s ? `右へ ${s}、` : ''}上へ ${h} 進んで、${say(D)} です。`, {
       parts: [['横', 'm'], ['たて', 'm']],
-      fig: <Plane x={[0, 8]} y={[0, 6]} num={1} names={NAMES} segs={[{ a: A, b: B, c: 'blue' }, { a: B, b: C, c: 'blue' }]} points={[{ at: A, name: 'A', d: [-6, 8] }, { at: B, name: 'B', d: [6, 8] }, { at: C, name: 'C' }]} label={`方眼。点 A は、${where(A)}。点 B は、${where(B)}。点 C は、${where(C)}。A と B、B と C が線で結んである`} />,
+      fig: <Plane zero x={[0, 8]} y={[0, 6]} num={1} names={NAMES} segs={[{ a: A, b: B, c: 'blue' }, { a: B, b: C, c: 'blue' }]} points={[{ at: A, name: 'A', d: [-6, 8] }, { at: B, name: 'B', d: [6, 8] }, { at: C, name: 'C' }]} label={`方眼。点 A は、${where(A)}。点 B は、${where(B)}。点 C は、${where(C)}。A と B、B と C が線で結んである`} />,
     });
   },
   // 空間の中の位置は、3 つの数で
