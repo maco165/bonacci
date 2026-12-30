@@ -1,9 +1,22 @@
 import { numbers, type Solve } from '../check';
-import { fnOf, maths, must, near, only, real, strokes, words } from './lib/m3c';
+import { alike, fnOf, maths, must, near, only, real, strokes, words } from './lib/m3c';
 
 type P = [number, number];
 /** 「lim_{x→a} 式」の a と式 */
 const limit = (s: string) => { const m = /^lim_\{x→(.+?)\} (.+)$/.exec(s); if (!m) throw new Error(`極限ではない: ${s}`); return [real(m[1]), fnOf(m[2])] as const; };
+/** 逆関数や合成関数の式を選ぶ。選択肢に値を入れて決める (3 次までの式は、4 つの x で同じ値なら同じ式) */
+const formula = (raw: string, rawOpts: string[]) => {
+  const all = maths(raw);
+  const ask = all.pop()!;
+  const fns = Object.fromEntries(all.map((s) => [/^([fg])\(x\) = /.exec(s)![1], fnOf(s)]));
+  const opts = rawOpts.map((s) => fnOf(maths(s)[0]));
+  // 逆関数は、もとの関数の前に使っても後に使っても、x に戻る
+  const back = /^([fg])\^\{−1\}\(x\)$/.exec(ask);
+  if (back) { const f = fns[back[1]]; return only(opts.map((g) => alike((x) => f(g(x)), (x) => x) && alike((x) => g(f(x)), (x) => x))); }
+  // 合成関数は、内側の関数の値を、外側の関数に入れる
+  const [, outer, inner] = /^([fg])\(([fg])\(x\)\)$/.exec(ask)!;
+  return only(opts.map((h) => alike(h, (x) => fns[outer](fns[inner](x)))));
+};
 
 export default [
   // 漸近線は、分母が 0 になる x と、x がとても大きいときの y。x が漸近線のすぐ右のとき、上に行けば右上と左下
@@ -25,7 +38,8 @@ export default [
   },
   ({ raw }) => { const f = fnOf(maths(raw)[0]); return (x) => f(x); },
   // グラフの点から、逆にたどるか、2 回たどる
-  ({ raw, fig }) => {
+  ({ raw, fig, rawOpts }) => {
+    if (rawOpts.length) return formula(raw, rawOpts);
     const at = [...fig.label.matchAll(/\((\d+), (\d+)\)/g)].map((m): P => [Number(m[1]), Number(m[2])]);
     const drawn = fig.curves[0].f as (x: number) => number;
     must(at.length === fig.points.length && at.length >= 3 && at.every(([x, y], k) => near(drawn(x), y) && fig.points[k].at.join() === `${x},${y}`), `図と説明が合わない: ${fig.label}`);
