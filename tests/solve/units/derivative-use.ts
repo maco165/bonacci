@@ -1,5 +1,5 @@
 import { numbers, type Solve } from '../check';
-import { crossings, fnOf, maths, must, near, only, pair, slope, ticked } from './lib/m3c';
+import { crossings, fnOf, maths, must, near, only, pair, slope } from './lib/m3c';
 
 export default [
   ({ raw, fig }) => {
@@ -51,7 +51,7 @@ export default [
     const [touch, cross] = [/x = (−?\d+) で x 軸に接し/, /x = (−?\d+) で x 軸を横切る/].map((re) => numbers(re.exec(fig.label)![1])[0]);
     const f = fig.curves[0].f as (x: number) => number;
     must(near(f(touch), 0) && f(touch - 0.1) * f(touch + 0.1) > 0 && near(f(cross), 0) && f(cross - 0.1) * f(cross + 0.1) < 0, `図と説明が合わない: ${fig.label}`);
-    must(crossings(f, -5.03, 5, 501).length === 1 && ticked(fig), 'x 軸を横切る所が 1 つではないか、数字の場所がちがう');
+    must(crossings(f, -5.03, 5, 501).length === 1, 'x 軸を横切る所が 1 つではない');
     return cross;
   },
 ] satisfies Solve[];

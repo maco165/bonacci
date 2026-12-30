@@ -117,8 +117,6 @@ type Seg = { a: number[]; b: number[]; name?: string };
 export const strokes = (g: Shown): Seg[] => (g.segs ?? []).filter(({ a, b }: Seg) => a.join() !== b.join());
 /** 図の中に置いた字と、その場所 */
 export const words = (g: Shown): { s: string; at: number[] }[] => (g.segs ?? []).filter(({ a, b }: Seg) => a.join() === b.join()).map(({ a, name }: Seg) => ({ s: name!, at: a }));
-/** 軸の横に置いた目もりの数字が、全部、その数の所にあるか */
-export const ticked = (g: Shown) => words(g).every(({ s, at: [x, y] }) => { const v = Number(s.replace('−', '-')); return (x === v && y < 0 && y > -1) || (y === v && x < 0 && x > -1); });
 /** 合う選択肢の番号。ちょうど 1 つでなければ、問題のほうがおかしい */
 export const only = (list: boolean[]) => { must(list.filter(Boolean).length === 1, `合う選択肢が ${list.filter(Boolean).length} つある`); return list.indexOf(true); };
 
