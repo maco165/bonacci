@@ -295,6 +295,7 @@ scene('AI に聞く', {}, async (page, ok, open) => {
   const words = () => links.evaluateAll((all) => all.map((a) => new URL(a.href).searchParams.get('q')));
   const both = (text) => [text, text];
   await open(`practice/${id}/`);
+  await page.locator('.ask a[href]').nth(1).waitFor(); // 行き先は、画面が動き出してから入る
   ok('2 つの AI を、新しいタブで開く', await links.evaluateAll((all) => all.map((a) => [new URL(a.href).host, a.target, a.rel])), ['claude.ai', 'chatgpt.com'].map((host) => [host, '_blank', 'noopener noreferrer']));
   ok('1 問目の、答えの無い文', await words(), both(prompt(given(from, set[0]))));
   await page.locator('.q input').first().fill('0.5');
