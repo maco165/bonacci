@@ -134,7 +134,7 @@ function draw(nodes: Node[]): ComponentChildren {
       case 'bar': return <span key={i} class="ov">{draw(n.a)}</span>;
       case 'paren': {
         const big = tall(n.a) ? 'big' : undefined;
-        return <span key={i} class={big && 'pr'}><span class={big}>{n.open}</span>{draw(n.a)}<span class={big}>{n.close}</span></span>;
+        return <span key={i} class={big ? 'pa pr' : 'pa'}><span class={big}>{n.open}</span>{draw(n.a)}<span class={big}>{n.close}</span></span>;
       }
       case 'script':
         return n.up && n.down
@@ -186,6 +186,8 @@ const UP = pairs('0123456789−n', '⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿ');
 const DOWN = pairs('0123456789+−=()aehijklmnoprstuvx', '₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ');
 /** 小さい字にする。無い字があれば、記号を付けて書く */
 const tiny = (s: string, to: Record<string, string>, mark: string) => { const t = s.replaceAll(' ', ''); return [...t].every((c) => c in to) ? [...t].map((c) => to[c]).join('') : mark + ([...t].length > 1 ? `(${t})` : t); };
+/** 1 行に続けて書くとき、かっこが要るか。(x + 1)/2 を x + 1/2 と、√(x + 1) を √x + 1 と書くと、ちがう式になる */
+export const wraps = (nodes: Node[], root?: boolean) => { const s = flat(nodes); return root ? s.length > 1 && !/^\d+$/.test(s) : / /.test(s); };
 /** 式を、ふつうの文字だけで書く。ページの題や説明に使う */
 const flat = (nodes: Node[]): string =>
   nodes
@@ -193,12 +195,8 @@ const flat = (nodes: Node[]): string =>
       switch (n.t) {
         case 'text': case 'var': case 'fn': return n.s;
         case 'group': return flat(n.a);
-        case 'frac': {
-          const [a, b] = [flat(n.a), flat(n.b)];
-          const wrap = (s: string) => (/ /.test(s) ? `(${s})` : s);
-          return `${mixed(nodes, i) ? 'と' : ''}${wrap(a)}/${wrap(b)}`;
-        }
-        case 'root': { const s = flat(n.a); return `√${s.length > 1 && !/^\d+$/.test(s) ? `(${s})` : s}`; }
+        case 'frac': { const [a, b] = [n.a, n.b].map((side) => (wraps(side) ? `(${flat(side)})` : flat(side))); return `${mixed(nodes, i) ? 'と' : ''}${a}/${b}`; }
+        case 'root': return wraps(n.a, true) ? `√(${flat(n.a)})` : `√${flat(n.a)}`;
         case 'vec': case 'bar': return flat(n.a);
         case 'paren': return n.open + flat(n.a) + n.close;
         case 'script': return (n.down ? tiny(flat(n.down), DOWN, '_') : '') + (n.up ? tiny(flat(n.up), UP, '^') : '');

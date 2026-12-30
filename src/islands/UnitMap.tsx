@@ -2,11 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { FIELDS, GRADES, type FieldId } from '../content/curriculum';
 import { nextUnit } from '../content/next';
 import { needsOf, nextOf, UNIT, UNITS, type Unit } from '../content/units';
-import { Check, FieldIcon } from '../lib/icons';
+import { Done, FieldIcon } from '../lib/icons';
 import { keep } from '../lib/keep';
 import { useHref } from '../lib/link';
 import { T } from '../lib/math';
-import { isDone, load, type Store } from '../lib/store';
+import { isDone, load, useStore, type Store } from '../lib/store';
 
 /** 先に要る単元を、全部たどる */
 function road(id: string, found = new Set<string>()) {
@@ -40,7 +40,7 @@ export default function UnitMap({ open }: { open: string[] }) {
   const was = useRef<number | undefined>(undefined); // 開く前の、押した札の高さ
   const drills = open.filter((id) => !UNIT.get(id)!.path);
   const [now, setNow] = useState(drills[0]);
-  const [store, setStore] = useState<Store>();
+  const [store] = useStore();
   const [at, setAt] = useState<Map<string, DOMRect>>();
   const [back, setBack] = useState<string[]>([]);
   const unit = UNIT.get(now)!;
@@ -78,8 +78,7 @@ export default function UnitMap({ open }: { open: string[] }) {
       setNow(id);
       if (block) requestAnimationFrame(() => document.getElementById(id)!.scrollIntoView({ block, behavior: 'instant' }));
     };
-    const turn = () => read('nearest');
-    setStore(saved);
+    const turn = () => { setBack([]); read('nearest'); }; // ブラウザーの「戻る」で道が変わるので、欄の「戻る」は作り直す
     read(location.hash ? 'start' : saved.grade ? 'center' : undefined);
     addEventListener('popstate', turn);
     return () => removeEventListener('popstate', turn);
@@ -93,7 +92,8 @@ export default function UnitMap({ open }: { open: string[] }) {
     history.pushState(null, '', `#${id}`);
     if (trail) requestAnimationFrame(() => document.getElementById(id)!.scrollIntoView({ block: 'center' }));
   };
-  const hop = (id: string, trail: string[]) => (e: Event) => {
+  const hop = (id: string, trail: string[]) => (e: MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // 新しいタブで開く
     e.preventDefault();
     go(id, trail);
   };
@@ -118,7 +118,7 @@ export default function UnitMap({ open }: { open: string[] }) {
       )}
       {ROWS.map((step) => (
         <section key={step.id} id={step.id}>
-          <h2>{step.name}{store && done(step.id, store) > 0 && <small>{done(step.id, store)} できた</small>}</h2>
+          <h2>{step.name}{done(step.id, store) > 0 && <small>{done(step.id, store)} できた</small>}</h2>
           {step.rows.map((units, i) => (
             <div key={i} class="web-row">
               {(Object.keys(FIELDS) as FieldId[]).map((field) => (
@@ -137,7 +137,7 @@ export default function UnitMap({ open }: { open: string[] }) {
                           go(u.id);
                         }}
                       >
-                        <FieldIcon field={u.field} /><span><T s={u.name} /></span><span class="ok"><Check /></span>
+                        <FieldIcon field={u.field} /><span><T s={u.name} /></span><Done />
                       </a>
                     </li>
                   ))}
