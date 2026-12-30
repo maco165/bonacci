@@ -90,6 +90,7 @@ scene('地図の全部の単元を開く', { fonts: true, still: true, viewport:
   await page.evaluate(() => document.fonts.ready.then(() => 0));
   ok('どれを開いても、図が切れず、文字が重ならず、はみ出さない', await page.evaluate(async () => {
     const bad = [];
+    history.pushState = () => {}; // Safari は、10 秒に 100 回を超えると断る。人の速さでは起こらない
     for (const { id } of document.querySelectorAll('.web [data-unit]')) {
       document.getElementById(id).click();
       for (let i = 0; i < 200 && document.querySelector('.web .now').id !== id; i++) await new Promise((done) => setTimeout(done));

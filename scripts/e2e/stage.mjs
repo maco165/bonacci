@@ -1,7 +1,7 @@
 // 場面を集めて、ブラウザーで並べて走らせる
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { chromium } from 'playwright';
+import * as playwright from 'playwright';
 import { serve } from '../serve.mjs';
 import { cut, faint, guess, piled, seen } from './looks.mjs';
 
@@ -10,7 +10,9 @@ const dist = path.resolve(import.meta.dirname, '../../dist');
 export const paths = (await readdir(dist, { recursive: true })).filter((f) => f.endsWith('index.html')).map((f) => f.slice(0, -'index.html'.length));
 const server = await serve();
 export const { base } = server;
-const browser = await chromium.launch();
+/** 使うブラウザー。BROWSER=webkit で、Safari と同じ系統になる */
+export const engine = process.env.BROWSER ?? 'chromium';
+const browser = await playwright[engine].launch();
 const jobs = [];
 const shared = new Map();
 const failures = [];
@@ -60,14 +62,17 @@ export function scene(name, { shared: group, ...options }, run) {
       checks++;
       if (JSON.stringify(got) !== JSON.stringify(want)) failures.push(`${name}: ${what}: ${JSON.stringify(got)} ではなく ${JSON.stringify(want)}`);
     };
-    page.on('pageerror', (e) => failures.push(`${name}: エラー: ${e.message}`));
-    page.on('console', (m) => m.type() === 'error' && !/fonts\.g|404/.test(m.text() + m.location().url) && failures.push(`${name}: エラー: ${m.text()}`));
+    // 「ResizeObserver loop」は、大きさの知らせを次の描き直しへ回したという、害の無い知らせ
+    const bad = (text) => !/^ResizeObserver loop/.test(text) && failures.push(`${name}: エラー: ${text}`);
+    page.on('pageerror', (e) => bad(e.message));
+    page.on('console', (m) => m.type() === 'error' && !/fonts\.g|404/.test(m.text() + m.location().url) && bad(m.text()));
     let timer;
     const late = new Promise((_, fail) => { timer = setTimeout(() => fail(new Error(`${LIMIT} 秒たっても終わらない`)), LIMIT * 1000); });
     try {
       await Promise.race([run(page, ok, open), late]);
     } catch (e) {
-      failures.push(`${name}: 途中で止まった: ${e.message.split('\n')[0]}`);
+      const line = /(?!stage)\b\w+\.mjs:\d+/.exec(e.stack.slice(e.stack.indexOf('\n    at ')))?.[0] ?? '';
+      failures.push(`${name}: 途中で止まった: ${line} ${e.message.split('\n')[0]}`);
     }
     clearTimeout(timer);
     await (group ? page : context).close();
