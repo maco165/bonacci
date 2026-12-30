@@ -261,7 +261,7 @@ export function Dial({ g, max, step, big }: { g: number; max: number; step: numb
       <circle cx="100" cy="100" r="95" fill="none" stroke={C.ink} stroke-width="3" />
       {range(0, max - step, step).map((v) => <path key={v} d={`M${at(v, v % big ? (v % (big / 2) ? 86 : 82) : 78)}L${at(v, 92)}`} stroke={C.ink} stroke-width={v % big ? 0.900 : 2} />)}
       {range(0, max - big, big).map((v) => { const [x, y] = at(v, 59); return <Tx key={v} x={x} y={y + 5} s={v ? kg(v) : '0'} size={11.500} />; })}
-      <Tx x={100} y={g < max / 6 || g > (max * 5) / 6 ? 143 : 61} s={`${kg(max)} まで`} size={10.500} c="soft" /> {/* 針の向きと逆の側に書く */}
+      <Tx x={100} y={g < max / 6 || g > (max * 5) / 6 ? 131 : 78} s={`${kg(max)} まで`} size={10.500} c="soft" /> {/* 針の向きと逆の側に書く */}
       <path d={`M100 100L${at(g, 80)}`} stroke={C.red} stroke-width="3.500" stroke-linecap="round" /><circle cx="100" cy="100" r="6" fill={C.red} />
     </Svg>
   );
