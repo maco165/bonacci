@@ -1,16 +1,14 @@
-import { useEffect, useState } from 'preact/hooks';
 import { GRADES } from '../content/curriculum';
 import { nextUnit } from '../content/next';
 import { UNIT } from '../content/units';
 import { useHref } from '../lib/link';
 import { T } from '../lib/math';
-import { EMPTY, isDone, load } from '../lib/store';
+import { isDone, useStore } from '../lib/store';
 
 /** 次に解く単元への入り口。設定の学年と、解いた記録から決める */
 export default function NextUnit({ open }: { open: string[] }) {
   const href = useHref();
-  const [store, setStore] = useState(EMPTY);
-  useEffect(() => setStore(load()), []);
+  const [store] = useStore();
   const unit = UNIT.get(nextUnit(store, open))!;
   const done = open.filter((id) => isDone(store, id)).length;
   return (
