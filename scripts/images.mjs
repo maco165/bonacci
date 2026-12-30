@@ -94,7 +94,7 @@ await Promise.all([
   shot('docs/images/map-phone.png', 'themes/#bar-graph', 390, 700, 2, (page) => centre(page, '[data-unit="bar-graph"]')),
   shot('docs/images/graph-phone.png', 'practice/bar-graph/#graph', 390, 700, 2, async (page) => {
     while (!(await page.locator('.pad [role=slider]').count())) await skip(page);
-    for (const [i, times] of [7, 4].entries()) {
+    for (const [i, times] of [5, 7].entries()) {
       await page.locator('.pad [role=slider]').nth(i).focus();
       for (let k = 0; k < times; k++) await page.keyboard.press('ArrowUp');
     }
