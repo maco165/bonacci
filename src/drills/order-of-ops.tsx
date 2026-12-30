@@ -41,11 +41,10 @@ export default [
   (r) => {
     const kind = r.int(1, 3);
     if (kind === 1) {
-      const [whole, c] = [r.pick([10, 20, 100]), r.int(12, 19)];
+      const [whole, c] = [r.pick([20, 50, 100]), r.int(12, 19)];
       const a = r.int(Math.ceil(whole / 4), Math.floor((whole * 3) / 4));
       const b = whole - a;
-      const at = (a / whole) * 10; // 図の中の、境目の位置
-      return num(`$${a} × ${c} + ${b} × ${c} = □ × ${c}$ です。□ に入る数は？`, whole, `${c} が ${a} 個と ${b} 個で、合わせて $${a} + ${b} = ${whole}$ 個です。${whole} × ${c} なら、${whole * c} とすぐに分かります。`, { fig: <Geo box={[-0.7, 0, 10, 3]} label={`たての長さが同じ ${c} の長方形を、横に 2 つ並べた図。横は ${a} と ${b}`} items={[poly([[0, 0], [at, 0], [at, 3], [0, 3]], { c: 'blue', fill: 'blue' }), poly([[at, 0], [10, 0], [10, 3], [at, 3]], { c: 'red', fill: 'red' }), txt([at / 2, 1.5], `${a} × ${c}`), txt([at / 2 + 5, 1.5], `${b} × ${c}`), seg([0, 3], [0, 0], { c: 'blue', name: `${c}` }), seg([0, 0], [at, 0], { c: 'blue', name: `${a}` }), seg([at, 0], [10, 0], { c: 'red', name: `${b}` })]} /> });
+      return num(`$${a} × ${c} + ${b} × ${c} = □ × ${c}$ です。□ に入る数は？`, whole, `${c} が ${a} 個と ${b} 個で、合わせて $${a} + ${b} = ${whole}$ 個です。${whole} × ${c} なら、${whole * c} とすぐに分かります。`, { fig: <Geo box={[-whole * 0.1, 0, whole, c]} max={210} label={`たての長さが同じ ${c} の長方形を、横に 2 つ並べた図。横は ${a} と ${b}`} items={[poly([[0, 0], [a, 0], [a, c], [0, c]], { c: 'blue', fill: 'blue' }), poly([[a, 0], [whole, 0], [whole, c], [a, c]], { c: 'red', fill: 'red' }), txt([a / 2, c / 2], `${a} × ${c}`), txt([a + b / 2, c / 2], `${b} × ${c}`), seg([0, c], [0, 0], { c: 'blue', name: `${c}` }), seg([0, 0], [a, 0], { c: 'blue', name: `${a}` }), seg([a, 0], [whole, 0], { c: 'red', name: `${b}` })]} /> });
     }
     if (kind === 2) {
       const [d, c] = [r.int(1, 3), r.int(4, 9)];

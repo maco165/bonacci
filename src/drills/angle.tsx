@@ -19,11 +19,11 @@ const plate = ({ at, rest: [p, q], len }: Corner, from: number, c: Color): Item[
 };
 
 export default [
-  // 分度器で読む
+  // 分度器で読む。10 の倍数だと、赤い線が目もりの数字に重なって読みにくいので、5 で終わる角にする
   (r) => {
-    const deg = r.int(5, 32, [18]) * 5;
-    const ten = Math.floor(deg / 10) * 10;
-    return num('分度器で、角の大きさをはかりました。何度？', deg, `赤い線の一方が、0 度に合っています。もう一方は、${deg % 10 ? `数字の ${ten} と ${ten + 10} の真ん中` : `数字の ${deg} の所`}なので ${deg} 度。直角の 90 度より${deg < 90 ? '小さい' : '大きい'}角です。`, { unit: '度', fig: <Protractor deg={deg} /> });
+    const ten = r.int(2, 15) * 10;
+    const deg = ten + 5;
+    return num('分度器で、角の大きさをはかりました。何度？', deg, `赤い線の一方が、0 度に合っています。もう一方は、数字の ${ten} と ${ten + 10} の真ん中なので ${deg} 度。直角の 90 度より${deg < 90 ? '小さい' : '大きい'}角です。`, { unit: '度', fig: <Protractor deg={deg} /> });
   },
   // 交わる 2 本の直線
   (r) => {
@@ -60,7 +60,7 @@ export default [
     const k = r.int(1, 11);
     const h = r.int(1, 12);
     const long = r.pick([true, false]);
-    const why = `1 周 360 度の中に、数字が 12 個あります。となりの数字までは $360 ÷ 12 = 30$ 度。数字 ${k} つ分なので、$30 × ${k} = ${30 * k}$ 度です。`;
+    const why = `1 周 360 度の中に、数字が 12 個あります。となりの数字までは $360 ÷ 12 = 30$ 度。数字 ${k} 個分なので、$30 × ${k} = ${30 * k}$ 度です。`;
     if (long) return num(`時計の長い針は、${h} 時ちょうどから ${k * 5} 分間で、何度回る？`, 30 * k, why, { unit: '度', fig: <Clock h={h} m={k * 5} /> });
     const to = ((h + k - 1) % 12) + 1;
     return num(`時計の短い針は、${h} 時から ${to} 時までの ${k} 時間で、何度回る？`, 30 * k, why, { unit: '度', fig: <Clock h={to} m={0} /> });

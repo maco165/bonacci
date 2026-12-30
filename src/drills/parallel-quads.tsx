@@ -66,7 +66,8 @@ export default [
     const C = add(B, D);
     return num('平行四辺形の、辺 あ の長さと、角 い の大きさは？', [h, v], `平行四辺形では、向かい合う辺の長さも、向かい合う角の大きさも等しくなります。辺 あ は、向かいの辺と同じ ${h} cm。角 い は、向かいの角と同じ ${v} 度です。`, {
       parts: [['辺 あ は', 'cm'], ['角 い は', '度']],
-      fig: <Geo box={[Math.min(0, D[0]), 0, Math.max(w, C[0]), C[1]]} max={200} label={`平行四辺形。下の辺は ${w} cm、左の辺は ${h} cm、左下の角は ${v} 度。あ は右の辺、い は右上の角`} items={[poly([O, B, C, D], { c: 'blue', fill: 'blue' }), seg(O, B, { c: 'blue', name: `${w} cm` }), seg(D, O, { c: 'blue', name: `${h} cm` }), seg(B, C, { c: 'blue', name: 'あ' }), ang(B, O, D, { name: `${v}°` }), ang(D, C, B, { name: 'い' })]} />,
+      // 左に、辺の長さの字が入る余白を取る
+      fig: <Geo box={[Math.min(0, D[0]) - w * 0.1, 0, Math.max(w, C[0]), C[1]]} max={200} label={`平行四辺形。下の辺は ${w} cm、左の辺は ${h} cm、左下の角は ${v} 度。あ は右の辺、い は右上の角`} items={[poly([O, B, C, D], { c: 'blue', fill: 'blue' }), seg(O, B, { c: 'blue', name: `${w} cm` }), seg(D, O, { c: 'blue', name: `${h} cm` }), seg(B, C, { c: 'blue', name: 'あ' }), ang(B, O, D, { name: `${v}°` }), ang(D, C, B, { name: 'い' })]} />,
     });
   },
   // 名前に合う四角形
