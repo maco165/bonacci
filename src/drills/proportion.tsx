@@ -41,7 +41,7 @@ export default [
     const back = r.pick([true, false]);
     return num(`${pair}のグラフです。${back ? `${yname}が ${of(a * x, yu)}のとき、${xname}は${what(xu)}？` : `${xname}が ${of(x, xu)}のとき、${yname}は${what(yu)}？`}`, back ? x : a * x, back ? `縦の ${a * x} の目もりから横へ進み、グラフに当たった所で下の目もりを読みます。${of(x, xu)}です。` : `横の ${x} の目もりから上へ進み、グラフに当たった所で左の目もりを読みます。${of(a * x, yu)}です。`, {
       unit: back ? xu : yu,
-      fig: <Plane x={[0, top]} y={[0, high]} h={200} grid={[1, s]} xt={range(1, top).map((v) => [v, n(v)])} yt={range(s, high, s).map((v) => [v, n(v)])} names={[`(${xu})`, `(${yu})`]} curves={[{ f: (v) => a * v }]} label={`比例のグラフ。横は${xname} (${xu})、縦は${yname} (${yu})。0 の点と、横が ${last}、縦が ${a * last} の点を通る直線`} />,
+      fig: <Plane zero x={[0, top]} y={[0, high]} h={200} grid={[1, s]} xt={range(1, top).map((v) => [v, n(v)])} yt={range(s, high, s).map((v) => [v, n(v)])} names={[`(${xu})`, `(${yu})`]} curves={[{ f: (v) => a * v }]} label={`比例のグラフ。横は${xname} (${xu})、縦は${yname} (${yu})。0 の点と、横が ${last}、縦が ${a * last} の点を通る直線`} />,
     });
   },
   // 比例のグラフをかく
@@ -49,13 +49,13 @@ export default [
     const a = r.pick([2, 3, 4, 5, 0.5, 1.5, 2.5]);
     const x = r.pick(range(1, Math.floor(10 / a)).filter((v) => v <= 10 && Number.isInteger(v * a)));
     const told = r.pick(['', `深さが 1 分に ${n(a)} cm ずつ増える水そうの、$x$ 分後の深さは $y$ cm です。`, `1 m の重さが ${n(a)} g のひもの、$x$ m の重さは $y$ g です。`]);
-    return plot(`${told}$y = ${n(a)} × x$ のグラフが通る点を、2 つ打ってください。`, { x: [0, 10], y: [0, 10], need: 2, on: (u, v) => Math.abs(v - a * u) < 1e-9, show: [{ f: (u) => a * u }] }, `$x$ が 0 のとき $y$ も 0 です。$x = ${x}$ のときは $y = ${n(a)} × ${x} = ${n(a * x)}$ で、この 2 つの点を直線で結びます。`);
+    return plot(`${told}$y = ${n(a)} × x$ のグラフが通る点を、2 つ打ってください。`, { x: [0, 10], y: [0, 10], zero: true, need: 2, on: (u, v) => Math.abs(v - a * u) < 1e-9, show: [{ f: (u) => a * u }] }, `$x$ が 0 のとき $y$ も 0 です。$x = ${x}$ のときは $y = ${n(a)} × ${x} = ${n(a * x)}$ で、この 2 つの点を直線で結びます。`);
   },
   // 反比例のグラフを、ほかの変わり方と見分ける
   (r) => {
     const [c, a] = [r.pick([6, 8, 12]), r.pick([0.5, 1, 1.5])];
     const pair = r.pick([`面積が ${c} cm² の長方形があります。たて $x$ cm と、横 $y$ cm の`, `${c} km の道のりを進みます。時速 $x$ km と、かかる時間 $y$ 時間の`, `水そうに ${c} L の水を入れます。1 分あたりの量 $x$ L と、かかる時間 $y$ 分の`]);
-    const draw = (curve: Curve, label: string) => <Plane small x={[0, 12]} y={[0, 12]} grid={2} num={0} curves={[curve]} label={label} />;
+    const draw = (curve: Curve, label: string) => <Plane zero small x={[0, 12]} y={[0, 12]} grid={2} num={0} curves={[curve]} label={label} />;
     return look(`${pair}関係を表すグラフは？`, [
       draw({ f: (x) => c / x, from: c / 10.5, to: 10.5 }, '右へ行くほど下がる曲線。始めは急に下がり、だんだんゆるやかになる'),
       draw({ f: (x) => a * x }, '0 の点から、右上がりの直線'), draw({ f: (x) => 11 - x }, '左上から右下へ、まっすぐ下がる直線'), draw({ f: () => c / 2 }, '横にまっすぐな直線'),
