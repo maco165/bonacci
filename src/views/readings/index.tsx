@@ -9,11 +9,11 @@ import { phrase } from '../../lib/phrase';
 import { Blocks } from '../../lib/reading';
 import { SITE } from '../../site';
 import { Title } from '../parts';
-import { fromOf, gradeOf, UnitLink } from '../Unit';
+import { fromOf, gradeOf, MoneyNote, UnitLink } from '../Unit';
 import { READINGS } from './older';
 
 /** 学校ごとの読み物。単元の順に並べる */
-const LISTS = SCHOOLS.map((school, i) => ({ school, at: ['elementary', 'junior', 'high'][i], list: [...new Set(UNITS.filter((u) => gradeOf(u)?.school === school).map((u) => u.read[0]))].filter((id) => READS.includes(id) && gradeOf(unitsOf(id)[0])!.school === school) })).filter(({ list }) => list.length);
+const LISTS = SCHOOLS.map(([school, at]) => ({ school, at, list: [...new Set(UNITS.filter((u) => gradeOf(u)?.school === school).map((u) => u.read[0]))].filter((id) => READS.includes(id) && gradeOf(unitsOf(id)[0])!.school === school) })).filter(({ list }) => list.length);
 
 export const Readings = () => (
   <>
@@ -54,6 +54,7 @@ export const docPage = (id: string) => () => {
       <div class="band near prose">
         <Play file={id} />
         <Blocks body={doc.body} />
+        <MoneyNote unit={unitsOf(id)[0]} />
         <AskAi lead="まだ分からなければ AI に聞く" text={afterReading(`${fromOf(unitsOf(id)[0])}の読み物`, typed(titleOf(id)), typed(doc.lead), `${SITE.origin}${SITE.base}readings/${id}/`)} />
         <section class="do">
           <h2>解いて確かめる</h2>

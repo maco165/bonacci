@@ -11,8 +11,14 @@ import { phrase } from '../lib/phrase';
 import { READINGS } from './readings/older';
 
 export const gradeOf = (u: Unit) => GRADES.find((g) => g.id === u.grade);
-/** AI に渡す文の始まり。「小学 5 年の算数「面積」」「高校の数学 I「三角比」」 */
-export const fromOf = (u: Unit) => { const { name, school } = gradeOf(u)!; return `${school === '高校' ? `高校の${name}` : `${name}の${school === '小学校' ? '算数' : '数学'}`}「${typed(u.name)}」`; };
+/** AI に渡す文の始まり。「小学 5 年の算数「面積」」「高校の数学 I「三角比」」「大学の確率と統計「回帰直線」」「お金の数学「現在価値」」 */
+export const fromOf = (u: Unit) => {
+  const { name, school } = gradeOf(u)!;
+  const place = { 小学校: `${name}の算数`, 中学校: `${name}の数学`, 高校: `高校の${name}`, 大学: name, お金の数学: school }[school];
+  return `${place}「${typed(u.name)}」`;
+};
+/** お金の単元に置く一言 */
+export const MoneyNote = ({ unit }: { unit: Unit }) => (gradeOf(unit)?.school === 'お金の数学' ? <p class="note">計算を学ぶためのページです。投資をすすめるものではありません。例の数は、計算のために作ったものです。</p> : null);
 /** グラフを読む・選ぶ・かく問題があるか */
 export const hasGraph = (u: Unit) => graphsOf(DRILLS[`./drills/${u.id}.tsx`].default).length > 0;
 
@@ -85,6 +91,7 @@ export const unitPage = (unit: Unit) => () => {
           <ul class="whys">
             {reads.map((id) => <li key={id}><h3><A to={`readings/${id}/`}><T s={phrase(titleOf(id))} /></A></h3><p><T s={leadOf(id)} /></p></li>)}
           </ul>
+          <MoneyNote unit={unit} />
         </div>
       </section>
       <section class="band flush">

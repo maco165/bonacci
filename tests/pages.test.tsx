@@ -172,6 +172,11 @@ describe('練習と読み物のつながり', () => {
     expect(mine.flatMap((u) => u.read).filter((id) => !DOCS.has(id) && !OLDER.includes(id))).toEqual([]);
     expect(/の (\d+) 単元/.exec(readFileSync('README.md', 'utf-8'))![1]).toBe(`${OPEN.length}`);
   });
+  it('お金の数学のページには、投資をすすめるものではないと書いてある。ほかのページには無い', () => {
+    const money = new Set(OPEN.filter((u) => u.grade.startsWith('f')).flatMap((u) => [`practice/${u.id}/`, ...u.read.map((id) => `readings/${id}/`)]));
+    const noted = Object.keys(html).filter((path) => plain(html[path]).includes('計算を学ぶためのページです。投資をすすめるものではありません。'));
+    expect(noted.sort()).toEqual([...money].sort());
+  });
   it('まだ開いていない単元と読み物には、ページも、リンクも無い', () => {
     const shut = UNITS.filter((u) => !isOpen(u.id) && !u.path);
     for (const u of shut) expect(`practice/${u.id}/` in html, u.id).toBe(false);

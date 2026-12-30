@@ -118,7 +118,7 @@ export default function UnitMap({ open }: { open: string[] }) {
       )}
       {ROWS.map((step) => (
         <section key={step.id} id={step.id}>
-          <h2>{step.name}{done(step.id, store) > 0 && <small>{done(step.id, store)} できた</small>}</h2>
+          <h2>{step.name.replace(/[のと]/g, '$&\u200b')}{done(step.id, store) > 0 && <small>{done(step.id, store)} できた</small>}</h2>
           {step.rows.map((units, i) => (
             <div key={i} class="web-row">
               {(Object.keys(FIELDS) as FieldId[]).map((field) => (

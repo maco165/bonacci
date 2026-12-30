@@ -1,4 +1,5 @@
-// 学年と領域と、学習指導要領の内容の項目。いま使われている要領 (小・中は 2017 年、高校は 2018 年の告示) に合わせる
+// 学年と領域と、学習指導要領の内容の項目。いま使われている要領 (小・中は 2017 年、高校は 2018 年の告示) に合わせる。
+// 高校の先は、このサイトで分けた段。並びは使う順で、前の段の単元だけを使う
 export const GRADES = [
   { id: 'e1', short: '小1', name: '小学 1 年', school: '小学校' },
   { id: 'e2', short: '小2', name: '小学 2 年', school: '小学校' },
@@ -15,9 +16,14 @@ export const GRADES = [
   { id: 'mb', short: '数B', name: '数学 B', school: '高校' },
   { id: 'm3', short: '数III', name: '数学 III', school: '高校' },
   { id: 'mc', short: '数C', name: '数学 C', school: '高校' },
+  { id: 'uc', short: '統計', name: '大学の確率と統計', school: '大学' },
+  { id: 'fa', short: 'お金', name: 'お金の計算', school: 'お金の数学' },
+  { id: 'fb', short: '値動き', name: '値動きと危険', school: 'お金の数学' },
+  { id: 'fd', short: '成績', name: '運と実力', school: 'お金の数学' },
 ] as const;
 export type GradeId = (typeof GRADES)[number]['id'];
-export const SCHOOLS = ['小学校', '中学校', '高校'] as const;
+/** [学校, 一覧の中の場所の名前] */
+export const SCHOOLS = [['小学校', 'elementary'], ['中学校', 'junior'], ['高校', 'high'], ['大学', 'university'], ['お金の数学', 'money']] as const;
 
 /** 領域。小・中・高で名前の変わる領域を、続けて読めるように 4 つにまとめた (まとめ方は、このサイトのもの) */
 export const FIELDS = {
@@ -29,7 +35,7 @@ export const FIELDS = {
 export type FieldId = keyof typeof FIELDS;
 
 /** 要領の内容の項目。小1A1 は、小学 1 年の「A 数と計算 (1)」。数字は、その領域の項目の数 */
-const COUNTS: Record<GradeId, Record<string, number>> = {
+const COUNTS: Partial<Record<GradeId, Record<string, number>>> = {
   e1: { A: 2, B: 1, C: 2, D: 1 },
   e2: { A: 3, B: 1, C: 2, D: 1 },
   e3: { A: 8, B: 1, C: 2, D: 1 },
@@ -46,4 +52,4 @@ const COUNTS: Record<GradeId, Record<string, number>> = {
   m3: { '': 3 },
   mc: { '': 3 },
 };
-export const CODES = GRADES.flatMap((g) => Object.entries(COUNTS[g.id]).flatMap(([part, n]) => Array.from({ length: n }, (_, i) => `${g.short}${part}${i + 1}`)));
+export const CODES = GRADES.flatMap((g) => Object.entries(COUNTS[g.id] ?? {}).flatMap(([part, n]) => Array.from({ length: n }, (_, i) => `${g.short}${part}${i + 1}`)));

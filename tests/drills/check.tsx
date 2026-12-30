@@ -1,5 +1,5 @@
 // 単元の練習が、いつも出せる形になっているか。答えの正しさは tests/solve/ で、別の計算と比べる。
-// 学校ごとに分けて、並べて走らせる (e.test.tsx・j.test.tsx・m.test.tsx)
+// 学校ごとにファイルを分けて、並べて走らせる (e・j・m・u・f の .test.tsx)
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import '../../src/content/open';

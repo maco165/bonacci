@@ -207,7 +207,7 @@ figcaption{color:var(--soft);font-size:14px;margin-top:6px}
 .hits .hit{background:var(--blue2)}
 .hits b{font-size:20px}
 
-.map ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:26px 30px}
+.map ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:26px 30px}
 .map ol h3{border-top:4px solid #fff;padding-top:12px;margin-bottom:8px;font-size:22px}
 .map ul{margin:0;padding:0;list-style:none}
 .map li li{padding:7px 0;border-bottom:1px solid #ffffff40}

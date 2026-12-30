@@ -19,7 +19,8 @@ const yAxis = ({ min = 0, max, step, minor = step, unit }: Axis, h: number) => {
         {unit && <Tx x={Math.max(LEFT - 6, unit.length * 12 + 8)} y={12} s={`(${unit})`} at="end" size={12} c="soft" />}
       </>
     ),
-    base: <path d={`M${LEFT} ${TOP - 6}V${TOP + h}H${RIGHT}`} stroke={C.ink} stroke-width="1.500" fill="none" />,
+    // 負の値があるグラフでは、横の軸を 0 の高さに引く
+    base: <path d={min < 0 && max > 0 ? `M${LEFT} ${TOP - 6}V${TOP + h}M${LEFT} ${y(0)}H${RIGHT}` : `M${LEFT} ${TOP - 6}V${TOP + h}H${RIGHT}`} stroke={C.ink} stroke-width="1.500" fill="none" />,
   };
 };
 /** 数と単位。「12 人」「30%」 */
@@ -30,22 +31,46 @@ const scale = ({ min = 0, max, minor, step, unit }: Axis, untold?: boolean) => {
   return `縦の目もりは ${num(min)} から ${of(max)}、${untold && minor ? `${of(step)}ごとに数字があって、その間は ${num(step / minor)} 目もり` : `1 目もり ${of(minor ?? step)}`}`;
 };
 
-/** 棒グラフ。hi は、赤くする棒の番号。1 か所に 2 本ずつ並べるときは、data に値を 2 つ書き、names に 2 つの名前を書く */
-export function Bars({ data, hi, names, untold, h = 170, ...axis }: Axis & { data: [string, ...number[]][]; hi?: number; names?: [string, string]; untold?: boolean; h?: number }) {
+/** 棒 1 本の形。y0 から y1 まで、上か下へ伸びる。round なら、伸びた先の角を丸くする */
+const bar = (x: number, w: number, y0: number, y1: number, round: boolean) => {
+  const r = round ? Math.min(3, Math.abs(y1 - y0)) : 0;
+  const d = y1 < y0 ? -r : r;
+  return `M${x} ${y0}V${r1(y1 - d)}q0 ${d} ${r} ${d}h${r1(w - 2 * r)}q${r} 0 ${r} ${-d}V${y0}z`;
+};
+type BarsProps = Axis & {
+  data: [string, ...number[]][];
+  /** 赤くする棒の番号。名前と値が 1 つずつのグラフでは、負の値の棒も赤くなる */
+  hi?: number | number[];
+  /** data に値を 2 つずつ書いたときの、2 つの名前。並べるか、stack なら積む */
+  names?: [string, string];
+  stack?: boolean;
+  untold?: boolean;
+  h?: number;
+};
+/** 棒グラフ。min が負なら、棒は 0 の線から上と下へ伸びる */
+export function Bars({ data, hi = [], names, stack, untold, h = 170, ...axis }: BarsProps) {
   const a = yAxis(axis, h);
+  const reds = [hi].flat();
   const slot = (RIGHT - LEFT - 8) / data.length;
-  const wide = names ? Math.min(slot * 0.36, 26) : Math.min(slot * 0.6, 34);
+  const wide = names && !stack ? Math.min(slot * 0.36, 26) : Math.min(slot * 0.6, 34);
+  /** k 番目の値の棒が、どこから始まるか。積むときは、下の棒の上から */
+  const from = (vs: number[], k: number) => (stack ? tidy(vs.slice(0, k).reduce((s, v) => s + v, 0)) : Math.max(axis.min ?? 0, 0));
+  const tell = (vs: number[], v: number, k: number) => (!stack ? num(v) : v ? `${num(from(vs, k))} から ${num(from(vs, k + 1))}` : 'なし');
+  const keys = names?.map((name) => Math.max(62, 24 + name.length * 12.500));
   return (
-    <Svg h={TOP + h + 26} label={`棒グラフ。${scale(axis, untold)}。${data.map(([name, ...vs]) => `${name} ${vs.map((v, k) => (names ? `${names[k]} ${num(v)}` : num(v))).join('・')}`).join('、')}`}>
+    <Svg h={TOP + h + 26} label={`${stack ? '積み上げ棒グラフ' : '棒グラフ'}。${scale(axis, untold)}。${data.map(([name, ...vs]) => `${name} ${vs.map((v, k) => `${names ? `${names[k]} ` : ''}${tell(vs, v, k)}`).join('・')}`).join('、')}${reds.length ? `。赤い棒は ${reds.map((i) => data[i][0]).join('・')}` : ''}`}>
       {a.lines}
-      {names?.map((name, k) => { const x = RIGHT - (2 - k) * 62; return <g key={name}><rect x={x} y="2" width="12" height="12" rx="2" fill={C[TURNS[k]]} /><Tx x={x + 17} y={12.500} s={name} at="start" size={12.500} /></g>; })}
+      {names?.map((name, k) => { const x = RIGHT - keys!.slice(k).reduce((s, v) => s + v, 0); return <g key={name}><rect x={x} y="2" width="12" height="12" rx="2" fill={C[TURNS[k]]} /><Tx x={x + 17} y={12.500} s={name} at="start" size={12.500} /></g>; })}
       {data.map(([name, ...vs], i) => {
         const x = LEFT + 6 + slot * (i + 0.5);
         return (
           <g key={name}>
             {vs.map((v, k) => {
-              const [left, y0, y1] = [r1(x + (k - vs.length / 2) * wide), a.y(axis.min ?? 0), a.y(v)];
-              return y1 < y0 && <path key={k} d={`M${left} ${y0}V${y1 + 3}q0-3 3-3h${r1(wide - 6)}q3 0 3 3V${y0}z`} fill={i === hi ? C.red : C[TURNS[k]]} />;
+              const base = from(vs, k);
+              const [left, y0, y1] = [r1(x + (stack ? -0.5 : k - vs.length / 2) * wide), a.y(base), a.y(stack ? base + v : v)];
+              // 積んだ棒のあいだは、少しあける。境目の高さは、下の棒の上の端で読む
+              const gap = stack && k ? Math.min(2, (y0 - y1) / 2) : 0;
+              return y1 !== y0 && (v < 0 || y1 < y0) && <path key={k} d={bar(left, wide, r1(y0 - gap), y1, !stack || !vs.slice(k + 1).some(Boolean))} fill={reds.includes(i) || (!names && v < 0) ? C.red : C[TURNS[k]]} />;
             })}
             <Tx x={r1(x)} y={TOP + h + 18} s={name} size={Math.min(13, (slot / Math.max(plain(name).length, 1)) * 1.050)} />
           </g>

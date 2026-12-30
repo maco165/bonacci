@@ -1,4 +1,4 @@
-/** グラフ (棒・折れ線・数直線・座標平面など) を読む・選ぶ・かく問題が、5 つのうちいくつ要るか。学習指導要領にグラフや図の表し方が出てくる単元 */
+/** グラフ (棒・折れ線・数直線・座標平面など) を読む・選ぶ・かく問題が、5 つのうちいくつ要るか。学習指導要領にグラフや図の表し方が出てくる単元と、グラフで考える大学とお金の単元 */
 export const GRAPHS: Record<string, number> = {
   'picture-graph': 3, 'numbers-10000': 1, 'tables-graphs': 3, 'big-numbers': 1, decimals: 1, fractions: 1, 'bar-graph': 4,
   rounding: 1, 'decimal-calc': 1, position: 1, 'line-graph': 4, 'proportion-first': 1, percent: 1, average: 1, 'pie-band': 4,
@@ -10,4 +10,6 @@ export const GRAPHS: Record<string, number> = {
   sequences: 1, distributions: 3, inference: 2, 'math-society': 3,
   limits: 2, 'function-limits': 3, derivatives: 1, 'derivative-use': 3, integrals: 1, 'integral-use': 2,
   vectors: 3, 'dot-product': 2, conics: 3, 'parametric-polar': 3, 'complex-plane': 3,
+  covariance: 2, clt: 2, 't-test': 1, 'p-value': 2, 'multiple-testing': 1, regression: 3,
+  'interest-rates': 1, 'present-value': 1, 'savings-plan': 2, loan: 2, returns: 1, 'log-returns': 1, volatility: 1, drawdown: 3, diversification: 3, edge: 1, kelly: 2,
 };

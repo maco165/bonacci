@@ -7,6 +7,7 @@ import { asked, figure, links, prompt, told } from '../src/lib/ask';
 import { answer, makeSet, seedOf, spots, type Got, type Q } from '../src/lib/drill';
 import { typed } from '../src/lib/math';
 import { SETS } from '../src/lib/quiz';
+import { UNIT } from '../src/content/units';
 import { fromOf } from '../src/views/Unit';
 
 const LEFT = /\$|\*\*|\[\[|\[\^|\{[^{}]*\|[^{}]*\}|undefined|NaN|\[object/;
@@ -47,6 +48,11 @@ describe.each(OPEN.map((u) => [u.id, u] as const))('%s', (id, unit) => {
   });
 });
 
+it('どこの単元かを、学校に合わせて言う', () => {
+  expect(['area-triangle', 'negative', 'logarithm', 'clt', 'kelly'].map((id) => fromOf(UNIT.get(id)!))).toEqual([
+    '小学 5 年の算数「三角形と四角形の面積」', '中学 1 年の数学「正の数と負の数」', '高校の数学 II「対数関数」', '大学の確率と統計「大数の法則と中心極限定理」', 'お金の数学「ケリー基準」',
+  ]);
+});
 it('表は 1 行ずつ、並べた図は名前を前に出して書く', () => {
   const find = (id: string, test: (q: Q) => boolean) => makeSet(DRILLS[`./drills/${id}.tsx`].default, 1, 60).find(test)!;
   expect(figure(find('tables-graphs', (q) => /生まれた季節の表/.test(q.ask)).fig)).toMatch(/^表\n季節 \| 春 \| 夏 \| 秋 \| 冬\n人数( \| \d+){4}$/);
