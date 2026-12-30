@@ -24,7 +24,7 @@ export default [
   (r) => {
     const [name, u] = r.pick([['ソフトボール投げの記録', 'm'], ['通学にかかる時間', '分'], ['先月に読んだ本の数', 'さつ'], ['拾った空きかんの数', '個']]);
     const four = r.some(4, 5, 15);
-    const far = r.pick(range(28, 42).filter((v) => (sum(four) + v) % 5 === 0));
+    const far = r.pick(range(31, 45).filter((v) => (sum(four) + v) % 5 === 0)); // 31 からなら、平均値はいつも中央値より大きい
     const xs = r.shuffle([...four, far]);
     const [mean, middle] = [sum(xs) / 5, up(xs)[2]];
     return num(`${name}を 5 人に聞くと、${list(xs)} ${u}${u === 'm' ? ' ' : ''}でした。平均値と中央値は？`,[mean, middle],`平均値は $${sum(xs)} ÷ 5 = ${mean}$ です。小さい順に並べると ${list(up(xs))} で、真ん中の ${middle} が中央値です。${far} だけが飛び抜けて大きいので、平均値は中央値より大きくなります。`, {
@@ -74,6 +74,6 @@ export default [
     const start = (i: number) => from + i * 5;
     const xs = r.shuffle(counts.flatMap((c, i) => Array.from({ length: c }, (_, k) => start(i) + (i === edge && k === 0 ? 0 : r.int(1, 4)))));
     const b = start(edge);
-    return rods(`10 人の${name}です。${list(xs)} ${u}。${of(5, u)}ごとに区切って、人数を棒の高さで表してください。「${b}〜」は、${of(b, u)}以上 ${of(b + 5, u)}未満です。`, { names: counts.map((_, i) => `${start(i)}〜`), ans: counts, max: 6, step: 1, unit: '人' }, `${of(b, u)}ちょうどの人は、「${b}〜」に入ります。以上はその数をふくみ、未満はふくまないからです。左から ${counts.join('、')} 人で、合計は 10 人です。`);
+    return rods(`10 人の${name}です。${list(xs)} ${u}。${of(5, u)}ごとに区切って、人数を棒の高さで表してください。「${b}〜」は、${of(b, u)}以上 ${of(b + 5, u)}未満です。`, { names: counts.map((_, i) => `${start(i)}〜`), ans: counts, max: 6, step: 1, unit: '人' }, `${of(5, u)}ごとに分けた 1 つ 1 つの区切りを、階級といいます。${of(b, u)}ちょうどの人は、「${b}〜」の階級に入ります。以上はその数をふくみ、未満はふくまないからです。左から ${counts.join('、')} 人で、合計は 10 人です。`);
   },
 ] satisfies Drill;

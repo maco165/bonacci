@@ -15,8 +15,8 @@ const PAIRS: [string, string, string, string, string, number[]][] = [
 /** 数と単位。cm のような英字の単位は、後ろの字との間を空ける */
 const of = (v: number, u: string) => `${n(v)} ${u}${/[a-z]/i.test(u) ? ' ' : ''}`;
 const what = (u: string) => `何${/[a-z]/i.test(u) ? ' ' : ''}${u}`;
-/** 目もりの間隔。いちばん上の値に合わせる */
-const step = (top: number) => [1, 2, 5, 10, 20, 50, 100, 200].find((s) => top / s <= 8)!;
+/** 横が 8 までのグラフの、たての目もりの間隔 s と、目もりの線がちょうど交わる横の値 good。目もりは 12 本までで、交わる所がいちばん多い間隔にする */
+const marks = (a: number) => [1, 2, 5, 10, 20, 50, 100, 200].filter((s) => (a * 8) / s <= 12).map((s) => ({ s, good: range(2, 8).filter((x) => (a * x) % s === 0) })).sort((p, q) => q.good.length - p.good.length)[0];
 
 export default [
   // 比例の決まった数を見つけて、表をうめる
@@ -32,16 +32,16 @@ export default [
   // 比例のグラフを読む
   (r) => {
     const [pair, xname, xu, yname, yu, rate] = r.pick(PAIRS);
-    const [a, top] = [r.pick(rate), 8];
-    const s = step(a * top);
+    // 目もりの線がちょうど交わる点だけを問うので、そういう点が 4 つより少ない量は使わない
+    const [a, top] = [r.pick(rate.filter((v) => marks(v).good.length > 3)), 8];
+    const { s, good } = marks(a);
     const high = Math.ceil((a * top) / s) * s;
-    // 目もりの線がちょうど交わる点だけを問う
-    const good = range(2, top).filter((x) => (a * x) % s === 0);
-    const [x, last] = [r.pick(good), good[good.length - 1]];
+    const x = r.pick(good);
+    const told = good.filter((v) => v !== x).pop()!; // 図の説明には、問う点とは別の点を書く
     const back = r.pick([true, false]);
-    return num(`${pair}のグラフです。${back ? `${yname}が ${of(a * x, yu)}のとき、${xname}は${what(xu)}？` : `${xname}が ${of(x, xu)}のとき、${yname}は${what(yu)}？`}`, back ? x : a * x, back ? `縦の ${a * x} の目もりから横へ進み、グラフに当たった所で下の目もりを読みます。${of(x, xu)}です。` : `横の ${x} の目もりから上へ進み、グラフに当たった所で左の目もりを読みます。${of(a * x, yu)}です。`, {
+    return num(`${pair}のグラフです。${back ? `${yname}が ${of(a * x, yu)}のとき、${xname}は${what(xu)}？` : `${xname}が ${of(x, xu)}のとき、${yname}は${what(yu)}？`}`, back ? x : a * x, back ? `たての ${a * x} の目もりから横へ進み、グラフに当たった所で下の目もりを読みます。${of(x, xu)}です。` : `横の ${x} の目もりから上へ進み、グラフに当たった所で左の目もりを読みます。${of(a * x, yu)}です。`, {
       unit: back ? xu : yu,
-      fig: <Plane zero x={[0, top]} y={[0, high]} h={200} grid={[1, s]} xt={range(1, top).map((v) => [v, n(v)])} yt={range(s, high, s).map((v) => [v, n(v)])} names={[`(${xu})`, `(${yu})`]} curves={[{ f: (v) => a * v }]} label={`比例のグラフ。横は${xname} (${xu})、縦は${yname} (${yu})。0 の点と、横が ${last}、縦が ${a * last} の点を通る直線`} />,
+      fig: <Plane zero x={[0, top]} y={[0, high]} h={200} grid={[1, s]} xt={range(1, top).map((v) => [v, n(v)])} yt={range(s, high, s).map((v) => [v, n(v)])} names={[`(${xu})`, `(${yu})`]} curves={[{ f: (v) => a * v }]} label={`比例のグラフ。横は${xname} (${xu})、たては${yname} (${yu})。0 の点と、横が ${told}、たてが ${a * told} の点を通る直線`} />,
     });
   },
   // 比例のグラフをかく
