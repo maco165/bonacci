@@ -37,7 +37,7 @@ export default [
   // 額ではなく率で比べて、図を選ぶ
   (r) => {
     const [right, big] = [r.pick([[80, 30], [80, 40], [100, 40], [100, 50], [120, 60]]), r.pick([[180, 110], [190, 120], [200, 120], [200, 130]])];
-    const [mild, small] = [r.pick([[120, 90], [120, 100], [140, 110], [160, 120]]), r.pick([[100, 90], [110, 90], [120, 100], [130, 110]])];
+    const [mild, small] = [r.pick([[80, 60], [90, 60], [90, 70], [100, 80]]), r.pick([[100, 90], [110, 90], [120, 100], [130, 110]])];
     const wave = ([top, low]: number[]) => {
       const mid = () => r.int(low / 10, top / 10 - 1) * 10;
       return r.pick([true, false]) ? [mid(), top, mid(), low, mid(), mid()] : [mid(), mid(), top, low, mid(), mid()];
