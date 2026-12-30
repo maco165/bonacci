@@ -193,6 +193,7 @@ export function Blocks({ n, label }: { n: number; label?: string }) {
 export function Fracs({ rows, shape = 'bar', label }: { rows: [number, number, string?][]; shape?: 'bar' | 'circle'; label?: string }) {
   const say = label ?? rows.map(([a, b, name]) => `${name ? `${name}: ` : ''}全体を ${b} 等分した ${a} 個分`).join('、');
   if (shape === 'circle') {
+    if (rows.some(([a, b]) => a > b)) throw new Error('円の図は、1 までの分数だけ。1 より大きい分数は bar で描く');
     const wide = 340 / rows.length;
     const r = Math.min(56, wide / 2 - 8);
     return (
