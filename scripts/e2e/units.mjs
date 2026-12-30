@@ -12,6 +12,7 @@ const { isGraph, makeSet, seedOf } = await server.ssrLoadModule('/src/lib/drill.
 const { plane } = await server.ssrLoadModule('/src/lib/charts.tsx');
 const { asked: given, prompt, told } = await server.ssrLoadModule('/src/lib/ask.ts');
 const { fromOf } = await server.ssrLoadModule('/src/views/Unit.tsx');
+export const { GRADES } = await server.ssrLoadModule('/src/content/curriculum.ts');
 export const { needsOf, nextOf, UNIT } = await server.ssrLoadModule('/src/content/units.ts');
 await server.close();
 

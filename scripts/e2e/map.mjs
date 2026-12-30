@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { cut, piled, seen } from './looks.mjs';
 import { base, scene } from './stage.mjs';
-import { needsOf, nextOf, OPEN, UNIT } from './units.mjs';
+import { GRADES, needsOf, nextOf, OPEN, UNIT } from './units.mjs';
 
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('bonacci.v1')));
 const hash = (page) => decodeURI(new URL(page.url()).hash);
@@ -139,9 +139,8 @@ scene('設定', {}, async (page, ok, open) => {
   ok('はじめの値', await page.locator('.settings [aria-pressed=true]').allInnerTexts(), ['決めない', '5 問', '端末に合わせる']);
 
   // 学年
-  const short = { e1: '小1', e2: '小2', e3: '小3', e4: '小4', e5: '小5', e6: '小6', j1: '中1', j2: '中2', j3: '中3', m1: '数I', ma: '数A', m2: '数II', mb: '数B', m3: '数III', mc: '数C' };
-  const grade = short[last.grade];
-  ok('開ける単元のある学年だけを選べる', await page.locator('.grades button').allInnerTexts(), ['決めない', ...Object.keys(short).filter((id) => OPEN.some((u) => u.grade === id)).map((id) => short[id])]);
+  const grade = GRADES.find((g) => g.id === last.grade).short;
+  ok('開ける単元のある学年だけを選べる', await page.locator('.grades button').allInnerTexts(), ['決めない', ...GRADES.filter((g) => OPEN.some((u) => u.grade === g.id)).map((g) => g.short)]);
   await press('学年', grade);
   ok('学年を選ぶ', [(await said()).endsWith('から開きます。'), (await saved(page)).grade], [true, last.grade]);
   await press('1 回の問題数', '10 問');
