@@ -32,8 +32,10 @@ const follow = ({ fig }: Asked, x: number) => {
 };
 
 export default [
-  ({ ask, fig }) => new Map(lines(fig.label)[0]).get(/(\d+ 時)の気温は何度/.exec(ask)![1])!,
+  // 読む問題は 3 通り。1 つの点の高さ、上がり方がいちばん大きい所、2 本の線がいちばんはなれている月
   ({ ask, fig, opts }) => {
+    const hour = /(\d+ 時)の気温は何度/.exec(ask);
+    if (hour) return new Map(lines(fig.label)[0]).get(hour[1])!;
     if (ask.startsWith('気温の上がり方')) {
       const all = new Map(lines(fig.label)[0]);
       // 選択肢の外に、もっと大きい所や、同じ大きさの所があってもいけない
@@ -48,6 +50,14 @@ export default [
     const name = a[most(a.map(([, v], i) => Math.abs(v - b[i][1])), fig.label)][0];
     if (!opts.includes(name)) throw new Error(`選択肢に無い: ${name}`);
     return name;
+  },
+  // 表を時刻の順に並べて、気温を左から読む。点は同じ間かくに並ぶので、時刻も同じ間かくでないといけない
+  ({ fig }) => {
+    const [hours, temps, ...more] = [fig.head, ...fig.rows] as (string | number)[][];
+    const at = hours.slice(1).map((h, i) => [Number(h), Number(temps[i + 1])]).sort((a, b) => a[0] - b[0]);
+    const gaps = new Set(at.slice(1).map(([h], i) => h - at[i][0]));
+    if (hours[0] !== '時刻 (時)' || temps[0] !== '気温 (度)' || more.length || temps.length !== hours.length || gaps.size !== 1 || gaps.has(0)) throw new Error(`時刻と気温の表になっていない: ${JSON.stringify([hours, temps, ...more])}`);
+    return at.map(([, v]) => v);
   },
   ({ ask, figs }) => {
     const kind = WATER.find(([word]) => word.test(ask));
