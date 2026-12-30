@@ -2,7 +2,7 @@ import { NumLine } from '../lib/charts';
 import { expr, frac, gcd, n, num, pick, rat, reduce, surd, term, type Drill } from '../lib/drill';
 import { fr } from '../lib/math';
 
-/** 掛け算の中に置く数 */
+/** かけ算の中に置く数 */
 const par = (v: number) => (v < 0 ? `(${n(v)})` : n(v));
 /** c(√a + s√b) ÷ e を、約分した形で書く */
 const over = (c: number, e: number, a: number, b: number, s: 1 | -1) => {
