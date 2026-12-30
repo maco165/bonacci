@@ -1,6 +1,6 @@
 // 練習の問題。単元ごとの作り方は src/drills/<単元>.tsx に書く
 import type { VNode } from 'preact';
-import { Band, Bars, Boxes, DotPlot, Hist, Lines, NumLine, Pics, Pie, Plane, Scatter, type Curve, type P2 } from './charts';
+import { Band, Bars, Boxes, DotPlot, Hist, Lines, NumLine, Pareto, Pics, Pie, Plane, Scatter, type Curve, type P2 } from './charts';
 import { num as show, range } from './svg';
 
 type Base = {
@@ -105,7 +105,7 @@ export const surd = (n: number, k = 1) => {
   return rest === 1 ? show(out) : `${co(out)}√${rest}`;
 };
 
-const GRAPHS: unknown[] = [Band, Bars, Boxes, DotPlot, Hist, Lines, NumLine, Pics, Pie, Plane, Scatter];
+const GRAPHS: unknown[] = [Band, Bars, Boxes, DotPlot, Hist, Lines, NumLine, Pareto, Pics, Pie, Plane, Scatter];
 /** グラフを読む・選ぶ・かく問題か */
 export const isGraph = (q: Q) => q.t === 'plot' || q.t === 'rods' || (!!q.fig && GRAPHS.includes(q.fig.type)) || (q.t === 'look' && GRAPHS.includes(q.opts[0].type));
 

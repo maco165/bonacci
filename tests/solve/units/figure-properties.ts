@@ -1,4 +1,6 @@
+import type { Shown } from '../asked';
 import { numbers, type Solve } from '../check';
+import { must, pair } from './lib/m3c';
 
 type P = [number, number];
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -14,6 +16,62 @@ const apex = (atB: number, atC: number): P => { const [b, c] = [Math.tan(rad(atB
 const [B, C]: P[] = [[0, 0], [1, 0]];
 /** 円の上で、いちばん下の点から左まわりに deg だけ進んだ点 */
 const on = (deg: number): P => [Math.sin(rad(deg)), -Math.cos(rad(deg))];
+
+/** 見取り図の線・点・字。1000 倍の紙に描くと、点から字へのずれ (十数) は 0.02 くらいになり、どの点の名前かが決まる */
+const drawn = (fig: Shown) => {
+  const big = 1000;
+  const out = { lines: [] as P[][], dots: [] as P[], words: [] as { s: string; at: P }[] };
+  const walk = (v: any): void => {
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (!v?.props) return;
+    const { d, cx, cy, s, x, y, children } = v.props;
+    const line = /^M([^ ,L]+),([^ ,L]+)L([^ ,L]+),([^ ,L]+)$/.exec(d ?? '')?.slice(1).map((n) => Number(n) / big);
+    if (line) out.lines.push([[line[0], line[1]], [line[2], line[3]]]);
+    if (cx !== undefined) out.dots.push([cx / big, cy / big]);
+    if (s !== undefined) out.words.push({ s, at: [x / big, y / big] });
+    walk(children);
+  };
+  const paper = { X: (v: number) => v * big, Y: (v: number) => v * big, k: big };
+  walk(fig.items.map((item: ((g: object) => unknown) | false | undefined) => item && item(paper)));
+  return out;
+};
+/** 見取り図で、x、y、z が 1 ふえると進む向き。x 軸は、手前 (左下) へ来る */
+const WAYS: P[] = [[-0.5, -0.42], [1, 0], [0, 1]];
+/** 座標が v の点をかく場所 */
+const place = (v: number[]): P => [0, 1].map((i) => v.reduce((s, n, k) => s + n * WAYS[k][i], 0)) as P;
+/** 図の頂点 P の座標。size は OA、OB、OC の長さ。文のとおりの直方体がかいてあるかを確かめてから、P の点と重なる頂点をさがす */
+const corner = (fig: Shown, size: number[]) => {
+  const { lines, dots, words } = drawn(fig);
+  const same = (p: P, q: P) => far(p, q) < 1e-6;
+  /** 点 r が、線 pq の上にあるか */
+  const within = (r: P, [p, q]: P[]) => Math.abs(far(p, r) + far(r, q) - far(p, q)) < 1e-6;
+  /** 字 s のそばにある、線の端か点 */
+  const named = (s: string) => {
+    const at = words.filter((w) => w.s === s);
+    must(at.length === 1, `字 ${s} が ${at.length} つある`);
+    const [hit, ...rest] = [...lines.flat(), ...dots].filter((p) => far(p, at[0].at) < 0.05);
+    must(!!hit && rest.every((p) => same(p, hit)), `字 ${s} が、どの点の名前か決まらない`);
+    return hit;
+  };
+  const O = named('O');
+  must(same(O, place([0, 0, 0])), 'O が、原点の場所に無い');
+  size.forEach((long, k) => {
+    const [end, tip] = [named('ABC'[k]), named(`$${'xyz'[k]}$`)];
+    must(same(end, place(size.map((_, j) => (j === k ? long : 0)))), `${'ABC'[k]} が、${'xyz'[k]} 軸の ${long} の所に無い`);
+    must(lines.some((l) => same(l[0], O) && same(l[1], tip) && within(end, l)), `${'xyz'[k]} 軸が、O から ${'ABC'[k]} を通っていない`);
+  });
+  const tops = Array.from({ length: 8 }, (_, bits) => size.map((long, k) => (bits & (1 << k) ? long : 0)));
+  // 辺は、座標が 1 つだけちがう頂点どうしを結ぶ
+  const edges = tops.flatMap((v, i) => tops.slice(i + 1).filter((w) => w.filter((n, k) => n !== v[k]).length === 1).map((w) => [place(v), place(w)]));
+  must(edges.length === 12 && lines.length === 12 && edges.every(([p, q]) => lines.some((l) => within(p, l) && within(q, l))), '直方体の 12 本の辺が、そろっていない');
+  must(dots.length === 1 && same(named('P'), dots[0]), '点 P が 1 つに決まらない');
+  const hits = tops.filter((v) => same(place(v), dots[0]));
+  must(hits.length === 1, `P と重なる頂点が ${hits.length} つある`);
+  const names = [...'ABC'].filter((_, k) => hits[0][k] > 0);
+  const said = `O を頂点とする直方体。A は x 軸、B は y 軸、C は z 軸の上の頂点。P は、${names.length === 3 ? '直方体' : `O、${names.join('、')} を含む面`}の中で、O と向かい合う頂点`;
+  must(fig.label === said, `図と説明が合わない。説明: ${fig.label}、図: ${said}`);
+  return hits[0];
+};
 
 export default [
   // 中線 2 本の交点を座標で出して、長さの割合を測る
@@ -70,8 +128,16 @@ export default [
     if (ask.includes('PT')) return round(Math.sqrt(power));
     return round(inside ? power / PC : Math.abs(power / PC - PC));
   },
-  // 1 枚ずつに分けると、頂点も辺も何回も数えたことになる
-  ({ ask, nums }) => {
+  // 1 枚ずつに分けると、頂点も辺も何回も数えたことになる。空間の座標の問いは、図の点の場所から読む
+  ({ ask, raw, nums, fig }) => {
+    if (fig.name === 'Geo') {
+      const size = /^図の直方体で、O は原点です。\$OA = (\d+)\$, \$OB = (\d+)\$, \$OC = (\d+)\$ のとき、頂点 P の座標は？$/.exec(raw);
+      if (size) return corner(fig, size.slice(1).map(Number));
+      must(/^図の点 P の座標は \$\(\d+, \d+, \d+\)\$ です。\$xy\$ 平面について、P と対称な点の座標は？$/.test(raw), `読めない問い: ${raw}`);
+      const [x, y, z] = pair(raw);
+      must(corner(fig, [x, y, z]).join() === [x, y, z].join(), `図の P が、文の座標の所に無い: ${raw}`);
+      return [x, y, -z]; // xy 平面 (z = 0) に垂直な向きの、反対側に同じだけはなれた点
+    }
     const sides = { 正三角形: 3, 正方形: 4, 正五角形: 5 }[/正三角形|正方形|正五角形/.exec(ask)?.[0] ?? ''];
     if (sides) return ask.includes('頂点は何個') ? (nums[0] * sides) / nums[2] : (nums[0] * sides) / 2;
     const n = '三四五六七八'.indexOf(/([三四五六七八])角[錐柱]/.exec(ask)?.[1] ?? 'x') + 3;

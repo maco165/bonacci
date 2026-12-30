@@ -14,12 +14,27 @@ const net = (fig: Shown) => {
   must(new Set(edges.map((e) => [...e].sort().join())).size === edges.length, '同じ線が 2 本ある');
   return { at, table: at.map((_, p) => at.map((__, q): number => (edges.some((e) => e.includes(p) && e.includes(q) && p !== q) ? 1 : 0))) };
 };
+/** パレート図の棒を左から足していき、合計が、全体の goal % をはじめてこえるまでの本数 */
+const pareto = (fig: Shown, goal: number) => {
+  const rows: [string, number][] = fig.rows;
+  must(rows.every(([, v], k) => v > 0 && (k === 0 || v <= rows[k - 1][1])) && new Set(rows.map(([name]) => name)).size === rows.length, `棒が、多い順に並んでいない: ${fig.label}`);
+  const sums = rows.map((_, k) => rows.slice(0, k + 1).reduce((s, [, v]) => s + v, 0));
+  const total = sums.at(-1)!;
+  const said = `パレート図。棒は、多い順に${rows.map(([name, v]) => `${name} ${v} ${fig.unit}`).join('、')}。割合の合計の折れ線は、左から ${sums.map((v) => `${+((v * 100) / total).toFixed(6)}%`).join('、')}`;
+  must(fig.label === said, `図と説明が合わない。説明: ${fig.label}、図: ${said}`);
+  must(sums.every((v) => v * 100 !== goal * total), `ちょうど ${goal}% の点があり、こえたかどうかで迷う: ${fig.label}`);
+  return sums.findIndex((v) => v * 100 > goal * total) + 1;
+};
 const product = (a: Grid, b: Grid): Grid => a.map((row) => b[0].map((_, k) => row.reduce((s, v, j) => s + v * b[j][k], 0)));
 
 export default [
   ({ fig }) => net(fig).table.filter((row) => row.reduce((s, v) => s + v, 0) % 2).length,
   ({ fig, rawOpts }) => { const { table } = net(fig); return only(rawOpts.map((o) => JSON.stringify(grid(o)) === JSON.stringify(table))); },
-  ({ raw }) => {
+  ({ raw, fig }) => {
+    if (fig.name === 'Pareto') {
+      const [, goal] = /^(?:工場で出た不良品|お店に届いた意見|落とし物)を種類ごとに数えた、パレート図です。棒は多い順に並び、折れ線は、左からの割合の合計です。多いほうから何種類を合わせると、(\d+)% をこえる？$/.exec(raw)!;
+      return pareto(fig, Number(goal));
+    }
     const [a, b] = maths(raw).map(grid);
     const [, shop, item] = /2 か月で、([PQ]) 店の(パン|牛乳)は何個/.exec(raw)!;
     const [r, c] = [shop === 'P' ? 0 : 1, item === 'パン' ? 0 : 1];

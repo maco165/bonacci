@@ -146,8 +146,35 @@ const power = (r: Rand) => {
   });
 };
 
+/** 空間の点の位置を、3 つの数で表す */
+const spot = (r: Rand) => {
+  const [a, b, c] = [r.int(2, 5), r.int(3, 6), r.int(2, 4)];
+  // x 軸は手前へ、y 軸は右へ、z 軸は上へ
+  const at = ([x, y, z]: number[]): P2 => [y - x * 0.5, z - x * 0.42];
+  const box = [[[a, 0, 0], [a, b, 0]], [[a, b, 0], [0, b, 0]], [[a, 0, 0], [a, 0, c]], [[0, b, 0], [0, b, c]], [[a, b, 0], [a, b, c]], [[0, 0, c], [a, 0, c]], [[0, 0, c], [0, b, c]], [[a, 0, c], [a, b, c]], [[0, b, c], [a, b, c]]];
+  const mirror = r.pick([true, false]);
+  const use = mirror ? [1, 1, 1] : r.pick([[1, 1, 0], [1, 0, 1], [0, 1, 1], [1, 1, 1]]);
+  const P = [a * use[0], b * use[1], c * use[2]];
+  const axes: [number[], string, P2][] = [[[a + 1.7, 0, 0], '$x$', [-10, -4]], [[0, b + 1.5, 0], '$y$', [10, 0]], [[0, 0, c + 1], '$z$', [0, 12]]];
+  const corners: [number[], string, P2][] = [[[0, 0, 0], 'O', [-10, 6]], [[a, 0, 0], 'A', [-12, 2]], [[0, b, 0], 'B', [12, 11]], [[0, 0, c], 'C', [-11, 4]]];
+  const near = ['A', 'B', 'C'].filter((_, i) => use[i]);
+  const where = near.length === 3 ? '直方体の中で、O と向かい合う頂点' : `O、${near.join('、')} を含む面の中で、O と向かい合う頂点`;
+  const fig = <Geo box={around([...axes.map(([p]) => at(p)), at([a, b, 0]), at([0, b, c])])} max={225} label={`O を頂点とする直方体。A は x 軸、B は y 軸、C は z 軸の上の頂点。P は、${where}`} items={[
+    ...axes.map(([p]) => seg(O, at(p), { w: 1.4, arrow: true })),
+    ...box.map(([p, q]) => seg(at(p), at(q), { c: 'blue', w: 1.8 })),
+    ...[...axes, ...corners].map(([p, name, d]) => pt(at(p), name, { none: true, d })),
+    pt(at(P), 'P', { c: 'red', d: use[1] ? [11, use[0] ? -9 : 9] : [-11, 9] }),
+  ]} />;
+  const parts: [string][] = [['$x$ 座標'], ['$y$ 座標'], ['$z$ 座標']];
+  const say = (v: number[]) => `(${v.join(', ').replace('-', '−')})`;
+  if (mirror) return num(`図の点 P の座標は $${say(P)}$ です。$xy$ 平面について、P と対称な点の座標は？`, [a, b, -c], `$xy$ 平面を鏡と見ると、$z$ 軸の向きだけが逆になります。$x$ 座標と $y$ 座標は変わらないので、$${say([a, b, -c])}$ です。`, { neg: true, parts, fig });
+  const go = ['x', 'y', 'z'].flatMap((axis, i) => (use[i] ? [`$${axis}$ 軸の向きに ${P[i]}`] : [])).join('、');
+  return num(`図の直方体で、O は原点です。$OA = ${a}$, $OB = ${b}$, $OC = ${c}$ のとき、頂点 P の座標は？`, P, `O から P までは、${go} 進みます。${use.includes(0) ? '進まない向きは 0 なので' : 'だから'}、$${say(P)}$ です。`, { neg: true, parts, fig });
+};
+
 /** 多面体の辺と頂点を、面から数える */
 const solid = (r: Rand) => {
+  if (r.int(1, 4) === 1) return spot(r);
   if (r.int(1, 3) === 1) {
     const [v, f, name] = r.pick([[8, 6, '四角柱'], [10, 7, '五角柱'], [12, 8, '六角柱'], [6, 6, '五角錐'], [7, 7, '六角錐'], [9, 9, '八角錐'], [12, 14, 'へこみの無い多面体'], [24, 14, 'へこみの無い多面体']] as [number, number, string][]);
     return num(`頂点が ${v} 個、面が ${f} 枚の${name}があります。辺は何本？`, v + f - 2, `へこみの無い多面体では、いつも 頂点 − 辺 + 面 = 2 です。$${v} + ${f} − 2 = ${v + f - 2}$ 本です。`, { unit: '本' });

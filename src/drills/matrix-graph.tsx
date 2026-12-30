@@ -1,4 +1,4 @@
-import type { P2 } from '../lib/charts';
+import { Pareto, type P2 } from '../lib/charts';
 import { num, pick, type Drill, type Rand } from '../lib/drill';
 import { Geo, polar, pt, seg, type Item } from '../lib/shapes';
 import { C, r1 } from '../lib/svg';
@@ -29,6 +29,18 @@ const roads = (a: P2, b: P2, m: number): Item => ({ X, Y }) => {
   return <>{Array.from({ length: m }, (_, i) => { const d = (i - (m - 1) / 2) * 26; return <path key={i} d={`M${p}Q${r1((p[0] + q[0]) / 2 - ((q[1] - p[1]) / len) * d)} ${r1((p[1] + q[1]) / 2 + ((q[0] - p[0]) / len) * d)} ${q}`} fill="none" stroke={C.blue} stroke-width="2.400" />; })}</>;
 };
 
+/** 種類ごとの数 (合計 50)。左からの割合の合計が、80% のすぐ近くを通らない組だけを使う */
+const COUNTS = [[20, 12, 10, 5, 3], [22, 13, 8, 4, 3], [19, 14, 11, 4, 2], [18, 10, 9, 7, 6], [16, 12, 9, 7, 6], [17, 11, 8, 8, 6], [28, 14, 4, 3, 1], [25, 17, 4, 3, 1], [30, 12, 5, 2, 1]];
+/** 見せたいことに合わせて、表し方を選ぶ。何種類で、全体の大部分になるか */
+const pareto = (r: Rand) => {
+  const [what, unit, names] = r.pick<[string, string, string[]]>([['落とし物', '個', ['かさ', '水筒', '筆箱', 'タオル', '手袋']], ['工場で出た不良品', '個', ['傷', '汚れ', '欠け', '色むら', 'ゆがみ']], ['お店に届いた意見', '件', ['値段', '品ぞろえ', '接客', '待ち時間', '通路']]]);
+  const [counts, by] = [r.pick(COUNTS), r.pick([1, 2, 4])];
+  const share = counts.map((_, i) => counts.slice(0, i + 1).reduce((s, v) => s + v, 0) * 2);
+  const k = share.findIndex((v) => v > 80) + 1;
+  const order = r.shuffle(names);
+  return num(`${what}を種類ごとに数えた、パレート図です。棒は多い順に並び、折れ線は、左からの割合の合計です。多いほうから何種類を合わせると、80% をこえる？`, k, `割合の合計は、${k - 1} 種類で ${share[k - 2]}%、${k} 種類で ${share[k - 1]}% なので、80% をこえるのは ${k} 種類です。数を減らしたいときは、左の棒から順に手を付けるのが近道です。`, { unit: '種類', fig: <Pareto unit={unit} rows={counts.map((v, i) => [order[i], v * by])} /> });
+};
+
 export default [
   // 奇数本の線が集まる点を数えて、一筆書きを調べる
   (r) => {
@@ -49,8 +61,9 @@ export default [
     const row = [0, 1, 2, 3].filter((j) => one(0, j)).map((j) => NAMES[j]);
     return pick('図のグラフを、行列で表します。行も列も A、B、C、D の順です。線でつながる所を 1、つながらない所を 0 とした行列は？', [table(4, one), table(4, (i, j) => (has(moved, i, j) ? 1 : 0)), table(4, (i, j) => (i === j ? 1 : one(i, j)))], `1 行目は A です。A とつながるのは ${row.join('、')} なので、1 行目は $${[0, 1, 2, 3].map((j) => one(0, j)).join(', ')}$ と並びます。ほかの行も同じように調べます。`, { fig: <Net size={4} edges={edges} /> });
   },
-  // 行列の和の意味
+  // 行列の和の意味。棒と折れ線を重ねた表し方
   (r) => {
+    if (r.pick([true, false])) return pareto(r);
     const [a, b] = [r.some(4, 5, 30), r.some(4, 5, 30)];
     const [i, j] = [r.int(0, 1), r.int(0, 1)];
     const k = i * 2 + j;
