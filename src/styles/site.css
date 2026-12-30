@@ -212,7 +212,7 @@ figcaption{color:var(--soft);font-size:14px;margin-top:6px}
 .map ul{margin:0;padding:0;list-style:none}
 .map li li{padding:7px 0;border-bottom:1px solid #ffffff40}
 .map li a{font-weight:900}
-.map li small{font-size:13px;margin-left:10px;color:#dfe4fb}
+.map li small{font-size:13px;margin-left:10px;color:#dfe4fb;white-space:nowrap}
 
 .stick{width:100%;max-width:640px;height:auto;margin-top:6px}
 
@@ -309,9 +309,8 @@ footer p{max-width:52em}
 .m{font-size:1.080em}
 .m.short{white-space:nowrap}
 .mi,.m i{font-style:italic;padding-right:.04em}
-.m>span:not(.vh,[aria-hidden]),.m>i,.m>[aria-hidden]>*{white-space:nowrap} /* 折ってよいのは、記号の前後だけ */
-.m .pa.long>*{white-space:nowrap}
-.m .pa.pa.long{white-space:normal}
+/* 折ってよいのは、記号の前後だけ。これより狭いと、どこでも折らないとはみ出す */
+@media(min-width:280px){.m>span:not(.vh,[aria-hidden]),.m>i,.m>[aria-hidden]>*,.m .pa.long>*{white-space:nowrap}.m .pa.pa.long{white-space:normal}}
 .m .fn{padding-inline:.12em}
 .m sup,.m sub{font-size:.7em;line-height:0;vertical-align:baseline;position:relative}
 .m sup{top:-.52em}
