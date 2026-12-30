@@ -20,7 +20,7 @@ function Two({ n }: { n: number }) {
   const [ten, one] = [Math.floor(n / 10), n % 10];
   const old = Math.min(2, Math.floor(n / 5)); // 昔の形は、15 まで 1 けたに入る
   return (
-    <Svg h={216} label={`${n} を表すそろばんが 2 つ。昔の形は、一の位だけに五玉 ${old} つと一玉 ${n - old * 5} つ。いまの形は、十の位に一玉 ${ten} つ、一の位に五玉 ${one >= 5 ? 1 : 0} つと一玉 ${one % 5} つ`}>
+    <Svg h={216} label={`${n} を表すそろばんが 2 つ。昔の形は、一の位だけに五玉 ${old} 個と一玉 ${n - old * 5} 個。いまの形は、十の位に一玉 ${ten} 個、一の位に五玉 ${one >= 5 ? 1 : 0} 個と一玉 ${one % 5} 個`}>
       {[88, 252].map((cx, k) => (
         <g key={k}>
           <Tx x={cx} y={16} s={k ? 'いまの形' : '昔の形'} size={14} bold />

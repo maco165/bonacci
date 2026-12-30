@@ -9,7 +9,7 @@ export default [
   (r) => {
     const [ones, tenths] = [r.int(1, 3), r.int(1, 9)];
     const v = (ones * 10 + tenths) / 10;
-    return num('1 L のますに、水が入っています。水は全部で何 L？', v, `1 L を 10 に分けた 1 目もりは、0.1 L です。1 L が ${ones} つと、0.1 L が ${tenths} つ分で、${n(v)} L です。`, { unit: 'L', fig: <Cups cups={[...Array<number>(ones).fill(1), tenths / 10]} max={1} step={0.1} unit="L" /> });
+    return num('1 L のますに、水が入っています。水は全部で何 L？', v, `1 L を 10 に等しく分けた 1 目もりは、0.1 L です。1 L が ${ones} つと、0.1 L が ${tenths} つ分で、${n(v)} L です。`, { unit: 'L', fig: <Cups cups={[...Array<number>(ones).fill(1), tenths / 10]} max={1} step={0.1} unit="L" /> });
   },
   // 数直線を読む
   (r) => {

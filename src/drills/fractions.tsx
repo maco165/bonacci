@@ -27,7 +27,7 @@ export default [
   (r) => {
     if (r.int(1, 3) === 1) {
       const b = r.int(3, 10);
-      return num(`1 は、$${fr(1, b)}$ を何個集めた数？`, b, `1 を ${into(b)}分けた 1 つ分が $${fr(1, b)}$ です。${b} 個集めると、もとの 1 に戻ります。`, { unit: '個' });
+      return num(`1 は、$${fr(1, b)}$ を何個集めた数？`, b, `1 を ${into(b)}等しく分けた 1 つ分が $${fr(1, b)}$ です。${b} 個集めると、もとの 1 に戻ります。`, { unit: '個' });
     }
     const [a, b] = proper(r, [5, 6, 7, 8, 9, 10], 2);
     return r.pick([true, false])
@@ -53,7 +53,7 @@ export default [
     const ask = `いちばん${big ? '大きい' : '小さい'}数は？`;
     if (r.pick([true, false])) {
       const bs = r.some(3, 2, 9).sort((p, q) => (big ? p - q : q - p));
-      return pick(ask, bs.map((b) => `$${fr(1, b)}$`), `同じ 1 を分けるとき、分ける数が${big ? '少ないほど、1 つ分は大きく' : '多いほど、1 つ分は小さく'}なります。答えは、${bs[0]} つに分けた 1 つ分の $${fr(1, bs[0])}$ です。`);
+      return pick(ask, bs.map((b) => `$${fr(1, b)}$`), `同じ 1 を等しく分けるとき、分ける数が${big ? '少ないほど、1 つ分は大きく' : '多いほど、1 つ分は小さく'}なります。答えは、${bs[0]} つに分けた 1 つ分の $${fr(1, bs[0])}$ です。`);
     }
     const b = r.int(5, 9);
     const [low, high] = r.some(2, 2, b - 1).sort((p, q) => p - q);

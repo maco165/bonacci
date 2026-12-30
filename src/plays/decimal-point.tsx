@@ -10,7 +10,7 @@ function Strips({ n }: { n: number }) {
   const [ones, rest] = [Math.floor(n / 10), n % 10];
   const thin = SIDE / 10;
   return (
-    <Svg h={176} label={`0.1 の板が ${n} 本。10 本ずつで、1 の正方形が ${ones} つと、残りの板が ${rest} 本`}>
+    <Svg h={176} label={`0.1 の板が ${n} 本。10 本ずつで、1 の正方形が ${ones} 個と、残りの板が ${rest} 本`}>
       {range(0, 3).map((k) => <rect key={k} x={LEFT + k * (SIDE + GAP)} y="6" width={SIDE} height={SIDE} fill="none" stroke={C.line} stroke-width="1.500" />)}
       {range(0, n - 1).map((i) => {
         const full = i < ones * 10;
