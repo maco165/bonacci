@@ -100,6 +100,11 @@ describe('サイト全体', () => {
       if (hash) expect(ids(html[path]), n).toContain(hash);
     }
   });
+  it('「6 問を解く」を押すと、6 問のページが開く', () => {
+    const wrong = Object.entries(html).flatMap(([path, doc]) => [...doc.matchAll(/<a [^>]*?href="([^"]+)"[^>]*>(\d+) 問を解く<\/a>/g)].map(([, href, n]) => ({ path, n, to: new URL(href, SITE.origin + SITE.base + path).pathname.slice(SITE.base.length) })))
+      .filter(({ to, n }) => !plain(html[to]).includes(`${n} 問中 1 問目`));
+    expect(wrong).toEqual([]);
+  });
   it('使っていない出典が無い', () => {
     const all = Object.values(html).join('');
     // まだ開いていない読み物は、ページが無いので、本文の印を見る
