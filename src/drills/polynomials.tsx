@@ -60,7 +60,7 @@ export default [
       const [one, two, split] = [fr(`x + ${a}`, `x − ${p}`), fr(`x^2 − ${p * p}`, expr([1, a, 0])), fr(`(x + ${p})(x − ${p})`, `x(x + ${a})`)];
       const ans = fr(`x + ${p}`, 'x');
       const times = r.pick([true, false]);
-      return pick(times ? `$${one} × ${two}$ を計算すると？` : `$${two} ÷ ${fr(`x − ${p}`, `x + ${a}`)}$ を計算すると？`, [`$${ans}$`, `$${fr(`x − ${p}`, 'x')}$`, `$${fr(`x + ${p}`, `x + ${a}`)}$`, `$${fr(`x + ${a}`, 'x')}$`], `${times ? '因数分解してから、分母と分子の同じ因数で割ります。' : 'わり算は、分母と分子を入れかえた式を掛けます。'}$${times ? `${one} × ${split}` : `${split} × ${one}`} = ${ans}$`);
+      return pick(times ? `$${one} × ${two}$ を計算すると？` : `$${two} ÷ ${fr(`x − ${p}`, `x + ${a}`)}$ を計算すると？`, [`$${ans}$`, `$${fr(`x − ${p}`, 'x')}$`, `$${fr(`x + ${p}`, `x + ${a}`)}$`, `$${fr(`x + ${a}`, 'x')}$`], `${times ? '因数分解してから、分母と分子の同じ因数で割ります。' : 'わり算は、割る式の分母と分子を入れかえて掛けます。'}$${times ? `${one} × ${split}` : `${split} × ${one}`} = ${ans}$`);
     }
     const [a, d] = [r.int(1, 4), r.int(1, 5)];
     const [top, ax] = [`${a + 1}x + ${d}`, a === 1 ? 'x' : `${a}x`];
