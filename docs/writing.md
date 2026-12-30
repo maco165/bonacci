@@ -156,7 +156,7 @@ export default {
 
 | 部品 | 渡すもの |
 |---|---|
-| `Bars` 棒グラフ | `data={[['犬', 12], …]} max={15} step={5} minor={1} unit="人" min={0} hi={赤い棒の番号}`。step は字の付く間隔、minor は 1 目もり |
+| `Bars` 棒グラフ | `data={[['犬', 12], …]} max={15} step={5} minor={1} unit="人" min={0} hi={赤い棒の番号}`。step は字の付く間隔、minor は 1 目もり。2 本ずつ並べるなら `data={[['犬', 12, 9], …]} names={['1 組', '2 組']}`。1 目もりを聞く問題では `untold` (読み上げで答えを言わない) |
 | `Lines` 折れ線 | `x={[1, 2, 3]} series={[{ name, values }]} min max step minor unit`。線が 2 本からは name が付く |
 | `Pics` ○ のグラフ | `data={[['犬', 3], …]} max={6}` |
 | `Pie` 円グラフ / `Band` 帯グラフ | `parts={[['A', 40], …]} hide` / `rows={[{ name, parts }]} hide`。合計 100。大きい順に 5 つまで。hide は割合の字を隠す |

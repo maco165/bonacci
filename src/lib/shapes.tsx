@@ -222,11 +222,13 @@ export function Fracs({ rows, shape = 'bar', label }: { rows: [number, number, s
   );
 }
 
+/** 字のある目もりから、いくつ進んだ所か。読み上げに使う (1 目もりの大きさは言わない) */
+const past = (name: string | number, ticks: number) => `${name}${ticks ? ` から ${num(ticks)} 目もり進んだ所` : ''}`;
 /** 時計 */
 export function Clock({ h, m, s, label }: { h: number; m: number; s?: number; label?: string }) {
   const at = (turn: number, d: number) => `${r1(75 + d * Math.sin(turn * Math.PI * 2))} ${r1(75 - d * Math.cos(turn * Math.PI * 2))}`;
   return (
-    <Svg w={150} h={150} label={label ?? `時計。短い針は ${h % 12 || 12} ${m ? 'を過ぎた所' : 'ちょうど'}、長い針は ${m % 5 ? `${m} 番目の目もり` : m / 5 || 12}`}>
+    <Svg w={150} h={150} label={label ?? `時計。短い針は ${h % 12 || 12}${m ? ` と ${(h % 12) + 1} の間` : ''}、長い針は ${past(Math.floor(m / 5) || 12, m % 5)}`}>
       <circle cx="75" cy="75" r="70" fill="none" stroke={C.ink} stroke-width="3" />
       {range(0, 59).map((i) => <path key={i} d={`M${at(i / 60, i % 5 ? 66 : 62)}L${at(i / 60, 69)}`} stroke={C.ink} stroke-width={i % 5 ? 0.900 : 2} />)}
       <path d={`M75 75L${at((h % 12) / 12 + m / 720, 33)}`} stroke={C.red} stroke-width="6" stroke-linecap="round" /><path d={`M75 75L${at(m / 60, 56)}`} stroke={C.blue} stroke-width="4" stroke-linecap="round" />
@@ -242,7 +244,7 @@ export function Clock({ h, m, s, label }: { h: number; m: number; s?: number; la
 export function Ruler({ mm, max = Math.ceil(mm / 10) * 10 + 10 }: { mm: number; max?: number }) {
   const x = (v: number) => r1(12 + (v / max) * 312);
   return (
-    <Svg h={84} label={`ものさし。テープの右の端は、${Math.floor(mm / 10)} cm と ${mm % 10} mm の目もり`}>
+    <Svg h={84} label={`ものさしに、テープを当てた図。数字は 1 cm ごとで、その間は 10 目もり。テープの左の端は 0、右の端は ${past(Math.floor(mm / 10), mm % 10)}`}>
       <rect x={x(0)} y="6" width={r1(x(mm) - x(0))} height="18" fill={C.red} />
       <path d={`M${x(mm)} 24V34`} stroke={C.red} stroke-dasharray="3 3" />
       <rect x="4" y="32" width="332" height="46" fill={C.bone} stroke="#8a734b" />
@@ -257,11 +259,11 @@ export function Dial({ g, max, step, big }: { g: number; max: number; step: numb
   const at = (v: number, d: number) => { const t = (v / max) * Math.PI * 2; return [r1(100 + d * Math.sin(t)), r1(100 - d * Math.cos(t))]; };
   const kg = (v: number) => (v % 1000 ? `${v} g` : v ? `${v / 1000} kg` : '0');
   return (
-    <Svg w={200} h={200} label={`はかり。${kg(max)} まで量れて、1 目もり ${step} g。針は 0 から ${num(g / step)} 目もり`}>
+    <Svg w={200} h={200} label={`はかり。${kg(max)} まで量れて、数字は ${kg(big)} ごと、その間は ${num(big / step)} 目もり。針は ${past(kg(Math.floor(g / big) * big), (g % big) / step)}`}>
       <circle cx="100" cy="100" r="95" fill="none" stroke={C.ink} stroke-width="3" />
       {range(0, max - step, step).map((v) => <path key={v} d={`M${at(v, v % big ? (v % (big / 2) ? 86 : 82) : 78)}L${at(v, 92)}`} stroke={C.ink} stroke-width={v % big ? 0.900 : 2} />)}
       {range(0, max - big, big).map((v) => { const [x, y] = at(v, 59); return <Tx key={v} x={x} y={y + 5} s={v ? kg(v) : '0'} size={11.500} />; })}
-      <Tx x={100} y={61} s={`(${kg(max)})`} size={10.500} c="soft" />
+      <Tx x={100} y={g < max / 6 || g > (max * 5) / 6 ? 131 : 78} s={`${kg(max)} まで`} size={10.500} c="soft" /> {/* 針の向きと逆の側に書く */}
       <path d={`M100 100L${at(g, 80)}`} stroke={C.red} stroke-width="3.500" stroke-linecap="round" /><circle cx="100" cy="100" r="6" fill={C.red} />
     </Svg>
   );
@@ -273,7 +275,7 @@ export function Cups({ cups, max, step, unit, big = max }: { cups: number[]; max
   const left = (340 - cups.length * (w + 12) + 12) / 2;
   const y = (v: number) => r1(134 - (v / max) * 110);
   return (
-    <Svg h={146} label={`ます。${cups.map((v) => `${num(max)} ${unit} のますに ${num(v)} ${unit}`).join('、')}。1 目もり ${num(step)} ${unit}`}>
+    <Svg h={146} label={`${num(max)} ${unit} のます。1 つは ${num(max / step)} 目もり。${cups.map((v) => (v === max ? 'いっぱい' : `下から ${num(v / step)} 目もり`)).join('、')}`}>
       {cups.map((v, i) => {
         const x = r1(left + i * (w + 12));
         return (
@@ -319,7 +321,7 @@ export function Abacus({ n, digits = 5, decimals = 0 }: { n: number; digits?: nu
 export function Protractor({ deg }: { deg: number }) {
   const at = (d: number, r: number) => `${r1(170 + r * Math.cos((d * Math.PI) / 180))} ${r1(160 - r * Math.sin((d * Math.PI) / 180))}`;
   return (
-    <Svg h={176} label={`分度器。角の 1 つの辺は右の 0 度、もう 1 つの辺は ${deg} 度の目もりを通る`}>
+    <Svg h={176} label={`分度器。数字は 10 度ごとで、その間は 10 目もり。角の 1 つの辺は 0、もう 1 つの辺は ${past(Math.floor(deg / 10) * 10, deg % 10)}`}>
       <path d={`M${at(0, 138)}A138 138 0 0 0 ${at(180, 138)}z`} fill={C.bone} stroke="#8a734b" />
       {range(0, 180).map((d) => <path key={d} d={`M${at(d, d % 10 ? (d % 5 ? 131 : 127) : 122)}L${at(d, 137)}`} stroke="#14172b" stroke-width={d % 10 ? 0.600 : 1.300} />)}
       {range(0, 180, 10).map((d) => { const [x, y] = at(d, 111).split(' ').map(Number); return <text key={d} class="tx" x={x} y={y + 4} text-anchor="middle" font-size="11" fill="#14172b">{d}</text>; })}
