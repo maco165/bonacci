@@ -12,4 +12,6 @@ export default {
   m2bGeometry: { title: "Descartes' Mathematics", by: 'Stanford Encyclopedia of Philosophy', url: 'https://plato.stanford.edu/entries/descartes-mathematics/' },
   m2bGauss: { title: 'Carl Friedrich Gauss', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/' },
   m2bReckoning: { title: "Gauss's Algorithm", by: 'John H. Lienhard、ヒューストン大学', url: 'https://engines.egr.uh.edu/episode/2087' },
+  m2bMoivre: { title: 'Abraham de Moivre', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/' },
+  m2bBernoulli: { title: 'Jacob (Jacques) Bernoulli', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Bernoulli_Jacob/' },
 } as const;
