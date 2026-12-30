@@ -29,7 +29,7 @@ export default [
   (r) => {
     const a = r.int(2, 9);
     const [kind, sign] = [r.pick(['square', 'square', 'pair']), r.pick([1, -1])];
-    if (kind === 'pair') return pick(`$(x + ${a})(x − ${a})$ を展開すると？`, [`$x^2 − ${a * a}$`, `$x^2 + ${a * a}$`, `$x^2 − ${2 * a}x − ${a * a}$`, `$x^2 − ${2 * a}x + ${a * a}$`], `$− ${a}x$ と $+ ${a}x$ が打ち消し合います。残るのは $x^2$ と $${a} × (−${a}) = −${a * a}$ なので、$x^2 − ${a * a}$ です。`);
+    if (kind === 'pair') return pick(`$(x + ${a})(x − ${a})$ を展開すると？`, [`$x^2 − ${a * a}$`, `$x^2 + ${a * a}$`, `$x^2 − ${2 * a}x − ${a * a}$`, `$x^2 − ${2 * a}x + ${a * a}$`], `$−${a}x$ と $+${a}x$ が打ち消し合います。残るのは $x^2$ と $${a} × (−${a}) = −${a * a}$ なので、$x^2 − ${a * a}$ です。`);
     const s = sign * a;
     return pick(`$${plus(s)}^2$ を展開すると？`, [`$x^2${term(2 * s)}x + ${a * a}$`, `$x^2 + ${a * a}$`, `$x^2${term(s)}x + ${a * a}$`, `$x^2${term(2 * s)}x − ${a * a}$`], `$${plus(s)}${plus(s)}$ のことです。$${n(s)}x$ が 2 つ出るので $${n(2 * s)}x$、最後は $${s < 0 ? `(${n(s)})` : s}^2 = ${a * a}$ です。`);
   },
