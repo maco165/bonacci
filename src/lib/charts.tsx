@@ -71,7 +71,7 @@ export function Pareto({ rows, unit, h = 170 }: { rows: [string, number][]; unit
       {rows.map(([name, v], i) => (
         <g key={name}>
           <rect x={r1(x(i) - slot * 0.32)} y={y(v)} width={r1(slot * 0.64)} height={r1(TOP + h - y(v))} fill={C.blue} />
-          <Tx x={x(i)} y={TOP + h + 18} s={name} size={Math.min(13, (slot / name.length) * 0.970)} />
+          <Tx x={x(i)} y={TOP + h + 18} s={name} size={Math.min(13, (slot / name.length) * 0.920)} />
         </g>
       ))}
       <path d={`M${LEFT} ${TOP - 6}V${TOP + h}H${end}V${TOP - 6}`} stroke={C.ink} stroke-width="1.500" fill="none" />

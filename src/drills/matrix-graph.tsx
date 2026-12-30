@@ -38,7 +38,7 @@ const pareto = (r: Rand) => {
   const share = counts.map((_, i) => counts.slice(0, i + 1).reduce((s, v) => s + v, 0) * 2);
   const k = share.findIndex((v) => v > 80) + 1;
   const order = r.shuffle(names);
-  return num(`${what}を種類ごとに数えた、パレート図です。棒は多い順に並び、折れ線は、左からの割合の合計です。多いほうから何種類を合わせると、80% をこえる？`, k, `割合の合計は、${k - 1} 種類で ${share[k - 2]}%、${k} 種類で ${share[k - 1]}% なので、80% をこえるのは ${k} 種類です。数を減らしたいときは、左の棒から順に手を付けるのが近道です。`, { unit: '種類', fig: <Pareto unit={unit} rows={counts.map((v, i) => [order[i], v * by])} /> });
+  return num(`${what}を種類ごとに数えた、パレート図です。棒は多い順に並び、折れ線は、左からの割合の合計です。多いほうから何種類を合わせると、はじめて 80% をこえる？`, k, `割合の合計は、${k - 1} 種類で ${share[k - 2]}%、${k} 種類で ${share[k - 1]}% です。${k} 種類で、はじめて 80% をこえます。数を減らしたいときは、左の棒から順に手を付けるのが近道です。`, { unit: '種類', fig: <Pareto unit={unit} rows={counts.map((v, i) => [order[i], v * by])} /> });
 };
 
 export default [
