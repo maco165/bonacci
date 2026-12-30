@@ -48,10 +48,15 @@ export default [
       fig: <Plane {...view} curves={[{ f: (v) => a / v, c: 'blue' }]} points={[{ at: [x, y], name: 'A', d: away(x, y) }]} label={`反比例のグラフ。${a > 0 ? '右上と左下' : '左上と右下'}に 1 本ずつある、なめらかな曲線。点 A は、原点 O から${walk(x, y)} 進んだ所`} />,
     });
   },
-  // 比例か反比例の式を求めて、値を出す
+  // 比例か反比例の式を求めて、値を出す。水そうの場面では、変域を求める
   (r) => {
-    const direct = r.pick([true, false]);
-    if (direct) {
+    const kind = r.pick(['比例', '反比例', '変域']);
+    if (kind === '変域') {
+      const [each, time] = [r.int(2, 9), r.int(4, 12)];
+      const full = each * time;
+      return num(`${full} L 入る空の水そうに、毎分 ${each} L ずつ水を入れます。$x$ 分後の水の量は $y$ L です。いっぱいになるまでの $x$ の変域を $0 ≤ x ≤ □$ と書くと、□ は？`, time, `変域は、$x$ のとる値の範囲です。$y = ${each}x$ なので、$y = ${full}$ になるのは $x = ${full} ÷ ${each} = ${time}$ のとき。変域は $0 ≤ x ≤ ${time}$ です。`);
+    }
+    if (kind === '比例') {
       const [a, x] = [r.signed(6, [1, -1]), r.int(2, 6)];
       const to = r.signed(8, [1, -1, x]);
       return num(`$y$ は $x$ に比例し、$x = ${x}$ のとき $y = ${n(a * x)}$ です。$x = ${n(to)}$ のときの $y$ は？`, a * to, `$y = ax$ の $a$ は、$${n(a * x)} ÷ ${x} = ${n(a)}$。式は $y = ${n(a)}x$ なので、$y = ${n(a)} × ${wrap(to)} = ${n(a * to)}$ です。`, { neg: true });

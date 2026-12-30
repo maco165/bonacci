@@ -51,7 +51,7 @@ export default [
     const all = counts.reduce((s, v) => s + v);
     const shares = counts.map((v) => tidy(v / all));
     const sum = tidy(shares.slice(0, i + 1).reduce((s, v) => s + v));
-    return num(`表の ア に入る相対度数と、${of(from + (i + 1) * width, unit)}未満の累積相対度数は？`, [shares[i], sum], `相対度数は、度数 ÷ 全体の人数で、$${counts[i]} ÷ ${all} = ${shares[i]}$。はじめの階級から足すと、$${shares.slice(0, i + 1).join(' + ')} = ${sum}$ です。`, {
+    return num(`表で、「${span(from, width)}」は ${of(from, unit)}以上 ${of(from + width, unit)}未満の階級です。ア に入る相対度数と、${of(from + (i + 1) * width, unit)}未満の累積相対度数は？`, [shares[i], sum], `相対度数は、度数 ÷ 全体の人数で、$${counts[i]} ÷ ${all} = ${shares[i]}$。はじめの階級から足すと、$${shares.slice(0, i + 1).join(' + ')} = ${sum}$ です。`, {
       parts: [['ア'], ['累積相対度数']],
       fig: <Tab head={[`階級 (${unit})`, '度数 (人)', '相対度数']} rows={[...counts.map((v, k) => [span(from + k * width, width), v, k === i ? 'ア' : shares[k].toFixed(2)]), ['計', all, '1.00']]} hi={[[i, 2]]} label="度数分布表。階級は、左の数以上で、右の数未満" />,
     });
@@ -62,7 +62,7 @@ export default [
     const late = r.pick([0, 1]);
     const [people, shapes] = [r.shuffle([20, 40]), late ? [front, back] : [back, front]];
     const over = (s: number[]) => tidy((s[3] + s[4]) / 20);
-    return pick(`1 組 ${people[0]} 人と 2 組 ${people[1]} 人の${name}を、相対度数で表しました。${of(from + 3 * width, unit)}以上の人の割合が大きいのは？`, [`${late + 1} 組`, `${2 - late} 組`, '人数がちがうので、比べられない'], `${of(from + 3 * width, unit)}以上の相対度数を足すと、1 組は ${over(shapes[0])}、2 組は ${over(shapes[1])} です。相対度数は、全体を 1 と見た割合なので、人数がちがっても比べられます。`, {
+    return pick(`1 組 ${people[0]} 人と 2 組 ${people[1]} 人の${name}を、相対度数で表しました。「${span(from, width)}」は、${of(from, unit)}以上 ${of(from + width, unit)}未満です。${of(from + 3 * width, unit)}以上の人の割合が大きいのは？`, [`${late + 1} 組`, `${2 - late} 組`, '人数がちがうので、比べられない'], `${of(from + 3 * width, unit)}以上の相対度数を足すと、1 組は ${over(shapes[0])}、2 組は ${over(shapes[1])} です。相対度数は、全体を 1 と見た割合なので、人数がちがっても比べられます。`, {
       fig: <Lines x={range(0, 4).map((k) => span(from + k * width, width))} series={shapes.map((s, k) => ({ name: `${k + 1} 組`, values: s.map((v) => tidy(v / 20)) }))} max={0.5} step={0.1} minor={0.05} />,
     });
   },

@@ -68,7 +68,7 @@ export default [
     const [long, area] = [(2 * a * deg) / 360, (a * a * deg) / 360];
     const [left, right] = [polar([0, 0], a, 90 + deg / 2), polar([0, 0], a, 90 - deg / 2)];
     const part = rat(deg, 360);
-    return num(`半径 ${a} cm、中心角 ${deg}° のおうぎ形です。弧の長さと面積は？`, [long, area], `中心角は 1 周の $${part}$ です。弧は $2π × ${a} × ${part} = ${long === 1 ? '' : long}π$ (cm)、面積は $π × ${a}^2 × ${part} = ${area}π$ (cm²) です。`, {
+    return num(`半径 ${a} cm、中心角 ${deg}° のおうぎ形です。弧 (円周の一部) の長さと、面積は？`, [long, area], `中心角は 1 周の $${part}$ です。弧は $2π × ${a} × ${part} = ${long === 1 ? '' : long}π$ (cm)、面積は $π × ${a}^2 × ${part} = ${area}π$ (cm²) です。`, {
       parts: [['弧', 'π cm'], ['面積', 'π cm²']],
       fig: <Geo box={[Math.min(left[0], deg > 180 ? -a : 0), Math.min(0, left[1]), Math.max(right[0], deg > 180 ? a : 0), a]} max={190} label={`半径 ${a} cm、中心角 ${deg}° のおうぎ形`} items={[
         arc([0, 0], a, 90 - deg / 2, 90 + deg / 2, { pie: true, c: 'blue', fill: 'blue' }),
@@ -83,7 +83,7 @@ export default [
     const [center, near, wide] = [polar(P, 6, deg / 2), 6 * Math.cos(t), 6 * Math.sin(t)];
     const [A, B] = [polar(P, near, 0), polar(P, near, deg)];
     const ends = [polar(P, near + 2, 0), polar(P, near + 2, deg)];
-    return num(`円 O は、角 P の 2 つの辺に、点 A と B で接しています。∠APB が ${deg}° のとき、∠AOP は何度？`, 90 - deg / 2, `O は 2 つの辺から同じ距離にあるので、PO は角 P の二等分線で、∠APO は ${deg / 2}° です。接線は、接点を通る半径と垂直なので、$180 − 90 − ${deg / 2} = ${90 - deg / 2}$ 度です。`, {
+    return num(`円 O は、角 P の 2 つの辺に、点 A と B で接しています。∠APB が ${deg}° のとき、∠AOP は何度？`, 90 - deg / 2, `O は 2 つの辺から同じ距離にあるので、PO は角 P の二等分線で、∠APO は ${deg / 2}° です。接線 (円に 1 点で接する直線) は、接点を通る半径と垂直なので、$180 − 90 − ${deg / 2} = ${90 - deg / 2}$ 度です。`, {
       unit: '度',
       fig: <Geo box={[Math.min(-0.4, ends[1][0]), -0.5, center[0] + wide, Math.max(ends[1][1], center[1] + wide)]} max={250} label={`角 P の 2 つの辺に、点 A と B で接する円 O。O と A、B、P を結んだ図。角 APB は ${deg}°`} items={[
         circ(center, wide, { c: 'blue', fill: 'blue' }), seg(P, ends[0], { w: 2.4 }), seg(P, ends[1], { w: 2.4 }),

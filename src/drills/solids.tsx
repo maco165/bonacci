@@ -111,7 +111,7 @@ export default [
     const [a, h] = [r.int(2, 5), cone ? r.pick([3, 6, 9]) : r.int(3, 9)];
     const v = (a * a * h) / (cone ? 3 : 1);
     const shape = cone ? '直角三角形' : '長方形';
-    return num(`図の${shape}を、直線 ℓ を軸として 1 回転させます。できる立体の体積は？`, v, `底面の半径 ${a} cm、高さ ${h} cm の${cone ? '円すい' : '円柱'}ができます。$π × ${a}^2 × ${h}${cone ? ` × ${rat(1, 3)}` : ''} = ${v}π$ (cm³)`, {
+    return num(`図の${shape}を、直線 ℓ を軸として 1 回転させます。できる立体の体積は？`, v, `このようにできる立体を、回転体といいます。底面の半径 ${a} cm、高さ ${h} cm の${cone ? '円すい' : '円柱'}なので、$π × ${a}^2 × ${h}${cone ? ` × ${rat(1, 3)}` : ''} = ${v}π$ (cm³)`, {
       parts: [['', 'π cm³']],
       fig: <Geo box={[-a, -h * 0.1, a, h * 1.12]} max={210} label={`${shape}の、長さ ${h} cm の辺が、たての直線 ℓ に重なる。ℓ に垂直な辺は ${a} cm`} items={[
         poly(cone ? [[0, 0], [a, 0], [0, h]] : [[0, 0], [a, 0], [a, h], [0, h]], { c: 'blue', fill: 'blue' }),
