@@ -1,5 +1,5 @@
 import { Bars } from '../lib/charts';
-import { n, num, type Drill } from '../lib/drill';
+import { co, n, num, type Drill } from '../lib/drill';
 import { range, tidy } from '../lib/svg';
 
 /** 勝つ確率 (%) と、勝ったときに増える額と、負けたときに減る額と、期待値 (万円) */
@@ -34,7 +34,7 @@ export default [
   (r) => {
     const [a, b] = r.pick(EVEN);
     const p = tidy((100 * b) / (a + b));
-    return num(`勝つと ${a} 万円増え、負けると ${b} 万円減ります。期待値がちょうど 0 になる勝率は何 %？`, p, `勝率を $p$ とすると、$${a}p = ${b}(1 − p)$ です。$${a + b}p = ${b}$ より $p = ${p / 100}$ なので、${p}% です。勝率がこれより低いと、平均では減ります。`, { unit: '%' });
+    return num(`勝つと ${a} 万円増え、負けると ${b} 万円減ります。期待値がちょうど 0 になる勝率は何 %？`, p, `勝率を $p$ とすると、$${co(a)}p = ${b === 1 ? '1 − p' : `${b}(1 − p)`}$ です。$${a + b}p = ${b}$ より $p = ${p / 100}$ なので、${p}% です。勝率がこれより低いと、平均では減ります。`, { unit: '%' });
   },
   // 勝率から、必要な損益比
   (r) => {
