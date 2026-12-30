@@ -19,10 +19,10 @@ export default play({
     const [cut, mid] = [(WIDE * p) / 100, (WIDE * post) / 100];
     const parts = [{ name: 'A', x: LEFT, w: cut, h: ha, now: mid, at: LEFT, v: post, c: C.blue }, { name: 'B', x: LEFT + cut, w: WIDE - cut, h: hb, now: WIDE - mid, at: LEFT + mid, v: 100 - post, c: C.gold }];
     return (
-      <Svg h={206} label={`横の幅が、はじめの確率で、袋 A が ${p}%、袋 B が ${100 - p}%。塗った高さが、${color}が ${k} 回続けて出る確率。塗った所だけを幅いっぱいに広げた帯では、袋 A が ${show(post)}`}>
+      <Svg h={206} label={`横の幅が、はじめの確率で、袋 A が ${p}%、袋 B が ${100 - p}%。${k ? `塗った高さが、${color}が ${k} 回続けて出る確率` : 'まだ玉を出していないので、全部を塗ってある'}。塗った所だけを幅いっぱいに広げた帯では、袋 A が ${show(post)}`}>
         <rect x={LEFT} y={5} width="12" height="12" rx="2" fill={C.blue} /><Tx x={LEFT + 17} y={16} s="袋 A (赤 3、白 1)" at="start" size={12.5} />
         <rect x={LEFT + 164} y={5} width="12" height="12" rx="2" fill={C.gold} /><Tx x={LEFT + 181} y={16} s="袋 B (赤 1、白 3)" at="start" size={12.5} />
-        <Tx x={LEFT} y={38} s={`塗った所が、${color} ${k} 回の出る確率`} at="start" size={12.5} c="soft" />
+        <Tx x={LEFT} y={38} s={k ? `塗った所が、${color} ${k} 回の出る確率` : 'まだ出していないので、全部を塗ってあります'} at="start" size={12.5} c="soft" />
         {parts.map((s) => s.w > 0 && (
           <g key={s.name}>
             {/* うすくて見えない高さは、線 1 本分にする */}

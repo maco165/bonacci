@@ -22,12 +22,13 @@ const WIDER: [number, number, number][] = [[4, 3.18, 2.13], [5, 2.78, 2.09], [6,
 export default [
   // ドットプロットから、n − 1 で割る標準偏差
   (r) => {
-    const [gaps, mean] = [r.pick(GAPS), r.int(8, 60)];
+    const gaps = r.pick(GAPS);
     const [k, flip] = [gaps.length, r.pick([1, -1])];
+    const [what, count, unit, low, high] = r.pick<[string, string, string, number, number]>([['部品', '個', 'g', 10, 60], ['卵', '個', 'g', 52, 66], ['くぎ', '本', 'mm', 25, 60], ['葉', '枚', 'cm', 8, 20]]);
+    const mean = r.int(low, high);
     const values = gaps.map((g) => mean + flip * g);
     const sum = gaps.reduce((s, g) => s + g * g, 0);
     const from = Math.min(...values) - r.int(0, 2);
-    const [what, count, unit] = r.pick([['部品', '個', 'g'], ['卵', '個', 'g'], ['くぎ', '本', 'mm'], ['葉', '枚', 'cm']]);
     const size = unit === 'g' ? '重さ' : '長さ';
     return num(`図は、${what} ${k} ${count}の${size}です。差の 2 乗の和を $n − 1$ で割る標準偏差は？ $n$ は、データの個数です。`, Math.sqrt(sum / (k - 1)), `平均は ${mean} ${unit} です。平均との差の 2 乗の和は $${gaps.filter(Boolean).map((g) => g * g).join(' + ')} = ${sum}$ です。$${sum} ÷ (${k} − 1) = ${sum / (k - 1)}$ の平方根なので、${Math.sqrt(sum / (k - 1))} ${unit} です。`, {
       unit, fig: <DotPlot values={values} from={from} to={from + 12} step={1} label={2} unit={unit} />,
@@ -35,8 +36,8 @@ export default [
   },
   // t の値と自由度
   (r) => {
-    const [root, se, t] = [r.pick([2, 3, 4, 5]), r.pick([0.2, 0.5, 1, 2]), r.pick([1, 1.5, 2, 2.5, 3, 4]) * r.pick([1, -1])];
     const [what, count, unit, goal] = r.pick(GOODS);
+    const [root, se, t] = [r.pick([2, 3, 4, 5]), r.pick(unit === 'cm' ? [0.2, 0.4, 0.6] : [0.2, 0.5, 1, 2]), r.pick([1, 1.5, 2, 2.5, 3, 4]) * r.pick([1, -1])];
     const [k, s, mean] = [root ** 2, tidy(root * se), tidy(goal + t * se)];
     return num(`${what}を ${k} ${count}はかりました。平均は ${mean} ${unit}、標準偏差は ${s} ${unit} ($n − 1$ で割る方) です。${goal} ${unit} とのちがいを調べる $t$ の値と、自由度は？`, [t, k - 1], `平均の標準偏差は $${s} ÷ √{${k}} = ${se}$ です。$t = (${mean} − ${goal}) ÷ ${se} = ${n(t)}$、自由度は $${k} − 1 = ${k - 1}$ です。`, { parts: [['$t =$'], ['自由度は']], neg: true });
   },
