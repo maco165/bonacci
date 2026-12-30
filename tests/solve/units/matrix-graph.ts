@@ -32,7 +32,7 @@ export default [
   ({ fig, rawOpts }) => { const { table } = net(fig); return only(rawOpts.map((o) => JSON.stringify(grid(o)) === JSON.stringify(table))); },
   ({ raw, fig }) => {
     if (fig.name === 'Pareto') {
-      const [, goal] = /^(?:工場で出た不良品|お店に届いた意見|落とし物)を種類ごとに数えた、パレート図です。棒は多い順に並び、折れ線は、左からの割合の合計です。多いほうから何種類を合わせると、(\d+)% をこえる？$/.exec(raw)!;
+      const [, goal] = /^(?:工場で出た不良品|お店に届いた意見|落とし物)を種類ごとに数えた、パレート図です。棒は多い順に並び、折れ線は、左からの割合の合計です。多いほうから何種類を合わせると、はじめて (\d+)% をこえる？$/.exec(raw)!;
       return pareto(fig, Number(goal));
     }
     const [a, b] = maths(raw).map(grid);
