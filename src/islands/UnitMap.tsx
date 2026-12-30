@@ -67,23 +67,22 @@ export default function UnitMap({ open }: { open: string[] }) {
     return () => watch.disconnect();
   }, []);
 
-  // 道の # で単元を開く。前へ・次へのボタンでも、その単元に戻る
+  // 道の # で単元を開く。前へ・次へのボタンでも、その単元に戻る。# が無ければ、次に解く単元を見せる。
+  // 上で開いていた欄が閉じると札が動くので、札の所へ送る (見ている所を保つ働きが無いブラウザーでは、画面の外へ出てしまう)
   useEffect(() => {
-    const read = () => {
-      const id = location.hash.slice(1);
-      if (UNIT.has(id)) setNow(id);
-    };
-    // 単元の決まっていない道で開いたら、次に解く単元を見せる。学年を選んでいれば、そこまで送る
     const saved = load();
-    setStore(saved);
-    if (location.hash) read();
-    else {
-      const id = nextUnit(saved, drills);
+    const first = nextUnit(saved, drills);
+    const read = (block?: ScrollLogicalPosition) => {
+      const id = location.hash.slice(1) || first;
+      if (!UNIT.has(id)) return; // 学年の帯の #e4 など
       setNow(id);
-      if (saved.grade) requestAnimationFrame(() => document.getElementById(id)!.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    }
-    addEventListener('popstate', read);
-    return () => removeEventListener('popstate', read);
+      if (block) requestAnimationFrame(() => document.getElementById(id)!.scrollIntoView({ block, behavior: 'instant' }));
+    };
+    const turn = () => read('nearest');
+    setStore(saved);
+    read(location.hash ? 'start' : saved.grade ? 'center' : undefined);
+    addEventListener('popstate', turn);
+    return () => removeEventListener('popstate', turn);
   }, []);
   /** trail は、ここまで戻ってきた道。地図の札を押したときは、道を作り直す */
   const go = (id: string, trail?: string[]) => {
