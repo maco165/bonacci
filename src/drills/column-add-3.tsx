@@ -32,10 +32,12 @@ export default [
   // 切りのよい数に直して、暗算する。答えの見当もつける
   (r) => {
     if (r.int(1, 3) === 1) {
-      const [p, q] = [r.int(2, 5) * 100, r.int(2, 4) * 100];
-      const [d, e] = [r.pick([-3, -2, 2, 3, 4]), r.pick([-3, -2, 2, 3, 4])];
-      const [top, op, v] = r.pick([[p, '+', p + q], [p + 400, '−', p + 400 - q]] as const);
-      return pick(`$${top + d} ${op} ${q + e}$ の答えに、いちばん近いのは？`, [v, v - 100, v + 100], `${top + d} を ${top}、${q + e} を ${q} と見ると、$${top} ${op} ${q} = ${v}$ です。先に見当をつけておくと、大きなまちがいに気付けます。`);
+      const [p, q] = [r.int(3, 5) * 100, r.int(2, 4) * 100];
+      const [top, op, v, way] = r.pick([[p, '+', p + q, 1], [p + 400, '−', p + 400 - q, -1]] as const);
+      // まちがいは、片方か両方の数を、となりの何百と見た答え。i と j は、そのとき答えが増えるか減るか
+      const [i, j] = r.pick([[-1, -1], [1, 1], r.shuffle([-1, 1])]);
+      const [a, b] = [top + i * r.int(2, 4), q + way * j * r.int(2, 4)];
+      return pick(`$${a} ${op} ${b}$ の答えに、いちばん近いのは？`, [v, v + i * 100, v + (i === j ? 200 : 100) * j], `${a} を ${top}、${b} を ${q} と見ると、$${top} ${op} ${q} = ${v}$ です。先に見当をつけておくと、大きなまちがいに気付けます。`);
     }
     const [near, d] = [r.int(2, 4) * 100, r.int(1, 3)];
     const b = near - d;

@@ -39,7 +39,7 @@ export default [
         return [name, a * size, b * size];
       });
       const [name, a, b] = all[0];
-      return pick(`${what}を、${two.join(/\d/.test(two[1]) ? 'と ' : 'と')}で調べました。2 つの差が、いちばん大きいのは？`, all.map((d) => d[0]), `となりどうしの棒の、高さの差を比べます。${name}は ${a} ${unit}と ${b} ${unit}で、差は ${Math.abs(a - b)} ${unit}です。ほかの差は、これより小さくなっています。`, { fig: <Bars data={r.shuffle(all)} names={two} max={size * 10} step={size * 5} minor={size} unit={unit} /> });
+      return pick(`${what}を、${two.join(/\d/.test(two[1]) ? 'と ' : 'と')}で調べました。2 つの差が、いちばん大きいのは？`, all.map((d) => d[0]), `2 本ずつ並んだ棒の、高さの差を比べます。${name}は ${a} ${unit}と ${b} ${unit}で、差は ${Math.abs(a - b)} ${unit}です。ほかの差は、これより小さくなっています。`, { fig: <Bars data={r.shuffle(all)} names={two} max={size * 10} step={size * 5} minor={size} unit={unit} /> });
     }
     const size = r.pick([2, 5]);
     const { unit, data, max } = make(r, size);
