@@ -25,7 +25,7 @@ export default [
     const [size, from] = r.pick([[10, r.int(2, 8) * 1000 + r.int(1, 8) * 100], [100, r.int(1, 8) * 1000], [100, 9000]]);
     const k = r.int(1, 9, [5]);
     const v = from + size * k;
-    return num('数直線の ア は、いくつ？', v, `${size * 10} を 10 に分けているので、1 目もりは ${size} です。${from} から ${k} 目もり進んで、${v} です。`, { fig: <NumLine from={from} to={from + size * 10} step={size} label={size * 5} points={[[v, 'ア']]} /> });
+    return num('ア の目もりが表す数は？', v, `${size * 10} を 10 に分けているので、1 目もりは ${size} です。${from} から ${k} 目もり進んで、${v} です。`, { fig: <NumLine from={from} to={from + size * 10} step={size} label={size * 5} points={[[v, 'ア']]} /> });
   },
   (r) => {
     const k = r.int(12, 98, [20, 30, 40, 50, 60, 70, 80, 90]);

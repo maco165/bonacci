@@ -25,7 +25,7 @@ export default [
     const from = r.int(0, 10) * 10;
     const [ten, more] = [r.int(0, 1) * 10, r.int(1, 9)];
     const v = from + ten + more;
-    return num('数直線の ア は、いくつ？', v, `1 目もりは 1 です。${from + ten} から右へ ${more} 目もり進んだ所なので、${v} です。`, { fig: <NumLine from={from} to={from + 20} step={1} label={10} points={[[v, 'ア']]} /> });
+    return num('ア の目もりが表す数は？', v, `1 目もりは 1 です。${from + ten} から右へ ${more} 目もり進んだ所なので、${v} です。`, { fig: <NumLine from={from} to={from + 20} step={1} label={10} points={[[v, 'ア']]} /> });
   },
   // 100 の後ろに 8 を書き足して、1008 とするまちがいが多い
   (r) => {
