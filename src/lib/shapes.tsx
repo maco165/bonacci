@@ -128,14 +128,14 @@ export function Solid({ kind, size, names = [], cubes, hidden = true, label }: {
   const [r, h] = [a * k, high * k];
   const [cx, top] = [170, 24];
   const ry = r * 0.28;
-  if (kind === 'sphere') return <Svg h={r1(h + 40)} label={label}><circle cx={cx} cy={top + r} r={r1(r)} {...s} /><path d={`M${r1(cx - r)} ${r1(top + r)}a${r1(r)} ${r1(ry)} 0 0 0 ${r1(r * 2)} 0`} {...s} stroke-width="1.500" /><path d={`M${r1(cx - r)} ${r1(top + r)}a${r1(r)} ${r1(ry)} 0 0 1 ${r1(r * 2)} 0`} {...dash} /><path d={`M${cx} ${r1(top + r)}h${r1(r)}`} {...s} stroke={C.red} /><circle cx={cx} cy={r1(top + r)} r="3.500" fill={C.red} />{names[0] && <Tx x={r1(cx + r / 2)} y={r1(top + r - 8)} s={names[0]} halo />}</Svg>;
+  if (kind === 'sphere') return <Svg h={r1(h + 40)} label={label}><circle cx={cx} cy={top + r} r={r1(r)} {...s} /><path d={`M${r1(cx - r)} ${r1(top + r)}a${r1(r)} ${r1(ry)} 0 0 0 ${r1(r * 2)} 0`} {...s} stroke-width="1.500" /><path d={`M${r1(cx - r)} ${r1(top + r)}a${r1(r)} ${r1(ry)} 0 0 1 ${r1(r * 2)} 0`} {...dash} />{names[0] && <><path d={`M${cx} ${r1(top + r)}h${r1(r)}`} {...s} stroke={C.red} /><circle cx={cx} cy={r1(top + r)} r="3.500" fill={C.red} /><Tx x={r1(cx + r / 2)} y={r1(top + r - 8)} s={names[0]} halo /></>}</Svg>;
   const y = top + (kind === 'cone' ? 0 : ry);
   return (
     <Svg h={r1(y + h + ry + 14)} label={label}>
       {kind === 'cylinder' && <ellipse cx={cx} cy={r1(y)} rx={r1(r)} ry={r1(ry)} {...s} />}
       <path d={`M${r1(cx - r)} ${r1(y + h)}a${r1(r)} ${r1(ry)} 0 0 1 ${r1(r * 2)} 0`} {...dash} />
       <path d={kind === 'cylinder' ? `M${r1(cx - r)} ${r1(y)}v${r1(h)}a${r1(r)} ${r1(ry)} 0 0 0 ${r1(r * 2)} 0v${r1(-h)}` : `M${r1(cx - r)} ${r1(y + h)}L${cx} ${r1(y)}L${r1(cx + r)} ${r1(y + h)}M${r1(cx - r)} ${r1(y + h)}a${r1(r)} ${r1(ry)} 0 0 0 ${r1(r * 2)} 0`} {...s} />
-      <path d={`M${cx} ${r1(y + h)}h${r1(r)}`} {...s} stroke={C.red} /><circle cx={cx} cy={r1(y + h)} r="3" fill={C.red} />
+      {(names[0] || kind === 'cone') && <><path d={`M${cx} ${r1(y + h)}h${r1(r)}`} {...s} stroke={C.red} /><circle cx={cx} cy={r1(y + h)} r="3" fill={C.red} /></>}
       {kind === 'cone' && <path d={`M${cx} ${r1(y)}V${r1(y + h)}`} {...dash} stroke={C.red} />}
       {names[0] && <Tx x={r1(cx + r / 2)} y={r1(y + h - 7)} s={names[0]} halo />}
       {names[1] && <Tx x={r1(kind === 'cone' ? cx - 7 : cx + r + 8)} y={r1(y + h / 2 + 5)} s={names[1]} at={kind === 'cone' ? 'end' : 'start'} halo />}
@@ -193,6 +193,7 @@ export function Blocks({ n, label }: { n: number; label?: string }) {
 export function Fracs({ rows, shape = 'bar', label }: { rows: [number, number, string?][]; shape?: 'bar' | 'circle'; label?: string }) {
   const say = label ?? rows.map(([a, b, name]) => `${name ? `${name}: ` : ''}全体を ${b} 等分した ${a} 個分`).join('、');
   if (shape === 'circle') {
+    if (rows.some(([a, b]) => a > b)) throw new Error('円の図は、1 までの分数だけ。1 より大きい分数は bar で描く');
     const wide = 340 / rows.length;
     const r = Math.min(56, wide / 2 - 8);
     return (

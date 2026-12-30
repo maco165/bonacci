@@ -10,6 +10,8 @@ export function broken(s: string): string[] {
   for (const [, id] of rest.matchAll(/\[\^(\w+)\]/g)) if (!(id in SOURCES)) out.push(`無い出典 ${id}: ${s}`);
   const left = /\*\*|\[\[|\]\]|[{}|_^]|--|—|[!！]/.exec(rest.replace(/\[\^\w+\]/g, ''));
   if (left) out.push(`${left[0]} が残っている: ${s}`);
+  const name = /足し算|引き算|掛け算|割り算/.exec(s);
+  if (name) out.push(`${name[0]} は、「たし算・ひき算・かけ算・わり算」の形で書く: ${s}`);
   return out;
 }
 
@@ -18,7 +20,7 @@ function code(nodes: Node[]): string | null {
   let out = '';
   for (const [i, n] of nodes.entries()) {
     const before = nodes[i - 1];
-    // 2√3・2(3 + 4) は掛け算、1{1|2} は帯分数
+    // 2√3・2(3 + 4) はかけ算、1{1|2} は帯分数
     const joined = before && /[\d)]$/.test(out);
     if (n.t === 'text') {
       if (!/^[\d.\s+−×÷=]*$/.test(n.s)) return null;
@@ -46,10 +48,12 @@ const value = (js: string): number => {
   const safe = js.replace(/(^|[(*/+=\-\s])-(?=\s*[\d(M][^+\-*/=]*\*\*)/g, '$1-1*');
   try { return Function(`return (${safe})`)() as number; } catch { return NaN; }
 };
-/** 「8 × 4 ÷ 2 = 16」のような式の、等号の両側が合わないもの。まちがいの例として書いた文は見ない */
+/** 式のすぐ後ろで、「は、まちがいです」「ではありません」と言っているか */
+const denied = /^[^。$]{0,20}?(まちが|誤り|ではな|ではあり|にならな|になりませ|とはならな|とはなりませ|できな|できませ|成り立たな|成り立ちませ|おかし)/;
+/** 「8 × 4 ÷ 2 = 16」のような式の、等号の両側が合わないもの。すぐ後ろで、まちがいだと言っている式は見ない */
 export function wrong(s: string): string[] {
-  if (/ちが|誤|ではな|ならな|できな|成り立たな|おかし/.test(s)) return [];
-  return [...s.matchAll(/\$([^$]+)\$/g)].flatMap(([, math]) => {
+  return [...s.matchAll(/\$([^$]+)\$/g)].flatMap(({ 0: all, 1: math, index }) => {
+    if (denied.test(s.slice(index + all.length))) return [];
     const js = code(parse(math));
     if (!js?.includes('=')) return [];
     const sides = js.split('=').map((side) => (side.trim() ? value(side) : NaN));

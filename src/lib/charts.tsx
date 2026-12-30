@@ -16,7 +16,7 @@ const yAxis = ({ min = 0, max, step, minor = step, unit }: Axis, h: number) => {
           return <path key={v} d={`M${LEFT} ${y(v)}H${RIGHT}`} stroke={C.line} stroke-width={main ? 1.500 : 0.800} />;
         })}
         {range(min, max, step).map((v) => <Tx key={v} x={LEFT - 6} y={y(v) + 4.500} s={num(v)} at="end" size={13} c="soft" />)}
-        {unit && <Tx x={LEFT - 6} y={12} s={`(${unit})`} at="end" size={12} c="soft" />}
+        {unit && <Tx x={Math.max(LEFT - 6, unit.length * 12 + 8)} y={12} s={`(${unit})`} at="end" size={12} c="soft" />}
       </>
     ),
     base: <path d={`M${LEFT} ${TOP - 6}V${TOP + h}H${RIGHT}`} stroke={C.ink} stroke-width="1.500" fill="none" />,
@@ -272,6 +272,8 @@ export type PlaneProps = {
   xt?: [number, string][];
   yt?: [number, string][];
   names?: [string, string];
+  /** 原点を O ではなく 0 と書く。小学校の単元で使う */
+  zero?: boolean;
   curves?: Curve[];
   points?: { at: P2; name?: string; open?: boolean; c?: Color; d?: P2 }[];
   segs?: { a: P2; b: P2; c?: Color; dash?: boolean; name?: string; arrow?: boolean }[];
@@ -357,7 +359,7 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
       <path d={`M${X(x[0]) - 4} ${Y(oy)}H${X(x[1]) + 8}l-6-3.500m6 3.500l-6 3.500M${X(ox)} ${Y(y[0]) + 4}V${Y(y[1]) - 8}l-3.500 6m3.500-6l3.500 6`} fill="none" stroke={C.ink} stroke-width="1.300" />
       {xs.map(([v, s]) => <g key={v}><path d={`M${X(v)} ${Y(oy) - 3}v6`} stroke={C.ink} /><Tx x={X(v)} y={Y(oy) + size + 3} s={s} size={size} halo /></g>)}
       {ys.map(([v, s]) => <g key={v}><path d={`M${X(ox) - 3} ${Y(v)}h6`} stroke={C.ink} /><Tx x={X(ox) - 6} y={Y(v) + 4.500} s={s} at="end" size={size} halo /></g>)}
-      {x[0] <= 0 && y[0] <= 0 && <Tx x={X(0) - 5} y={Y(0) + size + 1} s="$O$" at="end" size={size} halo />}
+      {x[0] <= 0 && y[0] <= 0 && <Tx x={X(0) - 5} y={Y(0) + size + 1} s={g.zero ? '0' : '$O$'} at="end" size={size} halo />}
       <Tx x={X(x[1]) + 6} y={Y(oy) - 8} s={names[0]} at="end" size={size + 1} halo /><Tx x={X(ox) + 7} y={Y(y[1]) + 1} s={names[1]} at="start" size={size + 1} halo />
       {curves.map((c, i) => {
         const pts = 'f' in c ? range(0, 240).map((k): P2 => { const v = (c.from ?? x[0]) + (((c.to ?? x[1]) - (c.from ?? x[0])) * k) / 240; return [v, c.f(v)]; }) : range(0, 240).map((k) => c.p(c.t[0] + ((c.t[1] - c.t[0]) * k) / 240));

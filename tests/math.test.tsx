@@ -2,6 +2,7 @@ import { renderToString } from 'preact-render-to-string';
 import { expect, test } from 'vitest';
 import { UNITS } from '../src/content/units';
 import { M, parse, plain, spoken, T } from '../src/lib/math';
+import { Svg, Tx } from '../src/lib/svg';
 
 const html = (s: string) => renderToString(<T s={s} />);
 const text = (s: string) => html(s).replace(/<span class="vh">.*?<\/span>/g, '').replace(/<[^>]+>/g, '');
@@ -20,6 +21,16 @@ test('式を、ふつうの文字にする', () => {
   expect(plain('**強く** [^zero]')).toBe('強く ');
   // 帯分数は、11/4 に読めないように分ける
   expect(plain('$1{1|4} + 2{3|4}$')).toBe('1と1/4 + 2と3/4');
+});
+
+test('図の中の字も、ちがう式に読めない形で書く', () => {
+  const drawn = (s: string) => renderToString(<Svg h={20} label=""><Tx x={0} y={10} s={s} at="start" size={10} /></Svg>);
+  const words = (s: string) => drawn(s).replace(/<[^>]+>/g, '');
+  expect(['$y = {sin x|x}$', '${x + 1|2}$', '$√{x + 1}$', '$√{12}$', '$√x$', '$1{1|4}$', '$|x − 1|$'].map(words)).toEqual(['y = (sin x)/x', '(x + 1)/2', '√(x + 1)', '√12', '√x', '1と1/4', '|x − 1|']);
+  // 矢印は、2 つ目も字の真上に来る。b の幅 5、「 − 」の幅 11.2
+  const over = (s: string) => [...drawn(s).matchAll(/d="M([\d.]+) [\d.]+H([\d.]+)(l)?/g)].map(([, a, b, head]) => [+(+a).toFixed(1), +(+b).toFixed(1), !!head]);
+  expect(over('$~b − ~a$')).toEqual([[0, 6, true], [16.2, 22.2, true]]);
+  expect(over('$¯x$')).toEqual([[0, 6, false]]);
 });
 
 test('読み上げの文は、形が無くても伝わる', () => {
