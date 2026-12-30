@@ -27,7 +27,7 @@ const CASES: Record<string, (r: Rand) => Case> = {
     return { a, A: polar(O, c, deg), lens: [c, a, 0], degs: [0, deg, 0] };
   },
   [AA]: (r) => {
-    const [b, c] = r.pick([[50, 60], [70, 50], [60, 45], [55, 65], [45, 70], [65, 50]]);
+    const [b, c] = r.pick([[50, 60], [70, 50], [60, 55], [55, 65], [45, 70], [65, 50]]);
     return { a: 4, A: polar(O, (4 * Math.sin(rad(c))) / Math.sin(rad(b + c)), b), lens: [0, 0, 0], degs: [0, b, c], degs2: r.pick([[0, b, c], [180 - b - c, b, 0]]) };
   },
   // 等しい角が 2 辺の間に無く、同じ長さと角で、形のちがう三角形が 2 つできる組
@@ -47,7 +47,8 @@ export default [
     const [p, q] = r.pick([[2, 3], [3, 4], [3, 5], [4, 5], [1, 2], [3, 2], [4, 3], [2, 1], [5, 4], [5, 3]]);
     const [s, t] = r.some(2, 2, 5);
     const at = (k: number, left: number): Tri => { const [x, y] = polar(O, k * s, 65); return [[left + x, y], [left, 0], [left + k * t, 0]]; };
-    const [one, two] = [at(p, 0), at(q, p * t + (p + q) * t * 0.28)];
+    // 2 つの間は、C と E の字が並んで入る幅をあける。たてに長い三角形ほど、図の全体が縮むので、高さからも決める
+    const [one, two] = [at(p, 0), at(q, p * t + Math.max((p + q) * t * 0.28, Math.max(p, q) * s * 0.31))];
     return num('△ABC と △DEF は相似です。辺 EF の長さは何 cm？', q * t, `相似であることを、記号 ∽ を使って $△ABC ∽ △DEF$ と書きます。対応する辺の比 (相似比) は $AB : DE = ${p * s} : ${q * s} = ${p} : ${q}$ です。EF は BC の $${rat(q, p)}$ 倍なので、$${p * t} × ${rat(q, p)} = ${q * t}$`, {
       unit: 'cm',
       fig: <Geo box={[-two[2][0] * 0.1, 0, two[2][0], Math.max(one[0][1], two[0][1])]} max={190} label={`相似な三角形 ABC と DEF。AB は ${p * s} cm、BC は ${p * t} cm、DE は ${q * s} cm`} items={[...tri(one, 'ABC'), ...tri(two, 'DEF'), side(one[0], one[1], one[2], `${p * s} cm`), side(one[1], one[2], one[0], `${p * t} cm`), side(two[0], two[1], two[2], `${q * s} cm`), side(two[1], two[2], two[0], '？')]} />,
