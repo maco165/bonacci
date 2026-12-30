@@ -1,4 +1,4 @@
-import { num, type Drill } from '../lib/drill';
+import { num, pick, type Drill } from '../lib/drill';
 import { Sum } from '../lib/shapes';
 
 const digits = (n: number) => [...String(n)].map(Number);
@@ -29,8 +29,14 @@ export default [
     const thing = r.pick(['ノートと筆箱', '本', 'おかし', '花']);
     return num(`${thing}の代金は ${cost} 円です。${pay} 円を出すと、おつりは何円？`, pay - cost, `${pay} は、${pay - 1} と 1 に分けると、くり下がり無しで引けます。$${pay - 1} − ${cost} = ${pay - 1 - cost}$ に残りの 1 を足して、${pay - cost} 円です。`, { unit: '円' });
   },
-  // 切りのよい数に直して、暗算する
+  // 切りのよい数に直して、暗算する。答えの見当もつける
   (r) => {
+    if (r.int(1, 3) === 1) {
+      const [p, q] = [r.int(2, 5) * 100, r.int(2, 4) * 100];
+      const [d, e] = [r.pick([-3, -2, 2, 3, 4]), r.pick([-3, -2, 2, 3, 4])];
+      const [top, op, v] = r.pick([[p, '+', p + q], [p + 400, '−', p + 400 - q]] as const);
+      return pick(`$${top + d} ${op} ${q + e}$ の答えに、いちばん近いのは？`, [v, v - 100, v + 100], `${top + d} を ${top}、${q + e} を ${q} と見ると、$${top} ${op} ${q} = ${v}$ です。先に見当をつけておくと、大きなまちがいに気付けます。`);
+    }
     const [near, d] = [r.int(2, 4) * 100, r.int(1, 3)];
     const b = near - d;
     if (r.pick([true, false])) {
