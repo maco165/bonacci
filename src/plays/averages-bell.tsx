@@ -31,9 +31,11 @@ export default play({
     const s = sd / Math.sqrt(n);
     const bell = (v: number) => Math.exp(-(((v - m) / s) ** 2) / 2) / (s * Math.sqrt(2 * Math.PI));
     const gap = n < 4 ? 1.6 : 0.8;
+    const all = sums(p, n);
+    const top = kind ? r1((n + all.indexOf(Math.max(...all))) / n) : m; // かたよった分布では、いちばん高い棒は平均より左にある
     return (
-      <Svg h={222} label={`${kind ? '1 が出やすいさいころ' : 'ゆがみの無いさいころ'} ${n} 個の平均の分布。平均は ${m}、標準偏差は約 ${s.toFixed(2)}。赤い線は、同じ平均と標準偏差の正規分布の曲線${n === 1 ? '' : `。棒の並びは、${m} の近くがいちばん高い`}`}>
-        {sums(p, n).map((v, i) => v * n > 0.002 && <rect key={i} x={r1(X((n + i - 0.5) / n) + gap / 2)} y={Y(v * n)} width={r1(WIDE / n - gap)} height={r1(FLOOR - Y(v * n))} fill={C.blue} />)}
+      <Svg h={222} label={`${kind ? '1 が出やすいさいころ' : 'ゆがみの無いさいころ'} ${n} 個の平均の分布。平均は ${m}、標準偏差は約 ${s.toFixed(2)}。赤い線は、同じ平均と標準偏差の正規分布の曲線${n === 1 ? '' : `。棒の並びは、${top} の近くがいちばん高い`}`}>
+        {all.map((v, i) => v * n > 0.002 && <rect key={i} x={r1(X((n + i - 0.5) / n) + gap / 2)} y={Y(v * n)} width={r1(WIDE / n - gap)} height={r1(FLOOR - Y(v * n))} fill={C.blue} />)}
         <path d={`M${range(0.5, 6.5, 0.04).map((v) => `${X(v)} ${Y(bell(v))}`).join('L')}`} fill="none" stroke={C.red} stroke-width="2.2" />
         <path d={`M4 ${FLOOR}H336`} stroke={C.ink} stroke-width="1.5" />
         {range(1, 6).map((v) => <Tx key={v} x={X(v)} y={FLOOR + 17} s={v} size={13} />)}

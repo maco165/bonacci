@@ -72,7 +72,7 @@ export default [
     const kind = r.int(1, 3);
     if (kind === 1) {
       const ans = va + vb - 2 * cov;
-      return num(`$x$ の分散は ${va}、$y$ の分散は ${vb}、共分散は ${n(cov)} です。$x − y$ の分散は？`, ans, `差の 2 乗 $(p − q)^2 = p^2 + q^2 − 2pq$ と同じ形で、共分散の 2 倍を引きます。$${va} + ${vb} − 2 × ${mid(cov)} = ${ans}$ です。`);
+      return num(`$x$ の分散は ${va}、$y$ の分散は ${vb}、共分散は ${n(cov)} です。$x − y$ の分散は？`, ans, `平均との差を $p$, $q$ とすると、$(p − q)^2 = p^2 + q^2 − 2pq$ です。平均すると、2 つの分散の和から、共分散の 2 倍を引く形になります。$${va} + ${vb} − 2 × ${mid(cov)} = ${ans}$ です。`);
     }
     if (kind === 2) {
       const k = r.int(2, 5);

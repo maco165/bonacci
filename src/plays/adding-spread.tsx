@@ -34,7 +34,7 @@ export default play({
     const long = both(r);
     return (
       <Svg h={240} label={`長さ 3 の青い矢印の先に、長さ 4 の金色の矢印をつないだ図。向きのちがいを角 θ とすると、cos θ は ${n(r)}。始めから終わりまでの赤い矢印の長さは ${long.toFixed(2)}。下の帯で、3 + 4 = 7 の長さと比べている`}>
-        <path d={`M${tip[0]} ${OY}h${4 * UNIT + 4}`} stroke={C.soft} stroke-width="1.3" stroke-dasharray="4 4" />
+        {!flat && <path d={`M${tip[0]} ${OY}h${4 * UNIT + 4}`} stroke={C.soft} stroke-width="1.3" stroke-dasharray="4 4" />}
         {!flat && <path d={`M${tip[0] + 24} ${OY}A24 24 0 0 0 ${r1(ax)} ${r1(ay)}`} fill="none" stroke={C.ink} stroke-width="1.4" />}
         {!flat && <Tx x={r1(tip[0] + far * Math.cos(angle / 2))} y={r1(OY - (far - 2) * Math.sin(angle / 2) + 5)} s="$θ$" size={15} halo />}
         <Arrow from={[OX, OY]} to={tip} color={C.blue} />
