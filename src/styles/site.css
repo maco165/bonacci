@@ -96,7 +96,7 @@ header nav a[aria-current] svg{color:#fff}
 .notch.ok{stroke:var(--blue)}
 .notch.left{stroke:#e0391c;stroke-width:7}
 .ctl{display:flex;flex-wrap:wrap;gap:10px}
-.say{min-height:3.5em;font-weight:700}
+.say{min-height:3.5em;font-weight:700;text-wrap:pretty}
 .go{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 /* 図を横に置く。縦長の画面では、900px までは下に大きく置く */
 @media(min-width:900px),(min-width:560px) and (orientation:landscape){
