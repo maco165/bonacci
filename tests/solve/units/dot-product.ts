@@ -1,6 +1,6 @@
 import type { Shown } from '../asked';
 import type { Solve } from '../check';
-import { maths, must, numbers, only, pair, real, strokes, words } from './lib/m3c';
+import { maths, must, near, numbers, only, pair, real, strokes, words } from './lib/m3c';
 
 const dot = (a: number[], b: number[]) => a.reduce((s, v, k) => s + v * b[k], 0);
 const long = (a: number[]) => Math.sqrt(dot(a, a));
@@ -8,6 +8,16 @@ const long = (a: number[]) => Math.sqrt(dot(a, a));
 const list = (s: string, t: number) => /\((.+)\)/.exec(s)![1].split(', ').map((v) => real(v, { t }));
 /** 内積が 0 になる t。t = 0 と t = 1 のときの内積から出す */
 const square = (a: string, b: string) => { const [p, q] = [0, 1].map((t) => dot(list(a, t), list(b, t))); must(p !== q, `t が決まらない: ${a} ${b}`); return -p / (q - p); };
+/** |a + kb| の 2 乗。大きさと内積が問いのとおりになる 2 つのベクトルを座標で作り、足したベクトルの長さを測る */
+const measured = (raw: string) => {
+  const all = maths(raw);
+  const [p, q, d] = ['¦~a¦', '¦~b¦', '~a·~b'].map((name, k) => { const [left, right] = all[k].split(' = '); must(left === name, `${name} が、${k + 1} 番目に無い: ${raw}`); return real(right); });
+  must(Math.abs(d) <= p * q, `内積が、大きさの積をこえる: ${raw}`);
+  const [a, b] = [[p, 0], [d / p, Math.sqrt(q * q - (d / p) ** 2)]];
+  must(near(long(a), p) && near(long(b), q) && near(dot(a, b), d), `大きさか内積が、問いとちがう: ${raw}`);
+  const inside = /^¦(.+)¦\^2$/.exec(all[3])![1];
+  return long([0, 1].map((k) => real(inside, { a: a[k], b: b[k] }))) ** 2;
+};
 
 /** 矢印が説明のとおりで、名前が、それぞれの矢印の先のそばにあるか */
 const drawn = (g: Shown, tips: number[][]) => {
@@ -23,6 +33,7 @@ export default [
   },
   ({ raw, nums }) => {
     if (raw.includes('内積')) return nums[0] * nums[1] * Math.cos((nums[2] * Math.PI) / 180);
+    if (raw.includes('^2')) return measured(raw);
     const [a, b] = maths(raw).map(pair);
     return (Math.acos(dot(a, b) / (long(a) * long(b))) * 180) / Math.PI;
   },
