@@ -32,7 +32,7 @@ export default [
     const low = tidy(top * (1 - p / 100));
     const need = back(p);
     const [even, ans] = [Number.isInteger(need), Math.round(need)];
-    return num(`${top} 万円の資産が ${p}% 下がって、${low} 万円になりました。元の ${top} 万円に戻るには、何 % 増えればよい？${even ? '' : ' 小数第 1 位を四捨五入して、整数で答えてください。'}`, ans, `足りない ${top - low} 万円を、いまの ${low} 万円をもとに割合にします。$${top - low} ÷ ${low} ${even ? '=' : '≒'} ${tidy(Math.round(need * 10) / 1000)}$ なので、${even ? '' : '約 '}${ans}% です。もとにする額が ${top} 万円から ${low} 万円に減ったので、${p}% では戻りません。`, { unit: '%' });
+    return num(`例として、${top} 万円の資産が ${p}% 下がって、${low} 万円になりました。何 % 増えれば、元の ${top} 万円に戻る？${even ? '' : ' 小数第 1 位を四捨五入して、整数で答えてください。'}`, ans, `足りない ${top - low} 万円を、いまの ${low} 万円をもとに割合にします。$${top - low} ÷ ${low} ${even ? '=' : '≒'} ${tidy(Math.round(need * 10) / 1000)}$ なので、${even ? '' : '約 '}${ans}% です。もとにする額が ${top} 万円から ${low} 万円に減ったので、${p}% では戻りません。`, { unit: '%' });
   },
   // 額ではなく率で比べて、図を選ぶ
   (r) => {
