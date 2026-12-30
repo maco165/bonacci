@@ -41,7 +41,7 @@ export default [
   },
   // 因数分解と、分数式
   (r) => {
-    const kind = r.int(0, 2);
+    const kind = r.int(0, 3);
     if (kind === 0) {
       const a = r.signed(4);
       const [s, t] = [a < 0 ? '−' : '+', a < 0 ? '+' : '−'];
@@ -53,6 +53,14 @@ export default [
       const p = r.int(2, 5);
       const q = r.int(1, 6, [p]);
       return pick(`$${fr(`x^2 − ${p * p}`, expr([1, p + q, p * q]))}$ を約分すると？`, [`$${fr(`x − ${p}`, `x + ${q}`)}$`, `$${fr(`x + ${p}`, `x + ${q}`)}$`, `$${fr(`−${p * p}`, `${p + q}x + ${p * q}`)}$`, `$${fr(`x − ${q}`, `x + ${p}`)}$`], `分母と分子を因数分解して、同じ因数で割ります。$${fr(`(x + ${p})(x − ${p})`, `(x + ${p})(x + ${q})`)} = ${fr(`x − ${p}`, `x + ${q}`)}$`);
+    }
+    if (kind === 2) {
+      const a = r.int(1, 5);
+      const p = r.int(2, 5, [a]);
+      const [one, two, split] = [fr(`x + ${a}`, `x − ${p}`), fr(`x^2 − ${p * p}`, expr([1, a, 0])), fr(`(x + ${p})(x − ${p})`, `x(x + ${a})`)];
+      const ans = fr(`x + ${p}`, 'x');
+      const times = r.pick([true, false]);
+      return pick(times ? `$${one} × ${two}$ を計算すると？` : `$${two} ÷ ${fr(`x − ${p}`, `x + ${a}`)}$ を計算すると？`, [`$${ans}$`, `$${fr(`x − ${p}`, 'x')}$`, `$${fr(`x + ${p}`, `x + ${a}`)}$`, `$${fr(`x + ${a}`, 'x')}$`], `${times ? '因数分解してから、分母と分子の同じ因数で割ります。' : 'わり算は、分母と分子を入れかえた式を掛けます。'}$${times ? `${one} × ${split}` : `${split} × ${one}`} = ${ans}$`);
     }
     const [a, d] = [r.int(1, 4), r.int(1, 5)];
     const [top, ax] = [`${a + 1}x + ${d}`, a === 1 ? 'x' : `${a}x`];

@@ -1,10 +1,13 @@
 import { Plane } from '../lib/charts';
 import { co, expr, n, num, pick, term, type Drill } from '../lib/drill';
 import { fr } from '../lib/math';
+import { Geo, poly, seg } from '../lib/shapes';
 
 /** 複素数を書く。z(2, -3) は 2 − 3i */
 const z = (a: number, b: number) => (a ? `${n(a)}${term(b, 'i')}` : `${co(b)}i`);
 const par = (v: number) => (v < 0 ? `(${n(v)})` : n(v));
+/** 紙で作る箱。[たての半分, 横の半分, 同じ容積になる切り取りの長さ 2 つ] */
+const BOXES = [[4, 5, 1, 2], [5, 7, 1, 3], [6, 9, 1, 4], [6, 11, 2, 3], [7, 7, 1, 4], [7, 8, 2, 3], [7, 11, 1, 5], [8, 10, 2, 4], [9, 10, 1, 6], [9, 12, 2, 5]] as const;
 const KINDS = ['異なる 2 つの実数解', '重解', '異なる 2 つの虚数解'];
 
 export default [
@@ -35,8 +38,22 @@ export default [
     ] as const)[kind];
     return num(`$${expr([a, -a * s, a * p])} = 0$ の 2 つの解を $α$, $β$ とします。$${ask}$ の値は？`, v, `解と係数の関係から、$α + β = ${n(s)}$, $αβ = ${n(p)}$ です。$${ask} = ${turn} = ${n(v)}$`, { neg: true });
   },
-  // 因数定理と三次方程式
+  // 因数定理と三次方程式。半分は、箱の容積の問題を解く
   (r) => {
+    if (r.pick([true, false])) {
+      const [p, q, ...both] = r.pick(BOXES);
+      const [know, ans] = r.shuffle(both);
+      const [w, h, cut, rest] = [2 * q, 2 * p, 0.36 * p, p + q - know - ans]; // 残る 1 つの解は、長すぎて切り取れない
+      const v = 4 * know * (p - know) * (q - know);
+      return num(`たて ${h} cm、横 ${w} cm の紙の四すみから、1 辺 $x$ cm の正方形を切り取ります。残りを折って、ふたの無い箱を作ります。$x = ${know}$ のとき、容積は ${v} cm³ です。同じ容積になる、もう 1 つの $x$ は？`, ans, `容積の式 $x(${h} − 2x)(${w} − 2x) = ${v}$ を整理すると、$${expr([1, -(p + q), p * q, -v / 4])} = 0$ です。$x = ${know}$ が解なので、$(x − ${know})(${expr([1, -(ans + rest), ans * rest])}) = 0$ となります。残る解は ${ans} と ${rest} ですが、$2x < ${h}$ なので、$x = ${ans}$ です。`, {
+        fig: <Geo box={[-0.2 * w, -0.1 * h, w, 1.12 * h]} max={230} label={`たて ${h} cm、横 ${w} cm の長方形の紙。四すみに、切り取る 1 辺 x cm の正方形があり、その内がわに、折り目の点線がある`} items={[
+          poly([[0, 0], [w, 0], [w, h], [0, h]], { fill: 'blue', c: 'blue' }),
+          seg([cut, 0], [cut, h], { c: 'soft', dash: true }), seg([w - cut, 0], [w - cut, h], { c: 'soft', dash: true }), seg([0, cut], [w, cut], { c: 'soft', dash: true }), seg([0, h - cut], [w, h - cut], { c: 'soft', dash: true }),
+          ...[[0, 0], [w - cut, 0], [0, h - cut], [w - cut, h - cut]].map(([a, b]) => poly([[a, b], [a + cut, b], [a + cut, b + cut], [a, b + cut]], { fill: 'face', solid: true, c: 'red' })),
+          seg([0, h], [cut, h], { c: 'red', name: '$x$', side: -1 }), seg([0, 0], [w, 0], { c: 'blue', name: `${w} cm` }), seg([0, h], [0, 0], { c: 'blue', name: `${h} cm` }),
+        ]} />,
+      });
+    }
     const [root, p] = [r.pick([-2, -1, 1, 2]), r.pick([-1, 0, 1, 2])];
     const q = r.int(1, Math.abs(root - p) > 2 ? 2 : 3);
     const size = p * p + q * q;

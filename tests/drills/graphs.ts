@@ -6,7 +6,7 @@ export const GRAPHS: Record<string, number> = {
   negative: 2, 'proportion-graph': 4, histogram: 3, 'frequency-probability': 2, simultaneous: 1, 'linear-function': 3, 'box-plot': 4, probability: 1,
   'square-root': 1, 'quadratic-equation': 1, 'square-function': 3, sampling: 1,
   'real-numbers': 1, inequality: 2, 'trig-ratio': 1, 'quadratic-graph': 4, 'quadratic-inequality': 3, 'variance-correlation': 3, 'hypothesis-first': 2, 'probability-laws': 1,
-  'line-circle': 3, 'locus-region': 3, exponential: 3, logarithm: 3, 'trig-functions': 4, 'addition-theorem': 1, 'derivative-first': 1, 'integral-first': 3,
+  'line-circle': 3, 'locus-region': 3, exponential: 3, logarithm: 3, 'trig-functions': 4, 'addition-theorem': 1, 'derivative-first': 2, 'integral-first': 3,
   sequences: 1, distributions: 3, inference: 2, 'math-society': 3,
   limits: 2, 'function-limits': 3, derivatives: 1, 'derivative-use': 3, integrals: 1, 'integral-use': 2,
   vectors: 3, 'dot-product': 2, conics: 3, 'parametric-polar': 3, 'complex-plane': 3,

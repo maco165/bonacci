@@ -13,6 +13,8 @@ const wheel = (t: number, label: string) => {
 };
 /** 三角比の値。[2 乗の 4 倍, 書き方] */
 const size = (four: number) => (four === 1 ? fr(1, 2) : four === 2 ? fr('√2', 2) : fr('√3', 2));
+/** 観覧車。[1 周にかかる分, 問いの高さに初めてなるときの角 (度)]。時刻が整数になる組 */
+const RIDES = [[6, 60], [6, 120], [12, 60], [12, 90], [12, 120], [18, 60], [18, 120], [24, 60], [24, 90], [24, 120]] as const;
 
 export default [
   // 弧度を度に
@@ -52,8 +54,18 @@ export default [
     const draw = ([, a, b]: [string, number, number, string]) => <Plane small x={[0, 2 * PI]} y={[-2.4, 2.4]} num={0} grid={[PI / 2, 1]} xt={[[PI, '$π$'], [2 * PI, '$2π$']]} yt={[[1, '1'], [2, '2']]} curves={[{ f: (x) => a * f(b * x), c: 'blue' }]} label={`x = 0 での高さは ${n(a * f(0))}。0 から 2π までに、同じ形が${b === 0.5 ? '半分' : ` ${b} 回`}入る波。高さは ${Math.abs(a)} まで。${a < 0 ? (fn === 'sin' ? '先に下がる' : '下から始まる') : fn === 'sin' ? '先に上がる' : '上から始まる'}`} />;
     return look(`$y = ${all[at][0]}$ のグラフは？`, [draw(all[at]), ...rest.map(draw)], `$y = ${fn} x$ とくらべます。${all[at][3]}`);
   },
-  // グラフから、高さとくり返しの数を読む
+  // グラフから、高さとくり返しの数を読む。半分は、観覧車の高さで方程式を解く
   (r) => {
+    if (r.pick([true, false])) {
+      const [[T, deg], R, low, first] = [r.pick(RIDES), r.pick([10, 20, 30, 40]), r.int(2, 5), r.pick([true, false])];
+      const [mid, t, top] = [low + R, (T * deg) / 360, low + 2 * R];
+      const [value, one, two] = deg === 60 ? [fr(1, 2), rad(1, 3), rad(5, 3)] : deg === 90 ? ['0', rad(1, 2), rad(3, 2)] : [`−${fr(1, 2)}`, rad(2, 3), rad(4, 3)];
+      const [level, by] = [mid + ((deg - 90) / 30) * (R / 2), `cos ${fr('πt', T / 2)}`];
+      return num(`観覧車に乗ってから $t$ 分後の高さを $y$ m とすると、$y = ${mid} − ${R} ${by}$ です。図は、1 周ぶんのグラフです。${first ? `高さが初めて ${level} m になるのは、何分後？` : `高さが ${level} m 以上なのは、1 周のうち何分間？`}`, first ? t : T - 2 * t, `$${mid} − ${R} ${by} = ${level}$ から、$${by} = ${value}$ です。${first ? `初めてこの値になるのは $${fr('πt', T / 2)} = ${one}$ のときなので、$t = ${t}$ です。` : `1 周のうちでは、$${fr('πt', T / 2)}$ が $${one}$ と $${two}$ のときです。$t = ${t}$ から $t = ${T - t}$ までなので、${T - 2 * t} 分間です。`}`, {
+        unit: first ? '分後' : '分間',
+        fig: <Plane x={[0, T]} y={[0, top + 0.3 * R]} h={190} num={0} grid={0} names={['$t$', '$y$']} xt={[[T / 2, n(T / 2)], [T, n(T)]]} yt={[[mid, n(mid)], [top, n(top)]]} curves={[{ f: (x) => mid - R * Math.cos((2 * PI * x) / T), c: 'blue' }]} segs={[{ a: [0, level], b: [T, level], c: 'red', dash: true, name: `${level} m` }]} label={`山が 1 つのグラフ。0 分に高さ ${low} m で始まり、${T / 2} 分にいちばん高い ${top} m、${T} 分にまた ${low} m になる。高さ ${level} m の所に、点線がある`} />,
+      });
+    }
     const [a, b] = r.pick([[1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 4], [4, 1], [4, 2], [4, 3], [2, 4], [1, 4]]);
     const [fn, f] = r.pick<[string, (x: number) => number]>([['sin', Math.sin], ['cos', Math.cos]]);
     return num(`図は $y = a ${fn} bx$ のグラフです。$a$, $b$ はどちらも正の数です。いくつ？`, [a, b], `いちばん高い所が ${a} なので、$a = ${a}$。0 から $2π$ までに、同じ形を ${b} 回くり返すので、$b = ${b}$ です。`, {
