@@ -49,6 +49,7 @@ jobs:
     name: e2e (${{ matrix.browser }} ${{ matrix.part }})
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # ふだんは 5 分まで。ブラウザーを取ってくる所で止まることがある
     strategy:
       fail-fast: false
       matrix:
