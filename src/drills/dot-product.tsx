@@ -40,8 +40,9 @@ export default [
     if (r.pick([true, false, false])) {
       const [a, b, k, s] = [r.int(2, 5), r.int(2, 5), r.pick([1, 1, 2]), r.pick([1, -1])];
       const v = r.signed(a * b - 1);
-      const [both, ans] = [`~a ${s > 0 ? '+' : '−'} ${co(k)}~b`, a * a + 2 * s * k * v + k * k * b * b];
-      return num(`$¦~a¦ = ${a}$, $¦~b¦ = ${b}$, $~a·~b = ${n(v)}$ のとき、$¦${both}¦^2$ の値は？`, ans, `大きさの 2 乗は、同じベクトルどうしの内積です。文字の式のように展開できて、$¦~a¦^2${term(2 * s * k, '~a·~b')}${term(k * k, '¦~b¦^2')}$ になります。値を入れて、$${a * a}${term(2 * s * k * v)} + ${k * k * b * b} = ${ans}$ です。`);
+      const [sign, ans] = [s > 0 ? '+' : '−', a * a + 2 * s * k * v + k * k * b * b];
+      const open = `{¦~a¦^2} ${sign} {${co(2 * k)}~a·~b} + {${co(k * k)}¦~b¦^2}`; // { } の中では、行を折らない
+      return num(`$¦~a¦ = ${a}$, $¦~b¦ = ${b}$, $~a·~b = ${n(v)}$ のとき、$¦~a ${sign} ${co(k)}~b¦^2$ の値は？`, ans, `大きさの 2 乗は、同じベクトルどうしの内積です。文字の式のように展開できて、$${open}$ になります。値を入れて、$${a * a}${term(2 * s * k * v)} + ${k * k * b * b} = ${ans}$ です。`);
     }
     if (r.pick([true, false])) {
       const [a, b, deg] = [r.int(2, 6), r.int(2, 6), r.pick([60, 60, 120, 120, 180, 90])];
