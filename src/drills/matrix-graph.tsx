@@ -38,7 +38,7 @@ export default [
     const odd = degs.filter((d) => d % 2).length;
     return num('点を線でつないだ図を、グラフといいます。図のグラフで、奇数本の線が集まる点は何個？', odd, `線の数は、A から順に ${degs.join('、')} 本なので、奇数の点は ${odd} 個です。${odd > 2 ? '0 個でも 2 個でもないので、一筆書きはできません。' : '0 個か 2 個のときは、一筆書きができます。'}`, { unit: '個', fig: <Net size={size} edges={edges} /> });
   },
-  // グラフを、行列で表す
+  // グラフを、行列で表す。選択肢は 3 つ (4 つだと、スマホで図と一緒に見えない)
   (r) => {
     const edges = net(r, 4, r.int(3, 5));
     const one = (i: number, j: number) => (has(edges, i, j) ? 1 : 0);
@@ -47,7 +47,7 @@ export default [
     const add = r.pick([[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]].filter(([i, j]) => !has(edges, i, j)) as Edge[]);
     const moved: Edge[] = [...edges.filter((e) => e !== off), add];
     const row = [0, 1, 2, 3].filter((j) => one(0, j)).map((j) => NAMES[j]);
-    return pick('図のグラフを、行列で表します。行も列も A、B、C、D の順です。線でつながる所を 1、つながらない所を 0 とした行列は？', [table(4, one), table(4, (i, j) => (has(moved, i, j) ? 1 : 0)), table(4, (i, j) => (i === j ? 0 : 1 - one(i, j))), table(4, (i, j) => (i === j ? 1 : one(i, j)))], `1 行目は A です。A とつながるのは ${row.join('、')} なので、1 行目は $${[0, 1, 2, 3].map((j) => one(0, j)).join(', ')}$ と並びます。ほかの行も同じように調べます。`, { fig: <Net size={4} edges={edges} /> });
+    return pick('図のグラフを、行列で表します。行も列も A、B、C、D の順です。線でつながる所を 1、つながらない所を 0 とした行列は？', [table(4, one), table(4, (i, j) => (has(moved, i, j) ? 1 : 0)), table(4, (i, j) => (i === j ? 1 : one(i, j)))], `1 行目は A です。A とつながるのは ${row.join('、')} なので、1 行目は $${[0, 1, 2, 3].map((j) => one(0, j)).join(', ')}$ と並びます。ほかの行も同じように調べます。`, { fig: <Net size={4} edges={edges} /> });
   },
   // 行列の和の意味
   (r) => {
