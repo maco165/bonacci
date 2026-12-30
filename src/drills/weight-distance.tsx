@@ -5,15 +5,16 @@ import { C, Svg, Tx } from '../lib/svg';
 /** 1000 をこえる数を、2 つの単位で言う */
 const both = (v: number, big: string, small: string) => [v >= 1000 ? `${Math.floor(v / 1000)} ${big}` : '', v % 1000 ? `${v % 1000} ${small}` : ''].filter(Boolean).join(' ');
 
-/** 家から学校を通って、図書館まで行く道 */
+/** 家から学校を通って、図書館まで行く道。長いほうの道が長く見えるように、学校を寄せる */
 function Route({ a, b }: { a: number; b: number }) {
-  const spots: [x: number, y: number, name: string][] = [[36, 92, '家'], [160, 40, '学校'], [304, 92, '図書館']];
+  const x = Math.round(170 + (60 * (a - b)) / (a + b));
+  const spots: [x: number, y: number, name: string][] = [[36, 92, '家'], [x, 40, '学校'], [304, 92, '図書館']];
   return (
     <Svg h={126} label={`道の図。家から学校まで ${both(a, 'km', 'm')}、学校から図書館まで ${both(b, 'km', 'm')}`}>
-      <path d="M36 92L160 40L304 92" fill="none" stroke={C.blue} stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
-      {spots.map(([x, y, name], i) => <g key={name}><circle cx={x} cy={y} r="7" fill={C.red} /><Tx x={x} y={i === 1 ? y - 16 : y + 26} s={name} size={15} bold /></g>)}
-      <Tx x={84} y={52} s={both(a, 'km', 'm')} at="end" size={14} />
-      <Tx x={246} y={52} s={both(b, 'km', 'm')} at="start" size={14} />
+      <path d={`M36 92L${x} 40L304 92`} fill="none" stroke={C.blue} stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+      {spots.map(([cx, cy, name], i) => <g key={name}><circle cx={cx} cy={cy} r="7" fill={C.red} /><Tx x={cx} y={i === 1 ? cy - 16 : cy + 26} s={name} size={15} bold /></g>)}
+      <Tx x={(36 + x) / 2 - 14} y={52} s={both(a, 'km', 'm')} at="end" size={14} />
+      <Tx x={(x + 304) / 2 + 14} y={52} s={both(b, 'km', 'm')} at="start" size={14} />
     </Svg>
   );
 }

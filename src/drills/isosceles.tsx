@@ -60,7 +60,7 @@ export default [
     const chord = r.int(Math.ceil(v * 0.7), v + 3);
     const turn = (Math.asin(chord / 2 / v) * 180) / Math.PI;
     const [b, c] = [polar([0, 0], v, 270 - turn), polar([0, 0], v, 270 + turn)];
-    return num(`アは円の中心、イとウは円の上の点です。円の半径は ${v} cm です。三角形アイウのまわりの長さは何 cm？`, v * 2 + chord, `アイとアウは、どちらも円の半径で ${v} cm です。$${v} + ${v} + ${chord} = ${v * 2 + chord}$`, { unit: 'cm', fig: <Geo box={[-v, -v, v, v]} max={210} label={`円の中心アと、円の上の点イ、ウを結んだ三角形。イからウまでは ${chord} cm`} items={[circ([0, 0], v), poly([[0, 0], b, c], { c: 'blue', fill: 'blue' }), seg(b, c, { name: `${chord} cm`, c: 'blue', side: -1, gap: 13 }), pt([0, 0], 'ア', { c: 'red' }), pt(b, 'イ', { d: [-11, -6] }), pt(c, 'ウ', { d: [11, -6] })]} /> });
+    return num(`アは円の中心、イとウは円のまわりの点です。円の半径は ${v} cm です。三角形アイウのまわりの長さは何 cm？`, v * 2 + chord, `アイとアウは、どちらも円の半径で ${v} cm です。$${v} + ${v} + ${chord} = ${v * 2 + chord}$`, { unit: 'cm', fig: <Geo box={[-v, -v, v, v]} max={210} label={`円の中心アと、円のまわりの点イ、ウを結んだ三角形。イからウまでは ${chord} cm`} items={[circ([0, 0], v), poly([[0, 0], b, c], { c: 'blue', fill: 'blue' }), seg(b, c, { name: `${chord} cm`, c: 'blue', side: -1, gap: 13 }), pt([0, 0], 'ア', { c: 'red' }), pt(b, 'イ', { d: [-11, -6] }), pt(c, 'ウ', { d: [11, -6] })]} /> });
   },
   // 角の大きさ
   (r) => {

@@ -22,7 +22,7 @@ export default [
     return num(`${what}を調べました。${name}は何${unit}？`, v, `${size * 5} まで 5 目もりなので、1 目もりは ${size} ${unit}です。${name}は ${v / size} 目もりで、$${size} × ${v / size} = ${v}$`, { unit, fig: <Bars data={data} max={max} step={size * 5} minor={size} unit={unit} /> });
   },
   (r) => {
-    const size = r.pick([2, 5, 10]);
+    const size = r.pick([2, 5, 10, 20, 50]);
     const { what, unit, data, max } = make(r, size);
     return num(`${what}のグラフです。1 目もりは何${unit}？`, size, `0 から ${size * 5} までが 5 目もりなので、$${size * 5} ÷ 5 = ${size}$`, { unit, fig: <Bars data={data} max={max} step={size * 5} minor={size} unit={unit} /> });
   },

@@ -12,7 +12,7 @@ function Cross({ open }: { open: number }) {
     <Geo
       box={[-1.6, 0, 6.6, 8.2]}
       max={236}
-      label={`5 cm の辺アイの両端から、コンパスを ${open} cm に開いて弧をかいた図。弧が交わった点がウで、${same ? '3 つの辺がどれも 5 cm' : `アウとイウは ${open} cm`}`}
+      label={`5 cm の辺アイの両端から、コンパスを ${open} cm に開いて円の一部をかいた図。交わった点がウで、${same ? '3 つの辺がどれも 5 cm' : `アウとイウは ${open} cm`}`}
       items={[
         arc([0, 0], open, turn - 16, turn + 16, { c: 'red', w: 2.5 }),
         arc([SIDE, 0], open, 180 - turn - 16, 180 - turn + 16, { c: 'red', w: 2.5 }),

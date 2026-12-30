@@ -37,12 +37,12 @@ export default [
   (r) => {
     const [v, deg] = [r.int(3, 19), r.pick([0, 25, 50, 130, 155])];
     const end = polar([0, 0], 1, deg);
-    return num('円の直径は何 cm？', v * 2, `中心から円までが半径です。直径は、中心を通って円の端から端までなので、半径の 2 倍です。$${v} × 2 = ${v * 2}$`, { unit: 'cm', fig: <Geo box={[-1, -1, 1, 1]} max={180} label={`円。中心から円の上までの長さは ${v} cm`} items={[circ([0, 0], 1, { c: 'blue', fill: 'blue' }), seg([0, 0], end, { name: `${v} cm`, c: 'red' }), pt([0, 0], '中心', { d: [0, -15] })]} /> });
+    return num('円の直径は何 cm？', v * 2, `中心から円までが半径です。直径は、中心を通って円の端から端までなので、半径の 2 倍です。$${v} × 2 = ${v * 2}$`, { unit: 'cm', fig: <Geo box={[-1, -1, 1, 1]} max={180} label={`円。中心から円のまわりまでの長さは ${v} cm`} items={[circ([0, 0], 1, { c: 'blue', fill: 'blue' }), seg([0, 0], end, { name: `${v} cm`, c: 'red' }), pt([0, 0], '中心', { d: [0, -15] })]} /> });
   },
   // 直径から半径へ。コンパスと、球
   (r) => {
     const v = r.int(3, 15);
-    const round = r.pick(v < 10 ? ['ボール', 'ビーチボール'] : ['ボール', '地球儀', '丸いすいか']);
+    const round = r.pick(v < 10 ? ['ボール', 'ゴムボール'] : ['ボール', '地球儀', '丸いすいか']);
     return r.pick([true, false])
       ? num(`直径 ${v * 2} cm の円を、コンパスでかきます。針と鉛筆の間は、何 cm に開く？`, v, `コンパスの開きは、円の半径になります。半径は直径の半分なので、$${v * 2} ÷ 2 = ${v}$`, { unit: 'cm' })
       : num(`${round}を球と見ます。直径は ${v * 2} cm です。半径は何 cm？`, v, `球の半径も、中心から表面までの長さで、直径の半分です。$${v * 2} ÷ 2 = ${v}$`, { unit: 'cm' });
@@ -57,7 +57,7 @@ export default [
     const lines: Item[] = order.flatMap((d, i) => {
       const [half, side] = [Math.sqrt(1 - d * d), polar([0, 0], d, deg + 90)];
       const [a, b] = [polar(side, half, deg + 180), polar(side, half, deg)];
-      return [seg(a, b, { c: 'blue' }), pt(polar(side, half + 0.14, deg), names[i], { none: true, d: [0, 0] })];
+      return [seg(a, b, { c: 'blue' }), pt([b[0] * 1.14, b[1] * 1.14], names[i], { none: true, d: [0, 0] })]; // 名前は、円の線に重ならないように真外へ置く
     });
     const ok = order.indexOf(0);
     return pick('円の中に引いた 3 本の線のうち、いちばん長いのは？', names, `円の中に引いた線は、中心を通るときがいちばん長くなります。中心を通る${names[ok]}が直径です。`, { keep: ok, fig: <Geo box={[-1.15, -1.15, 1.15, 1.15]} max={200} label={`円の中に、端から端まで線が 3 本。${order.map((d, i) => `${names[i]}は${d ? `中心から${Math.abs(d) > 0.5 ? '遠い' : '少し外れた'}所を通る` : '中心を通る'}`).join('、')}`} items={[circ([0, 0], 1), ...lines, pt([0, 0], undefined, { c: 'red' })]} /> });
