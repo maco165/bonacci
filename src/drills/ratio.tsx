@@ -15,7 +15,7 @@ const shown = (a: number, b: number) => (gcd(a, b) > 1 ? `${fr(a, b)} = ${rat(a,
 const Tape = ({ a, b, names, total }: { a: number; b: number; names: [string, string]; total: string }) => {
   const w = 300 / (a + b);
   return (
-    <Svg h={100} label={`${total}を、同じ大きさの ${a + b} ますに分けた帯。${names[0]}が ${a} ます、${names[1]}が ${b} ます`}>
+    <Svg h={100} label={`${total.replace(/(mL|cm)$/, '$1 ')}を、同じ大きさの ${a + b} ますに分けた帯。${names[0]}が ${a} ます、${names[1]}が ${b} ます`}>
       <path d="M20 32v-7h300v7" fill="none" stroke={C.ink} stroke-width="1.500" />
       <Tx x={170} y={18} s={total} />
       {range(0, a + b - 1).map((i) => <rect key={i} x={r1(20 + i * w)} y="38" width={r1(w)} height="34" fill={i < a ? C.red : C.blue} fill-opacity=".25" stroke={i < a ? C.red : C.blue} stroke-width="1.800" />)}
