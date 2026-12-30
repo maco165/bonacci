@@ -217,8 +217,16 @@ for (const [what, at] of [['棒', drawn], ['点', dotted]]) {
     const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
     await touch('touchStart', [{ x, y }]);
     for (let i = 1; i <= 10; i++) await touch('touchMove', [{ x, y: y - 12 * i }]);
+    // 指を止めてから離す。動かしながら離すと画面が流れ続け、次に押したときは、流れが止まるだけになる
+    await page.waitForTimeout(150);
+    await touch('touchMove', [{ x, y: y - 121 }]);
     await touch('touchEnd', []);
     await page.waitForFunction((y0) => scrollY > y0 + 50, from);
+    await page.evaluate(() => new Promise((done) => {
+      let [was, same] = [scrollY, 0];
+      const look = () => { same = scrollY === was ? same + 1 : 0; was = scrollY; if (same > 5) done(); else requestAnimationFrame(look); };
+      look();
+    }));
     ok('画面だけが動く', await answer(), was);
     await pad.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const now = await pad.locator('svg').boundingBox();
@@ -227,18 +235,25 @@ for (const [what, at] of [['棒', drawn], ['点', dotted]]) {
   });
 }
 
-const worded = find((q) => q.parts?.length > 1 && q.neg) ?? find((q) => q.parts?.length > 1);
+// 「□ x + □」の 2 つ目のように、自分の前にも後ろにも字の無い欄は、いちばん名前を付けにくい
+const worded = find((q) => q.parts?.slice(1).some((words) => !words.join(''))) ?? find((q) => q.parts?.length > 1);
 if (worded) {
-  scene('欄の前後の字', {}, async (page, ok, open) => {
+  scene('欄の名前', {}, async (page, ok, open) => {
     await reach(page, open, worded);
     const names = await page.locator('.q input').evaluateAll((all) => all.map((e) => e.ariaLabel));
-    ok('欄の名前から、どの欄か分かる', [new Set(names).size, names.some((s) => s.includes('つ目の答え'))], [names.length, false]);
-    await page.locator('.q input').first().fill('3');
-    const box = await page.locator('.part').first().boundingBox();
-    const field = await page.locator('.part .field').first().boundingBox();
-    // 欄の左か右の、字のある所を押す
-    for (const x of [(box.x + field.x) / 2, (field.x + field.width + box.x + box.width) / 2]) await page.mouse.click(x, box.y + box.height / 2);
-    ok('字を押しても、答えの符号が変わらない', await page.locator('.q input').first().inputValue(), '3');
+    ok('読み上げる名前から、どの欄か分かる', [new Set(names).size, names.filter((s) => !s.includes('□') || s.includes('つ目の答え'))], [names.length, []]);
+  });
+}
+
+const signed = find((q) => q.neg && q.parts?.[0][0]);
+if (signed) {
+  scene('欄の前の字', {}, async (page, ok, open) => {
+    await reach(page, open, signed);
+    const input = page.locator('.q input').first();
+    await input.fill('3');
+    const [box, field] = [await page.locator('.part').first().boundingBox(), await page.locator('.part .field').first().boundingBox()];
+    await page.mouse.click((box.x + field.x) / 2, box.y + box.height / 2);
+    ok('押しても、答えの符号が変わらない', await input.inputValue(), '3');
   });
 }
 
