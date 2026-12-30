@@ -2,14 +2,15 @@ import { play } from '../lib/play';
 import { C, r1, range, Svg, Tx } from '../lib/svg';
 
 const H = 3;
-const COLS = [{ name: '100 の板', x: 72 }, { name: '10 の棒', x: 184 }, { name: '1 の粒', x: 284 }];
+const COLS = [{ name: '100 の板', x: 81, w: 146 }, { name: '10 の棒', x: 202, w: 84 }, { name: '1 の粒', x: 291, w: 82 }];
+const SIDE = 44; // 板の 1 辺と、棒の長さ。棒を 10 本並べると板になるので、同じにする
 
 /** 100 の板・10 の棒・1 の粒を、位ごとの場所に置く */
 const Things = ({ t, o }: { t: number; o: number }) => (
   <>
-    {range(0, H - 1).map((i) => <rect key={i} x={24 + i * 34} y="46" width="28" height="28" fill={C.red} fill-opacity=".25" stroke={C.red} stroke-width="1.500" />)}
-    {range(0, t - 1).map((i) => <rect key={i} x={r1(184 - t * 4.500 + i * 9)} y="32" width="6" height="56" fill={C.blue} fill-opacity=".25" stroke={C.blue} stroke-width="1.200" />)}
-    {range(0, o - 1).map((i) => <rect key={i} x={264 + (i % 3) * 16} y={36 + Math.floor(i / 3) * 18} width="9" height="9" fill={C.gold} />)}
+    {range(0, H - 1).map((i) => <rect key={i} x={12 + i * 47} y="38" width={SIDE} height={SIDE} fill={C.red} fill-opacity=".25" stroke={C.red} stroke-width="1.500" />)}
+    {range(0, t - 1).map((i) => <rect key={i} x={r1(203.500 - t * 4.200 + i * 8.400)} y="38" width="5" height={SIDE} fill={C.blue} fill-opacity=".25" stroke={C.blue} stroke-width="1.200" />)}
+    {range(0, o - 1).map((i) => <rect key={i} x={272 + (i % 3) * 16} y={41 + Math.floor(i / 3) * 16} width="6" height="6" fill={C.gold} />)}
   </>
 );
 
@@ -21,7 +22,7 @@ export default play({
     const short = digits.filter((d) => d > 0);
     return (
       <Svg h={186} label={`100 の板 ${H} 枚、10 の棒 ${t} 本、1 の粒 ${o} 個。その下に書いた数字は ${way ? short.join('') : digits.join('')}`}>
-        {COLS.map(({ name, x }, i) => <g key={name}><Tx x={x} y={18} s={name} size={13} c="soft" /><rect x={i ? x - 48 : 10} y="24" width={i ? 96 : 118} height="72" rx="8" fill="none" stroke={C.line} stroke-width="1.500" /></g>)}
+        {COLS.map(({ name, x, w }) => <g key={name}><Tx x={x} y={18} s={name} size={13} c="soft" /><rect x={x - w / 2} y="24" width={w} height="72" rx="8" fill="none" stroke={C.line} stroke-width="1.500" /></g>)}
         <Things t={t} o={o} />
         {way
           ? short.map((d, i) => <Tx key={i} x={r1(170 + (i - (short.length - 1) / 2) * 26)} y={156} s={d} size={44} bold />)
