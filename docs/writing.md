@@ -156,14 +156,14 @@ export default {
 
 | 部品 | 渡すもの |
 |---|---|
-| `Bars` 棒グラフ | `data={[['犬', 12], …]} max={15} step={5} minor={1} unit="人" min={0} hi={赤い棒の番号}`。step は字の付く間隔、minor は 1 目もり |
+| `Bars` 棒グラフ | `data={[['犬', 12], …]} max={15} step={5} minor={1} unit="人" min={0} hi={赤い棒の番号}`。step は字の付く間隔、minor は 1 目もり。2 本ずつ並べるなら `data={[['犬', 12, 9], …]} names={['1 組', '2 組']}`。1 目もりを聞く問題では `untold` (読み上げで答えを言わない) |
 | `Lines` 折れ線 | `x={[1, 2, 3]} series={[{ name, values }]} min max step minor unit`。線が 2 本からは name が付く |
 | `Pics` ○ のグラフ | `data={[['犬', 3], …]} max={6}` |
 | `Pie` 円グラフ / `Band` 帯グラフ | `parts={[['A', 40], …]} hide` / `rows={[{ name, parts }]} hide`。合計 100。大きい順に 5 つまで。hide は割合の字を隠す |
 | `Hist` ヒストグラム | `from={10} width={5} counts={[2, 5, 3]} xunit="m" max step minor hi poly`。poly で度数分布多角形 |
 | `DotPlot` ドットプロット | `values={[3, 5, 5]} from={0} to={10} step={1} unit="点"` |
 | `Boxes` 箱ひげ図 | `rows={[{ name, five: [最小, Q1, 中央, Q3, 最大] }]} from to step label unit`。label は字の付く間隔 |
-| `NumLine` 数直線 | `from to step label points={[[値, '名前', 白丸か], …]} spans={[[左, 右, 左が白丸か, 右が白丸か], …]} fmt`。spans の端が null なら、先へ続く |
+| `NumLine` 数直線 | `from to step label points={[[値, '名前', 白丸か], …]} spans={[[左, 右, 左が白丸か, 右が白丸か], …]} name fmt`。spans の端が null なら、先へ続く。「数直線」を習う前は `name="数の線"`。fmt (読み上げの言い方) は、目もりの上に無い点だけに使う |
 | `Scatter` 散布図 | `points={[[1, 2], …]} x={[0, 10]} y={[0, 10]} xstep ystep xname yname line={(x) => …}` |
 | `Plane` 座標平面 | `x={[-5, 5]} y={[-5, 5]} curves points segs fill region polys label small zero`。小学校の単元では `zero` を付ける。下を参照 |
 
