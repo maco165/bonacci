@@ -27,13 +27,13 @@ export default [
     const up = r.pick([1, -1]);
     const f = (x: number) => up * 0.6 * (x - p) * (x - q);
     const [mid, out] = [`$${n(p)} < x < ${n(q)}$`, `$x < ${n(p)}$, $x > ${n(q)}$`];
-    return pick('図は、$y = f′(x)$ のグラフです。$f(x)$ が増えるのは、$x$ がどの範囲のとき？', [up > 0 ? out : mid, up > 0 ? mid : out, `$x > ${n((p + q) / 2)}$`, `$x < ${n((p + q) / 2)}$`], `$f′(x) > 0$ の所、つまりグラフが $x$ 軸より上にある所で、$f(x)$ は増えます。`, { fig: <Plane x={[-5, 5]} y={[-4, 4]} curves={[{ f, c: 'blue', name: '$y = f′(x)$', at: 0.1 }]} points={[{ at: [p, 0] }, { at: [q, 0] }]} label={`x = ${n(p)} と x = ${n(q)} で x 軸と交わる、${up > 0 ? '下' : '上'}に凸の放物線`} /> });
+    return pick('図は、$y = f′(x)$ のグラフです。$f(x)$ が増えるのは、$x$ がどの範囲のとき？', [up > 0 ? out : mid, up > 0 ? mid : out, `$x > ${n((p + q) / 2)}$`, `$x < ${n((p + q) / 2)}$`], `$f′(x) > 0$ の所、つまりグラフが $x$ 軸より上にある所で、$f(x)$ は増えます。`, { fig: <Plane x={[-5, 5]} y={[-4, 4]} curves={[{ f, c: 'blue', name: '$y = f′(x)$', at: p ? 0.1 : 0.9 }]} points={[{ at: [p, 0] }, { at: [q, 0] }]} label={`x = ${n(p)} と x = ${n(q)} で x 軸と交わる、${up > 0 ? '下' : '上'}に凸の放物線`} /> });
   },
   // 極値
   (r) => {
     const p = r.int(1, 3);
     const c = r.signed(9);
     const [max, min] = [2 * p ** 3 + c, -2 * p ** 3 + c];
-    return num(`$f(x) = ${expr([1, 0, -3 * p * p, c])}$ の極大値と極小値は？`, [max, min], `$f′(x) = 3x^2 − ${3 * p * p} = 3(x + ${p})(x − ${p})$。$x = −${p}$ で極大、$x = ${p}$ で極小です。$f(−${p}) = ${n(max)}$, $f(${p}) = ${n(min)}$`, { neg: true, parts: [['極大値'], ['極小値']] });
+    return num(`$f(x) = ${expr([1, 0, -3 * p * p, c])}$ の極大値と極小値は？`, [max, min], `$f′(x) = 3x^2 − ${3 * p * p} = 3(x + ${p})(x − ${p})$ です。この符号から、$f(x)$ は $x = −${p}$ まで増え、$x = ${p}$ まで減り、そのあと増えます。極大値は $f(−${p}) = ${n(max)}$、極小値は $f(${p}) = ${n(min)}$`, { neg: true, parts: [['極大値'], ['極小値']] });
   },
 ] satisfies Drill;
