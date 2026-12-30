@@ -1,4 +1,4 @@
-import { numbers, type Solve } from '../check';
+import type { Solve } from '../check';
 
 /** 目が 1 から faces までのものを、times 回投げた結果を全部作る */
 const throws = (faces: number, times: number): number[][] => (times ? throws(faces, times - 1).flatMap((l) => Array.from({ length: faces }, (_, i) => [...l, i + 1])) : [[]]);
