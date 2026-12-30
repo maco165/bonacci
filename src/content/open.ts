@@ -21,8 +21,8 @@ export const pathOf = (u: Unit): string | null => {
   if (reading && !hasReading(reading)) return null;
   return u.path ?? (isOpen(u.id) ? `practice/${u.id}/` : null);
 };
-/** その読み物で分かる単元 */
-export const unitsOf = (reading: string) => UNITS.filter((u) => u.read.includes(reading));
+/** その読み物で分かる単元。その読み物を 1 本目に結んでいる単元が先 */
+export const unitsOf = (reading: string) => UNITS.filter((u) => u.read.includes(reading)).sort((a, b) => a.read.indexOf(reading) - b.read.indexOf(reading));
 /** 読み物の題。書いていなければ、最初の単元の問い */
 export const titleOf = (reading: string) => {
   const title = DOCS.get(reading)?.title ?? unitsOf(reading)[0]?.ask;
