@@ -11,7 +11,7 @@ export const DOCS = new Map(Object.entries(files).map(([file, mod]) => [/([\w-]+
 export const OLDER = ['why-four', 'clock-60', 'fibonacci'];
 
 /** 公開した学校。ほかの学校の単元は、ファイルがあっても「これから」のままにする */
-const PUBLIC: (typeof SCHOOLS)[number][] = ['小学校'];
+export const PUBLIC: (typeof SCHOOLS)[number][] = ['小学校'];
 /** 練習と読み物がそろっている単元。学ぶ順 */
 export const OPEN: Unit[] = UNITS.filter((u) => PUBLIC.some((school) => school === GRADES.find((g) => g.id === u.grade)?.school) && DRILLS[`./drills/${u.id}.tsx`] && u.read.some((id) => DOCS.has(id) || OLDER.includes(id)));
 /** ページのある読み物 */
