@@ -27,7 +27,7 @@ export default [
     const [v, right, wrong, dv] = r.pick<[string, string, string[], string]>([
       ['sin x', `${du && `${du} `}sin x + ${u} cos x`, [`${du && `${du} `}cos x`, `${du && `${du} `}sin x − ${u} cos x`, `${u} sin x + ${du && `${du} `}cos x`], 'cos x'],
       ['cos x', `${du && `${du} `}cos x − ${u} sin x`, [`−${du && `${du} `}sin x`, `${du && `${du} `}cos x + ${u} sin x`, `${u} cos x − ${du && `${du} `}sin x`], '−sin x'],
-      ['log x', `${du && `${du} `}log x + ${k === 1 ? '1' : k === 2 ? 'x' : `x^${k - 1}`}`, [k === 1 ? '{1|x}' : k === 2 ? '2' : `${k}x^${k - 2}`, `${du && `${du} `}log x`, `${du && `${du} `}log x − ${k === 1 ? '1' : k === 2 ? 'x' : `x^${k - 1}`}`], '{1|x}'],
+      ['log x', `${du && `${du} `}log x + ${k === 1 ? '1' : k === 2 ? 'x' : `x^${k - 1}`}`, [k === 1 ? '{1|x}' : k === 2 ? '2' : k === 3 ? '3x' : `${k}x^${k - 2}`, `${du && `${du} `}log x`, `${du && `${du} `}log x − ${k === 1 ? '1' : k === 2 ? 'x' : `x^${k - 1}`}`], '{1|x}'],
     ]);
     return pick(`$y = ${u} ${v}$ を微分すると？${v === 'log x' ? ' 対数の底は $e$ です。' : ''}`, [right, ...wrong].map((s) => `$${s}$`), `片方ずつ微分して足します。$${u}$ の微分は $${du || '1'}$、$${v}$ の微分は $${dv}$ なので、$${right}$ です。`);
   },
@@ -50,7 +50,7 @@ export default [
     const high = r.pick([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4]);
     const at = Math.log(high) / a;
     const curve = `$y = e^{${co(a)}x}$`;
-    return num(`図は、${curve} のグラフです。高さが ${n(high)} の点 P での、接線の傾きは？`, a * high, `微分すると $${co(a)}e^{${co(a)}x}$。${a === 1 ? 'もとの式と同じなので、傾きは、その点の高さと同じ' : `もとの式の ${n(a)} 倍なので、傾きは、その点の高さの ${n(a)} 倍で`} ${n(a * high)} です。`, { neg: true, fig: <Plane x={[-3, 3]} y={[0, 5]} h={210} num={1} curves={[{ f: (x) => Math.exp(a * x), c: 'blue' }]} points={[{ at: [at, high], name: 'P', d: [a > 0 ? -9 : 9, -5] }]} label={`${curve} のグラフと、高さが ${n(high)} の点 P`} /> });
+    return num(`図は、${curve} のグラフです。高さが ${n(high)} の点 P での、接線の傾きは？`, a * high, `微分すると $${co(a)}e^{${co(a)}x}$。${a === 1 ? 'もとの式と同じなので、傾きは、その点の高さと同じ' : `もとの式の ${n(a)} 倍なので、傾きは、その点の高さの ${n(a)} 倍で`} ${n(a * high)} です。`, { neg: true, fig: <Plane x={[-3, 3]} y={[0, 5]} h={210} num={1} curves={[{ f: (x) => Math.exp(a * x), c: 'blue' }]} points={[{ at: [at, high], name: 'P', d: [at < 0 ? -9 : 9, (a > 0) === (at < 0) ? -5 : 6] }]} label={`${curve} のグラフと、高さが ${n(high)} の点 P`} /> });
   },
   // 商の微分から、もとの式の数へ戻る
   (r) => {

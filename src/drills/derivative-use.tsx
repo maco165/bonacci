@@ -1,6 +1,7 @@
-import { Plane } from '../lib/charts';
+import { Plane, type P2 } from '../lib/charts';
 import { expr, look, n, num, term, type Drill } from '../lib/drill';
 import { fr } from '../lib/math';
+import { range } from '../lib/svg';
 
 /** 0 から 1 へ、傾きを増やしながら上がる。向きを変えると、増減と凹凸の 4 つの形になる */
 const rise = (u: number) => 0.2 * u + 0.8 * u * u;
@@ -10,6 +11,9 @@ const SHAPES = [
   { up: false, cup: true, f: (u: number) => rise(1 - u) },
   { up: false, cup: false, f: (u: number) => 1 - rise(u) },
 ];
+/** x 軸の −5 から 5 の数字を、曲線より上に重ねて描く。曲線が、答えの数字の所を横切るため */
+const AXIS = range(-5, 5).filter(Boolean);
+const digits = { xt: AXIS.map((v): [number, string] => [v, '']), segs: AXIS.map((v) => ({ a: [v, -0.44] as P2, b: [v, -0.44] as P2, name: n(v) })) };
 
 export default [
   // 接線の式。傾きと切片が整数になる組だけを使う
@@ -59,6 +63,6 @@ export default [
     const p = r.int(-3, 3);
     const q = r.pick([-4, -3, -2, 2, 3, 4].map((d) => p + d).filter((v) => Math.abs(v) <= 4));
     const k = (r.pick([1, -1]) * 2.4) / ((4 * Math.abs(q - p) ** 3) / 27);
-    return num('図は、$y = f″(x)$ のグラフです。$y = f(x)$ のグラフの、変曲点の $x$ 座標は？', q, `変曲点は、$f″(x)$ の符号が変わる所で、$x = ${n(q)}$ です。$x = ${n(p)}$ では 0 になりますが、前後で符号が同じなので、曲がり方は変わりません。`, { neg: true, fig: <Plane x={[-5, 5]} y={[-4, 4]} h={220} num={1} yt={[]} curves={[{ f: (x) => k * (x - p) ** 2 * (x - q), c: 'blue', name: '$y = f″(x)$', at: q > p ? 0.95 : 0.05 }]} points={[{ at: [p, 0] }, { at: [q, 0] }]} label={`$y = f″(x)$ のグラフ。$x = ${n(p)}$ で x 軸に接し、$x = ${n(q)}$ で x 軸を横切る曲線`} /> });
+    return num('図は、$y = f″(x)$ のグラフです。$y = f(x)$ のグラフの、変曲点の $x$ 座標は？', q, `変曲点は、$f″(x)$ の符号が変わる所で、$x = ${n(q)}$ です。$x = ${n(p)}$ では 0 になりますが、前後で符号が同じなので、曲がり方は変わりません。`, { neg: true, fig: <Plane x={[-5, 5]} y={[-4, 4]} h={220} {...digits} yt={[]} curves={[{ f: (x) => k * (x - p) ** 2 * (x - q), c: 'blue', name: '$y = f″(x)$', at: q > p ? 0.95 : 0.05 }]} points={[{ at: [p, 0] }, { at: [q, 0] }]} label={`$y = f″(x)$ のグラフ。$x = ${n(p)}$ で x 軸に接し、$x = ${n(q)}$ で x 軸を横切る曲線`} /> });
   },
 ] satisfies Drill;

@@ -15,7 +15,9 @@ export default [
   (r) => {
     const [p, q, k] = [r.signed(3, [1, -1]), r.signed(3, [1, -1]), r.pick([1, 2, 3, -1, -2, -3])];
     const formula = (a: number, b: number, c: number) => `$y = ${c < 0 ? '−' : ''}${fr(Math.abs(c), `x${term(-a)}`)}${term(b)}$`;
-    const draw = (a: number, b: number, c: number) => <Plane small {...view} xt={[[a, n(a)]]} yt={[[b, n(b)]]} curves={[{ f: (x) => c / (x - a) + b, c: 'blue' }]} segs={[{ a: [a, -5], b: [a, 5], dash: true, c: 'red' }, { a: [-5, b], b: [5, b], dash: true, c: 'red' }]} label={`漸近線が $x = ${n(a)}$ と $y = ${n(b)}$ で、${c > 0 ? '右上と左下' : '左上と右下'}に枝のある曲線`} />;
+    // 漸近線の数字は、曲線の枝が無い側の、点線のすぐ横に置く
+    const mark = (v: number, x: number, y: number) => ({ a: [x, y] as P2, b: [x, y] as P2, name: n(v) });
+    const draw = (a: number, b: number, c: number) => <Plane small {...view} xt={[]} yt={[]} curves={[{ f: (x) => c / (x - a) + b, c: 'blue' }]} segs={[{ a: [a, -5], b: [a, 5], dash: true, c: 'red' }, { a: [-5, b], b: [5, b], dash: true, c: 'red' }, mark(a, a + Math.sign(b * c) * 0.9, 0.7), mark(b, a > 0 && b > 0 ? -0.8 : 0.8, b + Math.sign(a * c) * 0.7)]} label={`漸近線が $x = ${n(a)}$ と $y = ${n(b)}$ で、${c > 0 ? '右上と左下' : '左上と右下'}に枝のある曲線`} />;
     return look(`${formula(p, q, k)} のグラフは？ 点線は漸近線です。`, [draw(p, q, k), draw(-p, q, k), draw(p, -q, k), draw(p, q, -k)], `分母が 0 になる $x = ${n(p)}$ と、$y = ${n(q)}$ が漸近線です。分子が${k > 0 ? '正なので、枝は右上と左下' : '負なので、枝は左上と右下'}にあります。`);
   },
   // 無理関数のグラフが通る点を打つ
@@ -32,7 +34,7 @@ export default [
     const c = r.pick(shifts);
     const f = (x: number) => rule(x, c);
     const dots = xs.map((x): P2 => [x, f(x)]).filter((p) => p[1] <= 10);
-    const fig = <Plane x={[0, 10]} y={[c < 0 ? -1 : 0, 10]} h={230} num={1} curves={[{ f, from: 0, c: 'blue' }]} points={dots.map((at) => ({ at, c: 'blue' }))} label={`右上がりの曲線 $y = f(x)$ のグラフ。点 ${dots.map(([x, y]) => `(${x}, ${n(y)})`).join('、')} を通る`} />;
+    const fig = <Plane x={[0, 10]} y={[0, 10]} h={230} num={1} curves={[{ f, from: 0, c: 'blue' }]} points={dots.map((at) => ({ at, c: 'blue' }))} label={`右上がりの曲線 $y = f(x)$ のグラフ。点 ${dots.map(([x, y]) => `(${x}, ${n(y)})`).join('、')} を通る`} />;
     // f(a) も点の x になっていれば、合成関数 f(f(a)) を読める
     const twice = dots.filter(([x, y]) => x !== y && dots.some((p) => p[0] === y));
     if (twice.length && r.pick([true, false])) {

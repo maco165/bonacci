@@ -5,7 +5,7 @@ import { Pair } from '../../lib/shapes';
 /** 曲線と、3 か所の接線 */
 const Bend = ({ f, slope, label }: { f: (x: number) => number; slope: (x: number) => number; label: string }) => (
   <Plane small x={[-0.6, 4.6]} y={[-0.6, 4.6]} num={0} grid={0} curves={[{ f, from: 0, to: 4, c: 'blue' }]} label={label}
-    points={[0.6, 2, 3.4].map((x) => ({ at: [x, f(x)] }))} segs={[0.6, 2, 3.4].map((x) => { const [m, d] = [slope(x), 1 / Math.hypot(1, slope(x))]; return { a: [x - d, f(x) - m * d], b: [x + d, f(x) + m * d], c: 'red' }; })} />
+    points={[0.6, 2, 3.4].map((x) => ({ at: [x, f(x)] }))} segs={[0.6, 2, 3.4].map((x) => { const m = slope(x); const d = 1 / Math.hypot(1, m); const left = Math.min(d, x); return { a: [x - left, f(x) - m * left], b: [x + d, f(x) + m * d], c: 'red' }; })} />
 );
 
 export default {

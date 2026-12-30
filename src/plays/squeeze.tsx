@@ -23,5 +23,5 @@ export default play({
       ]} />
     );
   },
-  say: ({ x }) => `面積の 2 倍は、赤い三角形 ${four(Math.sin(x))}、おうぎ形 ${num(x)}、大きい三角形 ${four(Math.tan(x))}。$sin x ÷ x$ は、約 **${four(Math.sin(x) / x)}** です。`,
+  say: ({ x }) => `面積の 2 倍は、赤い三角形が約 ${four(Math.sin(x))}、おうぎ形が ${num(x)}、大きい三角形が約 ${four(Math.tan(x))} です。$sin x ÷ x$ は、約 **${four(Math.sin(x) / x)}** です。`,
 });

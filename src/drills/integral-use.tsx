@@ -37,7 +37,7 @@ export default [
       { name: `${co(u)}x`, sq: `${co(u * u)}x^2`, f: (x) => u * x, from: 0, to: w, ends: ['0', n(w)], x: [0, w * 1.25], y: [0, u * w * 1.2], ans: (u * u * w ** 3) / 3, why: `[${rat(u * u, 3) === '3' ? '3x^3' : `${rat(u * u, 3)}x^3`}]_0^${w}` },
       ...(m % 2 ? [{ name: 'e^x', sq: 'e^{2x}', f: (x: number) => Math.exp(x), from: 0, to: Math.log(m), ends: ['0', `$log ${m}$`] as [string, string], x: [0, 2] as P2, y: [0, m * 1.2] as P2, ans: (m * m - 1) / 2, why: `[{1|2}e^{2x}]_0^{log ${m}}` }] : []),
     ]);
-    return num(`図の、色の付いた部分を、x 軸のまわりに 1 回転させます。できる立体の体積は？ 曲線は $y = ${g.name}$ です。`, g.ans, `$x$ の所の切り口は、半径 $${g.name}$ の円で、面積は $${g.sq} × π$ です。$x$ が ${g.ends[0]} から ${g.ends[1]} まで足すと、$${g.why}$ に $π$ を掛けて、$${n(g.ans)}π$ です。`, { parts: [['', '$π$']], fig: <Plane {...Shade(g)} label={`$y = ${g.name}$ のグラフ。$x$ が ${g.ends[0]} から ${g.ends[1]} まで、x 軸との間に色が付いている`} /> });
+    return num(`図の、色の付いた部分を、x 軸のまわりに 1 回転させます。できる立体の体積は？ 曲線は $y = ${g.name}$ です。`, g.ans, `$x$ の所の切り口は、半径 $${g.name}$ の円で、面積は $${g.sq} × π$ です。$x$ を ${g.ends[0]} から ${g.ends[1]} まで動かして足すと、$${g.why}$ に $π$ を掛けて、$${n(g.ans)}π$ です。`, { parts: [['', '$π$']], fig: <Plane {...Shade(g)} label={`$y = ${g.name}$ のグラフ。$x$ が ${g.ends[0]} から ${g.ends[1]} まで、x 軸との間に色が付いている`} /> });
   },
   // 切り口の面積を積分する
   (r) => {
@@ -65,7 +65,7 @@ export default [
     const v = c * c * (c - d) - (c ** 3 - d ** 3) / 3;
     const w = Math.sqrt(c * c - d * d);
     const deg = (Math.asin(d / c) * 180) / Math.PI;
-    return num(d ? `半径 ${c} cm の球を、中心から ${d} cm の所で、平面で切ります。図の、色の付いた方の体積は？` : `半径 ${c} cm の球を、中心を通る平面で切ります。図の、色の付いた半球の体積は？`, v, `中心から $x$ cm の切り口は、面積が $π(${c * c} − x^2)$ の円です。$x$ が ${d} から ${c} まで足すと、$[${c * c}x − {x^3|3}]_${d}^${c}$ に $π$ を掛けて、$${v}π$ cm³ です。`, { parts: [['', '$π$ cm³']], fig: <Geo box={[-c, -c, c, c]} max={210} label={`半径 ${c} cm の球を横から見た円。${d ? `中心から ${d} cm 上` : '中心の高さ'}の所に平面があり、それより上に色が付いている`} items={[
+    return num(d ? `半径 ${c} cm の球を、中心から ${d} cm の所で、平面で切ります。図の、色の付いた方の体積は？` : `半径 ${c} cm の球を、中心を通る平面で切ります。図の、色の付いた半球の体積は？`, v, `中心から $x$ cm の切り口は、面積が $π(${c * c} − x^2)$ の円です。$x$ を ${d} から ${c} まで動かして足すと、$[${c * c}x − {x^3|3}]_${d}^${c}$ に $π$ を掛けて、$${v}π$ cm³ です。`, { parts: [['', '$π$ cm³']], fig: <Geo box={[-c, -c, c, c]} max={210} label={`半径 ${c} cm の球を横から見た円。${d ? `中心から ${d} cm 上` : '中心の高さ'}の所に平面があり、それより上に色が付いている`} items={[
       circ([0, 0], c, { c: 'blue' }), arc([0, 0], c, deg, 180 - deg, { c: 'red', fill: 'red' }), seg([-w, d], [w, d], { c: 'red' }),
       seg([0, 0], [c * Math.cos(-0.6), c * Math.sin(-0.6)], { c: 'soft', name: `${c} cm` }), d > 0 && seg([0, 0], [0, d], { dash: true, name: `${d} cm`, side: 1 }), pt([0, 0]),
     ]} /> });

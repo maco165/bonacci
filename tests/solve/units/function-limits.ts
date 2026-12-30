@@ -1,5 +1,5 @@
 import { numbers, type Solve } from '../check';
-import { fnOf, maths, must, near, only, real } from './lib/m3c';
+import { fnOf, maths, must, near, only, real, strokes, words } from './lib/m3c';
 
 type P = [number, number];
 /** 「lim_{x→a} 式」の a と式 */
@@ -16,8 +16,10 @@ export default [
       must(up !== g.label.includes('左上と右下に枝'), g.label);
       const drawn = g.curves[0].f as (x: number) => number;
       must(near(drawn(1e9), q, 1e-6) && drawn(p + step) > 100 === up && Math.abs(drawn(p - step)) > 100, `図と説明が合わない: ${g.label}`);
-      const lines = g.segs.map((s: { a: P; b: P }) => (s.a[0] === s.b[0] ? ['x', s.a[0]] : ['y', s.a[1]])).flat().join();
+      const lines = strokes(g).map((s) => (s.a[0] === s.b[0] ? ['x', s.a[0]] : ['y', s.a[1]])).flat().join();
       must(lines === `x,${p},y,${q}`, `点線が、漸近線の所に無い: ${lines}`);
+      const [px, qy] = words(g).map(({ s, at }) => ({ v: Number(s.replace('−', '-')), at }));
+      must(px.v === p && Math.abs(px.at[0] - p) < 1 && Math.abs(px.at[1]) < 1 && qy.v === q && Math.abs(qy.at[1] - q) < 1 && Math.abs(qy.at[0]) < 1, `数字が、漸近線と軸の交わる所のそばに無い: ${g.label}`);
       return near(f(1e9), q, 1e-6) && Math.abs(f(p + step)) > 1e6 && f(p + step) > 0 === up;
     }));
   },

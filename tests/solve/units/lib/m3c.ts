@@ -1,5 +1,6 @@
 // 数 III・C の解き直しで使う道具。問いの文の式を、書いてあるとおりに計算する (サイトの計算は使わない)。
 // 微分・積分・極限は、公式を使わずに数値で求める。公式で書いた答えと、別の道で比べるため
+import type { Shown } from '../../asked';
 
 /** 複素数 [実部, 虚部] */
 export type Z = [number, number];
@@ -111,6 +112,13 @@ export const pair = (s: string) => { const m = /\(([^()]+)\)/.exec(s); if (!m) t
 export const near = (a: number, b: number, gap = 1e-7) => Math.abs(a - b) < gap * Math.max(1, Math.abs(a), Math.abs(b));
 /** 問いの文・図・読み上げが、同じことを言っているかを確かめる */
 export const must = (ok: boolean, what: string) => { if (!ok) throw new Error(what); };
+type Seg = { a: number[]; b: number[]; name?: string };
+/** 図の線だけ。長さ 0 の線は、字を置くためのもの */
+export const strokes = (g: Shown): Seg[] => (g.segs ?? []).filter(({ a, b }: Seg) => a.join() !== b.join());
+/** 図の中に置いた字と、その場所 */
+export const words = (g: Shown): { s: string; at: number[] }[] => (g.segs ?? []).filter(({ a, b }: Seg) => a.join() === b.join()).map(({ a, name }: Seg) => ({ s: name!, at: a }));
+/** 軸の横に置いた目もりの数字が、全部、その数の所にあるか */
+export const ticked = (g: Shown) => words(g).every(({ s, at: [x, y] }) => { const v = Number(s.replace('−', '-')); return (x === v && y < 0 && y > -1) || (y === v && x < 0 && x > -1); });
 /** 合う選択肢の番号。ちょうど 1 つでなければ、問題のほうがおかしい */
 export const only = (list: boolean[]) => { must(list.filter(Boolean).length === 1, `合う選択肢が ${list.filter(Boolean).length} つある`); return list.indexOf(true); };
 
