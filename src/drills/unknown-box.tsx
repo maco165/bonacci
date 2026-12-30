@@ -4,10 +4,11 @@ import { C, range, Svg, Tx } from '../lib/svg';
 /** テープの図。上が全体、下がその中身。同じ大きさの □ が並ぶときは times に数を書く */
 function Tape({ all, part, times, unit }: { all: number; part?: number; times?: number; unit: string }) {
   const [left, wide] = [20, 300];
+  const u = unit === 'm' ? 'm ' : unit; // 読み上げの文で、英字の後ろは 1 字あける
   const cut = times ? 0 : 168; // □ の幅。答えが分からないように、いつも同じ所で分ける
   const blocks: [x: number, w: number, s: string][] = times ? range(0, times - 1).map((i) => [left + (wide / times) * i, wide / times, '□']) : [[left, cut, `□ ${unit}`], [left + cut, wide - cut, `${part} ${unit}`]];
   return (
-    <Svg h={96} label={times ? `テープの図。全体は ${all} ${unit}。同じ大きさの □ ${unit}が ${times} つ並ぶ` : `テープの図。全体は ${all} ${unit}。その中身は、□ ${unit}と ${part} ${unit}`}>
+    <Svg h={96} label={times ? `テープの図。全体は ${all} ${unit}。同じ大きさの □ ${u}が ${times} つ並ぶ` : `テープの図。全体は ${all} ${unit}。その中身は、□ ${u}と ${part} ${unit}`}>
       <path d={`M${left} 30v-8H${left + wide}v8`} fill="none" stroke={C.soft} stroke-width="1.500" />
       <Tx x={left + wide / 2} y={16} s={`${all} ${unit}`} size={15} bold />
       {blocks.map(([x, w, s], i) => (
