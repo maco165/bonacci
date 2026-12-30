@@ -1,8 +1,21 @@
 import { NumLine } from '../lib/charts';
-import { n, num, pick, surd, type Drill } from '../lib/drill';
+import { n, num, pick, surd, type Drill, type Rand } from '../lib/drill';
 import { fr } from '../lib/math';
 import { Geo, poly, seg, txt, type Item } from '../lib/shapes';
 import { r1 } from '../lib/svg';
+
+/** 近似値。四捨五入する前の値の範囲か、有効数字を使った a × 10ⁿ の形 */
+function rough(r: Rand) {
+  if (r.int(0, 1)) {
+    const [what, unit, place, half] = r.pick([['長さ', 'cm', '小数第二位', 0.05], ['重さ', 'kg', '小数第一位', 0.5], ['重さ', 'g', '一の位', 5]] as const);
+    const v = +(r.int(12, 98) * half * 2).toFixed(1);
+    const [lo, hi] = [+(v - half).toFixed(2), +(v + half).toFixed(2)];
+    return num(`${what}をはかり、${place}を四捨五入すると、${v} ${unit} でした。本当の${what}を $a$ ${unit} とすると、$a$ の範囲は？`, [lo, hi], `四捨五入して ${v} になるのは、${lo} 以上 ${hi} 未満の数です。近似値の ${v} と本当の値との差 (誤差) は、大きくても ${half} です。`, { parts: [['', '$≤ a <$'], ['']] });
+  }
+  const [a, b, c, zeros] = [r.int(1, 9), r.int(0, 9), r.int(1, 9), r.int(1, 4)];
+  const [head, all] = [+`${a}.${b}${c}`, +`${a}${b}${c}${'0'.repeat(zeros)}`];
+  return num(`はかった値の ${all} m は、有効数字 (信頼できる数字) が ${a}, ${b}, ${c} です。$a × 10^n$ の形で表すと？ $a$ の整数の部分は 1 けたにします。`, [head, zeros + 2], `有効数字だけを、整数の部分が 1 けたの小数にして、${head} と書きます。小数点を右へ ${zeros + 2} けた動かすと ${all} になるので、$${head} × 10^${zeros + 2}$ m です。`, { parts: [['$a =$'], ['$n =$']] });
+}
 
 export default [
   // 平方根の意味。正と負の 2 つある
@@ -21,8 +34,9 @@ export default [
       keep: i, fig: <NumLine from={0} to={5} step={1} points={list.map((v, j) => [Math.sqrt(v), 'ABCD'[j]])} fmt={(v) => (v % 1 ? `約 ${r1(v)}` : `${v}`)} />,
     });
   },
-  // 有理数と無理数
+  // 有理数と無理数。または、はかった値を表す近似値
   (r) => {
+    if (r.int(0, 1)) return rough(r);
     const root = r.pick([2, 3, 5, 6, 7, 10, 11, 13, 14, 15]);
     const k = r.int(2, 9);
     const right = r.pick([`$√${root}$`, `$−√${root}$`, `$${r.int(2, 5)}√${root}$`, '$π$']);
