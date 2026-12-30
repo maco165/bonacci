@@ -15,9 +15,6 @@ import { gradeOf, hasGraph, unitPage } from './views/Unit';
 /** path はサイトの先頭からの道。menu は、メニューのどれを選ばれた形にするか。hidden は、検索に出さないページ */
 export type Page = { path: string; menu?: string; title: string; description: string; Body: ComponentType; article?: boolean; hidden?: boolean };
 
-/** いま開ける範囲での、教科の呼び名 */
-const SUBJECT = OPEN.some((u) => !u.grade.startsWith('e')) ? '算数・数学' : '算数';
-
 export const PAGES: Page[] = [
   {
     path: '',
@@ -29,15 +26,15 @@ export const PAGES: Page[] = [
   {
     path: 'practice/',
     menu: 'practice/',
-    title: `${SUBJECT}の練習問題: 学年と単元から選ぶ | Bonacci`,
-    description: `学習指導要領に沿った${SUBJECT}の練習問題です。学年と単元を選ぶと、毎回ちがう数で 5 問から出ます。答えるとすぐに解き方が出て、わけは図つきの読み物で読めます。`,
+    title: '算数・数学の練習問題: 学年と単元から選ぶ | Bonacci',
+    description: '学習指導要領に沿った算数・数学の練習問題です。学年と単元を選ぶと、毎回ちがう数で 5 問から出ます。答えるとすぐに解き方が出て、わけは図つきの読み物で読めます。',
     Body: Practice,
   },
   {
     path: 'practice/graphs/',
     menu: 'practice/',
-    title: `グラフの練習問題: 読む・選ぶ・かく (${SUBJECT}) | Bonacci`,
-    description: '棒グラフ、折れ線グラフ、円グラフ、比例のグラフなど、グラフの問題だけを集めました。目もりを読む問題も、点や棒を自分で置いてかく問題もあります。',
+    title: 'グラフの練習問題: 読む・選ぶ・かく (算数・数学) | Bonacci',
+    description: '棒グラフや円グラフから、比例、二次関数、三角関数のグラフまで、グラフの問題だけを集めました。目もりを読む問題も、点や棒を自分で置いてかく問題もあります。',
     Body: PracticeGraphs,
   },
   {
