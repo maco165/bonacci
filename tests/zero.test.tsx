@@ -26,7 +26,7 @@ describe('羊と板', () => {
       const tens = piles(n, 10).counts.at(-2)!;
       const say = tell(n, 'board');
       expect(say, `${n}`).toContain(`${n} 匹`);
-      if (n === 98) expect(say).toContain(`10 の石が ${tens} 個、1 の石が ${n - tens * 10} 個`);
+      if (n === 98) expect(say).toContain(`10 の溝に ${tens} 個、1 の溝に ${n - tens * 10} 個`);
       if (n > 100 && n < 110) expect([say.includes('10 の溝は空いています'), tens], `${n}`).toEqual([true, 0]);
     }
   });
@@ -110,7 +110,7 @@ describe('本文と歴史', () => {
     expect(rows).toEqual([['書き方', ...SAME.map((n) => `${n} 匹`)], ['漢数字', ...SAME.map(kanji)], ['ローマ数字', ...SAME.map(roman)], ['0〜9', ...SAME.map(String)]]);
   });
   it('歴史は古い順で、どれにも出典がある', () => {
-    expect(ERAS.map((e) => (e.when.startsWith('紀元前') ? -1 : 1) * Number(/\d+/.exec(e.when)![0]))).toEqual([-700, 357, 628, 683, 1000, 1202]);
+    expect(ERAS.map((e) => (e.when.startsWith('紀元前') ? -1 : 1) * Number(/\d+/.exec(e.when)![0]))).toEqual([-700, 357, 628, 683, 970, 1202]);
     for (const e of ERAS) expect(renderToString(<>{e.idea}</>), e.id).toMatch(/href="#s/);
   });
   it('バビロニアの例は、60 の位だけが空く', () => {
