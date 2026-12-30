@@ -56,7 +56,7 @@ export default [
     const at = (i: number, j: number, m: number): P2 => [i * a + j * b * 0.5, m * c + j * b * 0.36];
     const [w, h] = [a + b * 0.5, c + b * 0.36];
     const face = (...v: [number, number, number][]) => poly(v.map((p) => at(...p)), { c: 'blue' });
-    return num('直方体の、頂点 P と Q を結ぶ対角線の長さは何 cm？', d, `底の長方形の対角線の 2 乗は $${a}^2 + ${b}^2 = ${a * a + b * b}$ です。この対角線と高さで直角三角形ができ、$${a * a + b * b} + ${c}^2 = ${d * d} = ${d}^2$ なので、${d} cm です。`, {
+    return num('直方体の、頂点 P と Q を結ぶ対角線の長さは何 cm？', d, `底の長方形の対角線の 2 乗は $${a}^2 + ${b}^2 = ${a * a + b * b}$ です。この対角線と高さで、直角三角形ができます。$${a * a + b * b} + ${c}^2 = ${d * d} = ${d}^2$ なので、${d} cm です。`, {
       unit: 'cm',
       fig: <Geo box={[-Math.max(w, h) * 0.12, 0, w + Math.max(w, h) * 0.12, h]} max={220} label={`横 ${a} cm、奥行き ${b} cm、高さ ${c} cm の直方体。P は底の手前の左、Q は上の奥の右の頂点`} items={[
         seg(at(0, 0, 0), at(0, 1, 0), { c: 'blue', dash: true, w: 1.4 }), seg(at(0, 1, 0), at(1, 1, 0), { c: 'blue', dash: true, w: 1.4 }), seg(at(0, 1, 0), at(0, 1, 1), { c: 'blue', dash: true, w: 1.4 }), seg(at(0, 0, 0), at(1, 1, 0), { c: 'soft', dash: true, w: 1.4 }),

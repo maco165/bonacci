@@ -28,7 +28,7 @@ export default [
     const mark = (o: P2, i: number, name: string, blue?: boolean) => ang(polar(o, 1, dir[i]), o, polar(o, 1, dir[i + 1]), { name, ...(blue ? { c: 'blue' as const, n: 2 } : {}) });
     const mid = P[0] / 2;
     const [known, x] = [size(s), size(q)];
-    const kind = s > 1 ? '錯角 (2 本の内側で、斜めに向かい合う角) ' : '同位角 (同じ位置にある角) ';
+    const kind = s > 1 ? '錯角 (内側で、斜めに向かい合う角) ' : '同位角 (同じ位置にある角) ';
     const where = ['右上', '左上', '左下', '右下'];
     return num('直線 $ℓ$ と $m$ は平行です。図の $∠x$ は何度？', x, known === x ? `平行線の${kind}は等しいので、$∠x$ は ${known}° です。` : `平行線の${kind}は等しいので、$∠x$ のとなりの角は ${known}° です。一直線は 180° なので、$180 − ${known} = ${x}$`, {
       unit: '度',
