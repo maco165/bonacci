@@ -22,22 +22,31 @@ const yAxis = ({ min = 0, max, step, minor = step, unit }: Axis, h: number) => {
     base: <path d={`M${LEFT} ${TOP - 6}V${TOP + h}H${RIGHT}`} stroke={C.ink} stroke-width="1.500" fill="none" />,
   };
 };
-const scale = ({ min = 0, max, minor, step, unit = '' }: Axis) => `縦の目もりは ${num(min)} から ${num(max)}${unit}、1 目もり ${num(minor ?? step)}${unit}`;
+/** 数と単位。「12 人」「30%」 */
+const amount = (v: number, unit = '') => `${num(v)}${unit === '%' ? '' : ' '}${unit}`.trimEnd();
+/** 目もりの読み上げ。untold なら、1 目もりの大きさを言わない (それを聞く問題で使う) */
+const scale = ({ min = 0, max, minor, step, unit }: Axis, untold?: boolean) => {
+  const of = (v: number) => amount(v, unit);
+  return `縦の目もりは ${num(min)} から ${of(max)}、${untold && minor ? `${of(step)}ごとに数字があって、その間は ${num(step / minor)} 目もり` : `1 目もり ${of(minor ?? step)}`}`;
+};
 
-/** 棒グラフ。hi は、赤くする棒の番号 */
-export function Bars({ data, hi, h = 170, ...axis }: Axis & { data: [string, number][]; hi?: number; h?: number }) {
+/** 棒グラフ。hi は、赤くする棒の番号。1 か所に 2 本ずつ並べるときは、data に値を 2 つ書き、names に 2 つの名前を書く */
+export function Bars({ data, hi, names, untold, h = 170, ...axis }: Axis & { data: [string, ...number[]][]; hi?: number; names?: [string, string]; untold?: boolean; h?: number }) {
   const a = yAxis(axis, h);
   const slot = (RIGHT - LEFT - 8) / data.length;
-  const wide = Math.min(slot * 0.6, 34);
+  const wide = names ? Math.min(slot * 0.36, 26) : Math.min(slot * 0.6, 34);
   return (
-    <Svg h={TOP + h + 26} label={`棒グラフ。${scale(axis)}。${data.map(([name, v]) => `${name} ${num(v)}`).join('、')}`}>
+    <Svg h={TOP + h + 26} label={`棒グラフ。${scale(axis, untold)}。${data.map(([name, ...vs]) => `${name} ${vs.map((v, k) => (names ? `${names[k]} ${num(v)}` : num(v))).join('・')}`).join('、')}`}>
       {a.lines}
-      {data.map(([name, v], i) => {
+      {names?.map((name, k) => { const x = RIGHT - (2 - k) * 62; return <g key={name}><rect x={x} y="2" width="12" height="12" rx="2" fill={C[TURNS[k]]} /><Tx x={x + 17} y={12.500} s={name} at="start" size={12.500} /></g>; })}
+      {data.map(([name, ...vs], i) => {
         const x = LEFT + 6 + slot * (i + 0.5);
-        const [y0, y1] = [a.y(axis.min ?? 0), a.y(v)];
         return (
           <g key={name}>
-            {y1 < y0 && <path d={`M${r1(x - wide / 2)} ${y0}V${y1 + 3}q0-3 3-3h${r1(wide - 6)}q3 0 3 3V${y0}z`} fill={i === hi ? C.red : C.blue} />}
+            {vs.map((v, k) => {
+              const [left, y0, y1] = [r1(x + (k - vs.length / 2) * wide), a.y(axis.min ?? 0), a.y(v)];
+              return y1 < y0 && <path key={k} d={`M${left} ${y0}V${y1 + 3}q0-3 3-3h${r1(wide - 6)}q3 0 3 3V${y0}z`} fill={i === hi ? C.red : C[TURNS[k]]} />;
+            })}
             <Tx x={r1(x)} y={TOP + h + 18} s={name} size={Math.min(13, (slot / Math.max(plain(name).length, 1)) * 1.050)} />
           </g>
         );
@@ -68,11 +77,11 @@ export function Lines({ x, series, h = 170, ...axis }: Axis & { x: (string | num
 }
 
 /** 絵グラフ・○ のグラフ。下から 1 つずつ積む */
-export function Pics({ data, mark = '●', max = Math.max(...data.map((d) => d[1])) }: { data: [string, number][]; mark?: string; max?: number }) {
+export function Pics({ data, max = Math.max(...data.map((d) => d[1])) }: { data: [string, number][]; max?: number }) {
   const slot = Math.min(320 / data.length, 70);
   const left = (340 - slot * data.length) / 2;
   return (
-    <Svg h={max * 22 + 34} label={`${mark} のグラフ。${data.map(([name, n]) => `${name} ${n} 個`).join('、')}`}>
+    <Svg h={max * 22 + 34} label={`丸を積んだグラフ。丸の数は、${data.map(([name, n]) => `${name} ${n}`).join('、')}`}>
       {range(0, max).map((i) => <path key={i} d={`M${left} ${4 + i * 22}h${slot * data.length}`} stroke={C.line} />)}
       {range(0, data.length).map((i) => <path key={i} d={`M${r1(left + slot * i)} 4v${max * 22}`} stroke={C.line} />)}
       {data.map(([name, n], i) => (
@@ -85,13 +94,18 @@ export function Pics({ data, mark = '●', max = Math.max(...data.map((d) => d[1
   );
 }
 
+/** 割合の読み上げ。割合の字を出さない図では、どの目もりからどの目もりまでかを言う */
+const shares = (parts: [string, number][], hide?: boolean) => {
+  let from = 0;
+  return parts.map(([name, p]) => (hide ? `${name}は ${num(from)} から ${num((from += p))} の目もりまで` : `${name} ${num(p)}%`)).join('、');
+};
 /** 円グラフ。外側に、1 周を 100 とした目もりが付く。hide は、割合の字を出さない */
 export function Pie({ parts, hide }: { parts: [string, number][]; hide?: boolean }) {
   const [cx, cy, r] = [170, 116, 84];
   const at = (p: number, d: number) => [r1(cx + d * Math.sin((p / 50) * Math.PI)), r1(cy - d * Math.cos((p / 50) * Math.PI))];
   let from = 0;
   return (
-    <Svg h={234} label={`円グラフ。${parts.map(([name, p]) => `${name} ${num(p)}%`).join('、')}`}>
+    <Svg h={234} label={`円グラフ。${shares(parts, hide)}`}>
       {parts.map(([name, p], i) => {
         const [a, b] = [from, (from += p)];
         const mid = (a + b) / 2;
@@ -116,7 +130,7 @@ export function Band({ rows, hide }: { rows: { name?: string; parts: [string, nu
   const left = rows.some((r) => r.name) ? 54 : 12;
   const x = (p: number) => r1(left + ((330 - left) * p) / 100);
   return (
-    <Svg h={30 + rows.length * 46} label={`帯グラフ。${rows.map((r) => `${r.name ? `${r.name}: ` : ''}${r.parts.map(([name, p]) => `${name} ${num(p)}%`).join('、')}`).join('。')}`}>
+    <Svg h={30 + rows.length * 46} label={`帯グラフ。${rows.map((r) => `${r.name ? `${r.name}: ` : ''}${shares(r.parts, hide)}`).join('。')}`}>
       {range(0, 100, 5).map((p) => <path key={p} d={`M${x(p)} ${p % 10 ? 19 : 16}V24`} stroke={C.soft} stroke-width={p % 10 ? 0.800 : 1.500} />)}
       {range(0, 100, 20).map((p) => <Tx key={p} x={x(p)} y={12} s={p === 100 ? '100%' : p} at={p === 100 ? 'end' : 'middle'} size={11} c="soft" />)}
       {rows.map((row, k) => {
@@ -149,7 +163,7 @@ export function Hist({ from, width, counts, xunit = '', hi, poly, h = 160, ...ax
   const pad = poly ? 0.6 : 0.3;
   const x = (i: number) => r1(LEFT + (((xunit ? 316 : RIGHT) - LEFT) * (i + pad)) / (counts.length + pad * 2));
   return (
-    <Svg h={TOP + h + 26} label={`ヒストグラム。${scale(axis)}。${counts.map((n, i) => `${num(from + i * width)} 以上 ${num(from + (i + 1) * width)}${xunit} 未満 ${num(n)}`).join('、')}`}>
+    <Svg h={TOP + h + 26} label={`ヒストグラム。${scale(axis)}。${counts.map((n, i) => `${num(from + i * width)} 以上 ${amount(from + (i + 1) * width, xunit)} 未満 ${num(n)}`).join('、')}`}>
       {a.lines}
       {counts.map((n, i) => n > 0 && <rect key={i} x={x(i) + 0.750} y={a.y(n)} width={r1(x(i + 1) - x(i) - 1.500)} height={r1(a.y(0) - a.y(n))} fill={i === hi ? C.red : C.blue} opacity={poly ? 0.45 : 1} />)}
       {a.base}
@@ -198,7 +212,7 @@ export function Boxes({ rows, ...rule }: Rule & { rows: { name?: string; five: [
   const y = 12 + rows.length * 42;
   const a = xRule(rule, y, [left, rule.unit ? 300 : 322]);
   return (
-    <Svg h={y + 32} label={`箱ひげ図。${rows.map((r) => `${r.name ? `${r.name}: ` : ''}最小値 ${num(r.five[0])}、第 1 四分位数 ${num(r.five[1])}、中央値 ${num(r.five[2])}、第 3 四分位数 ${num(r.five[3])}、最大値 ${num(r.five[4])}`).join('。')}`}>
+    <Svg h={y + 32} label={`箱ひげ図。${rows.map((r) => `${r.name ? `${r.name}: ` : ''}左のひげの先 ${num(r.five[0])}、箱の左の端 ${num(r.five[1])}、箱の中の線 ${num(r.five[2])}、箱の右の端 ${num(r.five[3])}、右のひげの先 ${num(r.five[4])}`).join('。')}`}>
       {range(rule.from, rule.to, rule.step).map((v) => <path key={v} d={`M${a.x(v)} 6V${y}`} stroke={C.line} stroke-width="0.800" />)}
       {a.svg}
       {rows.map(({ name, five }, i) => {
@@ -217,13 +231,28 @@ export function Boxes({ rows, ...rule }: Rule & { rows: { name?: string; five: [
   );
 }
 
-/** 数直線。points は [値, 名前, 白丸か]、spans は [左の端, 右の端, 左が白丸か, 右が白丸か]。端に null を書くと、先へ続く矢印 */
-export function NumLine({ points = [], spans = [], fmt = num, ...rule }: Rule & { points?: [number, string?, boolean?][]; spans?: [number | null, number | null, boolean?, boolean?][]; fmt?: (v: number) => string }) {
+/** 数直線。points は [値, 名前, 白丸か]、spans は [左の端, 右の端, 左が白丸か, 右が白丸か]。端に null を書くと、先へ続く矢印。name は、「数直線」を習う前の学年で使う呼び方 */
+export function NumLine({ points = [], spans = [], name: what = '数直線', fmt, ...rule }: Rule & { points?: [number, string?, boolean?][]; spans?: [number | null, number | null, boolean?, boolean?][]; name?: string; fmt?: (v: number) => string }) {
   const y = spans.length ? 52 : points.some((p) => p[1]) ? 38 : 20;
-  const a = xRule({ ...rule, label: rule.label ?? rule.step }, y);
+  const { from, to, step, label = step, unit = '' } = rule;
+  const a = xRule({ ...rule, label }, y);
   const dot = (x: number, open?: boolean, c: Color = 'red') => <circle cx={x} cy={y} r="5.500" fill={open ? C.face : C[c]} stroke={C[c]} stroke-width="2.200" />;
+  // 読み上げでは、目に見えることだけを言う。1 目もりの大きさや、字の無い目もりの数は、聞く人が考える
+  const every = Math.round(label / step);
+  const at = fmt ?? ((v: number) => {
+    const left = from + Math.floor((v - from) / label + 1e-6) * label;
+    const ticks = Math.round((v - left) / step);
+    return every > 1 && ticks ? `${num(left)} から右へ ${ticks} 目もり` : num(v);
+  });
+  const end = (v: number, open?: boolean) => `${at(v)} の${open ? '白丸' : '黒丸'}`;
+  const say = [
+    `${what}。${num(from)} から ${amount(to, unit)} まで`,
+    every > 1 ? `${amount(label, unit)}ごとに数字があって、その間は ${every} 目もり` : `1 目もり ${amount(step, unit)}`,
+    ...points.map(([v, name = '印']) => `${name} は ${at(v)}`),
+    ...spans.map(([p, q, o, u]) => (p === null ? `${end(q!, u)}から左へ続く` : q === null ? `${end(p, o)}から右へ続く` : `${end(p, o)}から、${end(q, u)}まで`)),
+  ];
   return (
-    <Svg h={y + 32} label={`数直線。${num(rule.from)} から ${num(rule.to)} まで、1 目もり ${num(rule.step)}。${[...points.map(([v, name]) => `${name ?? '印'} は ${fmt(v)}`), ...spans.map(([p, q, o, u]) => `${p === null ? '' : `${fmt(p)} ${o ? 'より大きい' : '以上'} `}${q === null ? '' : `${fmt(q)} ${u ? 'より小さい' : '以下'}`}`)].join('、')}`}>
+    <Svg h={y + 32} label={say.join('。')}>
       {spans.map(([p, q, o, u], i) => {
         const [l, r] = [p === null ? 8 : a.x(p), q === null ? 332 : a.x(q)];
         return (
