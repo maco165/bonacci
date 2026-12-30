@@ -48,7 +48,7 @@ export default [
     const [s, t] = r.some(2, 2, 5);
     const at = (k: number, left: number): Tri => { const [x, y] = polar(O, k * s, 65); return [[left + x, y], [left, 0], [left + k * t, 0]]; };
     const [one, two] = [at(p, 0), at(q, p * t + (p + q) * t * 0.28)];
-    return num('△ABC と △DEF は相似です。辺 EF の長さは何 cm？', q * t, `相似比は $AB : DE = ${p * s} : ${q * s} = ${p} : ${q}$ です。EF は BC の $${rat(q, p)}$ 倍なので、$${p * t} × ${rat(q, p)} = ${q * t}$`, {
+    return num('△ABC と △DEF は相似です。辺 EF の長さは何 cm？', q * t, `相似であることを、記号 ∽ を使って $△ABC ∽ △DEF$ と書きます。対応する辺の比 (相似比) は $AB : DE = ${p * s} : ${q * s} = ${p} : ${q}$ です。EF は BC の $${rat(q, p)}$ 倍なので、$${p * t} × ${rat(q, p)} = ${q * t}$`, {
       unit: 'cm',
       fig: <Geo box={[-two[2][0] * 0.1, 0, two[2][0], Math.max(one[0][1], two[0][1])]} max={190} label={`相似な三角形 ABC と DEF。AB は ${p * s} cm、BC は ${p * t} cm、DE は ${q * s} cm`} items={[...tri(one, 'ABC'), ...tri(two, 'DEF'), side(one[0], one[1], one[2], `${p * s} cm`), side(one[1], one[2], one[0], `${p * t} cm`), side(two[0], two[1], two[2], `${q * s} cm`), side(two[1], two[2], two[0], '？')]} />,
     });

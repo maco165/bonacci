@@ -9,6 +9,8 @@ const at = (deg: number) => polar(O, R, deg);
 const [A, B] = [at(220), at(320)];
 const dot = (deg: number, name: string): Item => { const [x, y] = polar(O, 15, deg); return pt(at(deg), name, { d: [x, y] }); };
 const wide = (deg: number) => (deg >= 20 ? `${deg}°` : undefined); // せまい角には、字を書かない
+/** O の字を置く向き。PA・PB・OP の線に重ならない側 */
+const aside = (t: number) => (Math.abs(t) < 50 ? (t > 0 ? 155 : 25) + t / 2 : t > 0 ? 25 : 155);
 
 export default play({
   switches: [{ key: 's', name: '見せるもの', opts: ['角だけ', '中心と結ぶ'] }],
@@ -25,7 +27,7 @@ export default play({
           a > 0 && ang(A, O, K, { c: 'blue', name: wide(a) }), b > 0 && ang(K, O, B, { c: 'red', n: 2, name: wide(b) }),
         ] : [seg(O, A, { c: 'soft', dash: true }), seg(O, B, { c: 'soft', dash: true }), ang(A, O, B, { name: '100°' })]),
         seg(P, A, { w: 2.6 }), seg(P, B, { w: 2.6 }), !s && ang(A, P, B, { name: '50°' }),
-        pt(O, '$O$', { d: [t > 0 ? 13 : -13, 6] }), dot(220, 'A'), dot(320, 'B'), dot(90 + t, 'P'),
+        pt(O, '$O$', { d: polar(O, 14, aside(t)) }), dot(220, 'A'), dot(320, 'B'), dot(90 + t, 'P'),
       ]} />
     );
   },

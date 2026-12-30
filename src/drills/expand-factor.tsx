@@ -17,7 +17,7 @@ export default [
     const [a, b] = r.some(2, 2, 9);
     const [x, s] = [6, 0.5];
     const [w, h] = [x + a * s, x + b * s];
-    return num(`$(x + ${b})(x + ${a})$ を展開すると？`, [a + b, a * b], `4 つの長方形の面積は $x^2$、$${a}x$、$${b}x$、${a * b} です。$${a}x$ と $${b}x$ をまとめて、$x^2 + ${a + b}x + ${a * b}$ です。`, {
+    return num(`$(x + ${b})(x + ${a})$ を展開する (かっこを外す) と？`, [a + b, a * b], `4 つの長方形の面積は $x^2$、$${a}x$、$${b}x$、${a * b} です。$${a}x$ と $${b}x$ をまとめて、$x^2 + ${a + b}x + ${a * b}$ です。`, {
       parts: [['$x^2 +$', '$x +$'], ['']],
       fig: <Geo box={[-0.6, 0, w, h + 0.5]} max={210} label={`たてが x + ${b}、横が x + ${a} の長方形を、たてと横の線で 4 つに分けた図`} items={[
         poly(box(0, h - x, x, x), { c: 'blue', fill: 'blue' }), poly(box(x, h - x, a * s, x), { c: 'blue', fill: 'red' }), poly(box(0, 0, x, b * s), { c: 'blue', fill: 'red' }), poly(box(x, 0, a * s, b * s), { c: 'blue', fill: 'gold' }),
