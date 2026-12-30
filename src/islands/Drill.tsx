@@ -109,6 +109,13 @@ function RodPad({ q, tall, done, onTall }: { q: Rods; tall: number[]; done: bool
   );
 }
 
+/** 欄の、読み上げる名前。前に字が無ければ、前の欄の後ろの字から続けて読む: 「□ x +」「x + □」 */
+const nameOf = (parts: [string, string?][], i: number) => {
+  const [before, after = ''] = parts[i];
+  const words = [before || parts[i - 1]?.[1] || '', after];
+  return words.join('') ? spoken(words.join(' □ ')).trim() : `${i + 1} つ目の答え`;
+};
+
 type Props = { unit: string; name: string; data: Makers; read?: { to: string; ask: string }; next: { to: string; name: string }[] };
 
 export default function Drill({ unit, name, data, read, next }: Props) {
@@ -250,7 +257,7 @@ export default function Drill({ unit, name, data, read, next }: Props) {
       {q.t !== 'pick' && q.t !== 'look' && (
         <form onSubmit={submit}>
           {q.t === 'num' && (q.parts
-            ? q.parts.map(([before, after = ''], i) => <span key={i} class="part"><T s={before} />{field(i, before || after ? spoken(`${before} □ ${after}`).trim() : `${i + 1} つ目の答え`)}<T s={after} /></span>)
+            ? q.parts.map(([before, after = ''], i) => <span key={i} class="part"><T s={before} />{field(i, nameOf(q.parts!, i))}<T s={after} /></span>)
             : <span class="part">{field(0, '答え')}{q.unit}</span>)}
           {q.t === 'frac' && <span class="over">{field(0, '分子')}<i />{field(1, '分母')}</span>}
           {!done && <button class="go-on" disabled={!live}>答える</button>}

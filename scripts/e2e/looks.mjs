@@ -67,7 +67,8 @@ export const cut = (root = document) => {
     ...[...root.querySelectorAll('.tab')].filter((t) => innerWidth >= 390 && t.checkVisibility() && t.scrollWidth > t.clientWidth + 1).map((t) => `表 ${t.innerText.replace(/\s+/g, ' ').slice(0, 30)} (${t.scrollWidth - t.clientWidth}px)`),
     ...[...root.querySelectorAll('svg:not(.defs, .scene svg)')].flatMap((svg) => {
       const box = svg.getBoundingClientRect();
-      const room = getComputedStyle(svg).overflow === 'visible' ? 8 : 1;
+      // 図のまわりに余白のある所は、少しはみ出しても見える。横に送れる入れ物の中では、上下も切れる
+      const room = [svg, svg.parentElement].every((e) => getComputedStyle(e).overflowY === 'visible') ? 8 : 1;
       const out = [...svg.querySelectorAll('path, circle, ellipse, rect, line, use, text')].filter((e) => e.checkVisibility()).map((e) => {
         const r = e.getBoundingClientRect();
         const { top, bottom } = e.tagName === 'text' ? ink(e) : r;
