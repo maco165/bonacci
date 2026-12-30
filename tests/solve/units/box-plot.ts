@@ -21,7 +21,7 @@ export default [
   },
   // 中央値が n 以上なら半分以上の人が、第 1 四分位数が n 以上なら 4 分の 3 以上の人が、n 以上といえる
   ({ ask, nums, fig }) => {
-    const at = ask.includes('半分以上の人') ? 2 : ask.includes('4 分の 3 以上の人') ? 1 : -1;
+    const at = ask.includes('半分以上の人') ? 2 : ask.includes('4 分の 3 以上の人') ? 1 : 0;
     must(at > 0, '半分か、4 分の 3 か');
     return theOne(fives(fig as never), (five) => five[at] >= nums.at(-1)!);
   },

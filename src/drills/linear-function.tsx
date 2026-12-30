@@ -16,7 +16,7 @@ export default [
   (r) => {
     const [a, b] = [r.pick([-2, -1, 1, 2]), r.signed(3)];
     const draw = (p: number, q: number) => <Plane small {...view} num={0} curves={[{ f: (x) => p * x + q, c: 'blue' }]} label={through(p, q)} />;
-    return look(`${LINE(a, b)} のグラフは？`, [draw(a, b), draw(-a, b), draw(a, -b), draw(-a, -b)], `切片が ${n(b)} なので、$y$ 軸の ${n(b)} を通ります。傾きが ${n(a)} なので、右へ 1 進むと${a > 0 ? '上' : '下'}へ ${Math.abs(a)} 動きます。`);
+    return look(`${LINE(a, b)} のグラフは？ 1 目もりは 1 です。`, [draw(a, b), draw(-a, b), draw(a, -b), draw(-a, -b)], `切片が ${n(b)} なので、$y$ 軸の ${n(b)} を通ります。傾きが ${n(a)} なので、右へ 1 進むと${a > 0 ? '上' : '下'}へ ${Math.abs(a)} 動きます。`);
   },
   // グラフをかく
   (r) => {

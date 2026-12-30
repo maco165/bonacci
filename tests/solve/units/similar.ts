@@ -1,5 +1,5 @@
 import { numbers, type Solve } from '../check';
-import { must, near, theOne } from '../j1-calc';
+import { must, near } from '../j1-calc';
 
 const [SSS, SAS, AA, NONE] = ['3 組の辺の比がすべて等しい', '2 組の辺の比とその間の角がそれぞれ等しい', '2 組の角がそれぞれ等しい', 'どれも使えない'];
 /** 「三角形 ABC の AB は 15 cm、角 B は 50°」から、辺の長さと角の大きさ */
