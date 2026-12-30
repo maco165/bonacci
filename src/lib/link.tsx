@@ -10,7 +10,7 @@ export function useHref() {
 }
 
 /** サイトの中へのリンク。to はサイトの先頭からの道 */
-export function A({ to, children, ...rest }: { to: string; children: ComponentChildren; class?: string; 'aria-current'?: 'page' | undefined }) {
+export function A({ to, children, ...rest }: { to: string; children: ComponentChildren; class?: string; 'aria-current'?: 'page' | undefined; 'aria-label'?: string; 'data-unit'?: string }) {
   return <a href={useHref()(to)} {...rest}>{children}</a>;
 }
 

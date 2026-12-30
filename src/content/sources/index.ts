@@ -1,0 +1,18 @@
+// 出典。本文では [^名前] か <Cite id="…" /> で引く。名前は全部のファイルで重ならないようにする。
+// 使っていない出典があると、検査 (tests/pages.test.tsx) が落ちる
+import first from './first';
+import e12 from './e12';
+import e3 from './e3';
+import e4 from './e4';
+import e5 from './e5';
+import e6 from './e6';
+import j1 from './j1';
+import j23 from './j23';
+import m1a from './m1a';
+import m2b from './m2b';
+import m3c from './m3c';
+
+export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c };
+export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c };
+export type Source = { title: string; by: string; url: string };
+export type SourceId = keyof typeof SOURCES;

@@ -1,7 +1,13 @@
-import { Glance, Quiz, Rewrite } from '../islands';
+import { GRADES } from '../content/curriculum';
+import { OPEN } from '../content/open';
+import type { Unit } from '../content/units';
+import { Glance, NextUnit, Quiz, Rewrite } from '../islands';
 import { A } from '../lib/link';
+import { T } from '../lib/math';
+import { phrase } from '../lib/phrase';
 import { PRACTICES } from '../site';
 import { Links, Title } from './parts';
+import { hasGraph, UnitLink } from './Unit';
 
 const Tabs = ({ at }: { at: string }) => (
   <nav class="tabs" aria-label="練習の種類">
@@ -9,10 +15,42 @@ const Tabs = ({ at }: { at: string }) => (
   </nav>
 );
 
-export const PracticeQuiz = () => (
+/** 学年ごとの一覧。設定で学年を選んでいれば、src/client.ts がその学年だけを開く */
+const ByGrade = ({ units, hash }: { units: Unit[]; hash?: string }) => (
+  <>
+    {GRADES.map((g) => ({ ...g, list: units.filter((u) => u.grade === g.id) })).filter((g) => g.list.length).map((g, i) => (
+      <details key={g.id} class="grade" data-grade={g.id} open={i === 0}>
+        <summary><h2>{g.name}</h2><small>{g.list.length} 単元</small></summary>
+        <ul>{g.list.map((u) => <li key={u.id}><UnitLink unit={u} hash={hash}><small><T s={phrase(u.ask)} /></small></UnitLink></li>)}</ul>
+      </details>
+    ))}
+  </>
+);
+
+export const Practice = () => (
+  <>
+    <Title name="練習" color=" quiz">
+      <Tabs at="practice/" />
+      <NextUnit open={OPEN.map((u) => u.id)} />
+    </Title>
+    <section class="band near"><div class="in"><ByGrade units={OPEN} /></div></section>
+  </>
+);
+
+export const PracticeGraphs = () => (
+  <>
+    <Title name="グラフの問題" color=" quiz">
+      <Tabs at="practice/graphs/" />
+      <p>読む、選ぶ、自分でかく。選んだ単元の、グラフの問題だけが出ます。</p>
+    </Title>
+    <section class="band near"><div class="in"><ByGrade units={OPEN.filter(hasGraph)} hash="#graph" /></div></section>
+  </>
+);
+
+export const PracticeTally = () => (
   <>
     <Title name="数の始まりの問題" color=" quiz">
-      <Tabs at="practice/" />
+      <Tabs at="practice/rewrite/" />
       <h2 class="vh">問題</h2>
       <Quiz set="tally" />
     </Title>
@@ -38,7 +76,7 @@ export const PracticeRewrite = () => (
         <p>刻み目は、斜めの線で閉じた束が 5 本です。束の数に 5 を掛け、残りを足します。</p>
         <p>エジプトの数字は、同じ記号の数を数えて、全部足します。並べる順は、読み方に関係しません。</p>
         <p>バビロニアの数字は、置く場所で意味が変わります。右の枠はそのまま、左の枠は 60 倍です。本物の粘土板に枠はありません。ここでは、位の切れ目が分かるように付けています。</p>
-        <Links to={[['themes/tally/#history', 'それぞれの数字が生まれたいきさつ'], ['readings/clock-60/', '時計は、なぜ 60 で区切るのか']]} />
+        <Links to={[['practice/tally/', '数の始まりの問題を解く'], ['themes/tally/#history', 'それぞれの数字が生まれたいきさつ'], ['readings/clock-60/', '時計は、なぜ 60 で区切るのか']]} />
       </div>
     </section>
   </>

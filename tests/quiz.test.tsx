@@ -79,7 +79,7 @@ describe('書きかえの練習', () => {
       const [h, t, o] = signs(n);
       expect(say).toBe(`100 が ${h} つ、10 が ${t} つ、1 が ${o} つ`);
       expect(why).toBe(`${say}で、${n} です。`);
-      expect([count(svg, /#e100"/g), count(svg, /#e10"/g), count(svg, /#e1"/g)]).toEqual([h, t, o]);
+      expect([count(svg, /#eg100"/g), count(svg, /#eg10"/g), count(svg, /#eg1"/g)]).toEqual([h, t, o]);
       expect(h + t + o).toBeLessThanOrEqual(14);
     }
   });

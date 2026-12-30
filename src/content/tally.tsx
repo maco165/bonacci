@@ -138,7 +138,7 @@ export const DEVICES = [
     Fig: () => (
       <svg viewBox="0 0 260 110" aria-hidden="true">
         <g stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".4"><path d="M12 34v40M23 34v40M34 34v40M45 34v40M56 34v40M67 34v40M78 34v40M89 34v40M100 34v40M111 34v40" /></g>
-        <path d="M130 54h34m-10-9 10 9-10 9" fill="none" stroke="currentColor" stroke-width="4" /><use href="#e10" x="180" y="14" width="64" height="80" />
+        <path d="M130 54h34m-10-9 10 9-10 9" fill="none" stroke="currentColor" stroke-width="4" /><use href="#eg10" x="180" y="14" width="64" height="80" />
       </svg>
     ),
   },

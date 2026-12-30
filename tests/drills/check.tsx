@@ -1,0 +1,104 @@
+// 単元の練習が、いつも出せる形になっているか。答えの正しさは tests/solve/ で、別の計算と比べる。
+// 学校ごとに分けて、並べて走らせる (e.test.tsx・j.test.tsx・m.test.tsx)
+import { renderToString } from 'preact-render-to-string';
+import { describe, expect, it } from 'vitest';
+import '../../src/content/open';
+import { UNIT } from '../../src/content/units';
+import DrillPart from '../../src/islands/Drill';
+import { answer, gcd, isGraph, judge, makeSet, rand, type Drill, type Q } from '../../src/lib/drill';
+import { plain, T } from '../../src/lib/math';
+import { num } from '../../src/lib/svg';
+import { broken, wrong } from '../marks';
+import { GRAPHS } from './graphs';
+
+const files = import.meta.glob<{ default: Drill }>('../../src/drills/*.tsx', { eager: true });
+const DRILLS = Object.entries(files).map(([file, mod]) => [/([\w-]+)\.tsx$/.exec(file)![1], mod.default] as const);
+const TIMES = 300;
+/** 画面に描いて確かめる回数。残りは、文と答えの形だけを見る */
+const DRAWN = 30;
+const show = (s: string) => renderToString(<T s={s} />);
+/** 同じ問題かどうかを比べる形。図は、部品に渡した値で比べる */
+const face = (q: Q) => JSON.stringify([q.ask, q.fig?.props, q.t === 'look' ? q.opts.map((o) => JSON.stringify(o.props)).sort() : q.t === 'pick' ? [...q.opts].sort() : 0]);
+/** 計算や書き方のまちがいで出る字。前後の文も返す */
+const odd = (seen: string) => { const m = /NaN|undefined|Infinity|\[object|\$/.exec(seen); return m && seen.slice(Math.max(m.index - 80, 0), m.index + 40); };
+
+function check(q: Q, draw: boolean) {
+  expect([q.ask, q.why].flatMap(broken)).toEqual([]);
+  expect(wrong(q.why), q.ask).toEqual([]);
+  // わけの中に、答えの数が出てくる
+  if (q.t === 'num') for (const v of q.ans) expect(plain(q.why), `${plain(q.ask)}: わけに、答えの ${v} が無い`).toContain(num(v));
+  if (q.t === 'frac') expect(plain(q.why), `${plain(q.ask)}: わけに、答えの分数が無い`).toContain(`${Math.abs(q.ans[0])}/${q.ans[1]}`);
+  expect(odd([q.ask, q.why, ...(q.t === 'pick' ? q.opts : []), answer(q)].map((v) => (draw ? show(v) : plain(v))).join(' '))).toBeNull();
+  if (draw && q.fig) expect(odd(renderToString(q.fig)), q.ask).toBeNull();
+  expect(plain(q.ask).length, q.ask).toBeLessThanOrEqual(130);
+  expect(plain(q.why).length, q.why).toBeLessThanOrEqual(170);
+  expect(q.ask).toMatch(/[？。]$/);
+  if (q.t === 'num') {
+    expect(q.parts?.length ?? 1, q.ask).toBe(q.ans.length);
+    for (const v of q.ans) expect(Math.abs(v * 1e4 - Math.round(v * 1e4)), `${q.ask} → ${v} は、けたが多くて打てない`).toBeLessThan(1e-5);
+    if (!q.neg) expect(Math.min(...q.ans), `${q.ask}: 負の数が答えなら neg を付ける`).toBeGreaterThanOrEqual(0);
+    expect(judge(q, q.ans.map((v) => String(+v.toFixed(6))))).toBe(true);
+  } else if (q.t === 'frac') {
+    const [a, b] = q.ans;
+    expect(Number.isInteger(a) && Number.isInteger(b) && b > 1 && gcd(a, b) === 1, `${q.ask} → ${a}/${b}`).toBe(true);
+    if (!q.neg) expect(a).toBeGreaterThanOrEqual(0);
+    expect(judge(q, [String(a), String(b)])).toBe(true);
+  } else if (q.t === 'pick') {
+    const words = q.opts.map(plain);
+    expect(new Set(words).size, words.join(' / ')).toBe(words.length);
+    expect(words.length).toBeGreaterThanOrEqual(2);
+    expect(q.opts.flatMap(broken)).toEqual([]);
+  } else if (q.t === 'look') {
+    expect(q.opts.length).toBeGreaterThanOrEqual(2);
+    if (draw) {
+      const drawn = q.opts.map((o) => renderToString(o).replace(/ aria-label="[^"]*"/g, ''));
+      expect(odd(drawn.join('')), q.ask).toBeNull();
+      expect(new Set(drawn).size, `${q.ask}: 同じ図の選択肢`).toBe(drawn.length);
+    }
+  } else if (q.t === 'plot') {
+    const all = [];
+    for (let x = Math.ceil(q.x[0]); x <= q.x[1]; x++) for (let y = Math.ceil(q.y[0]); y <= q.y[1]; y++) all.push([x, y]);
+    const hits = all.filter(([x, y]) => q.on(x, y));
+    expect(hits.length, `${q.ask}: 打てる点が足りない`).toBeGreaterThanOrEqual(q.need);
+    expect(hits.length).toBeLessThan(all.length / 3);
+    // 答え合わせで見せる線が、正しい点を通る
+    for (const [x, y] of hits) expect(q.show.some((c) => ('f' in c ? Math.abs(c.f(x) - y) < 1e-6 : true)), `${q.ask}: 見せる線が (${x}, ${y}) を通らない`).toBe(true);
+  } else {
+    expect(q.ans.length).toBe(q.names.length);
+    for (const v of q.ans) expect(v >= 0 && v <= q.max && Number.isInteger(+(v / q.step).toFixed(6)), `${q.ask}: ${v} の高さにできない`).toBe(true);
+  }
+}
+
+export const checkDrills = (school: string) => describe.each(DRILLS.filter(([id]) => (UNIT.get(id)?.grade ?? 'e')[0] === school))('練習 %s', (id, drill) => {
+  it('単元があり、作り方が 5 つ', () => {
+    expect(UNIT.has(id)).toBe(true);
+    expect(drill.length).toBe(5);
+  });
+  it.each(drill.map((make, i) => [i + 1, make] as const))('%i 番目の作り方', (_, make) => {
+    const r = rand(7);
+    const kinds = new Set<string>();
+    for (let i = 0; i < TIMES; i++) {
+      const q = make(r);
+      check(q, i < DRAWN);
+      kinds.add(face(q));
+    }
+    expect(kinds.size, '出る問題の種類が少ない').toBeGreaterThanOrEqual(4);
+  });
+  it('数がよく変わる', () => {
+    const many = drill.filter((make) => { const r = rand(3); return new Set(Array.from({ length: 200 }, () => face(make(r)))).size >= 8; });
+    expect(many.length, '8 種類より多く出る作り方').toBeGreaterThanOrEqual(4);
+  });
+  it('問い方が混ざっている', () => {
+    const first = drill.map((make) => make(rand(11)));
+    expect(first.filter((q) => q.t === 'pick').length, '選ぶ問題 (pick) は 3 つまで').toBeLessThanOrEqual(3);
+    expect(first.filter(isGraph).length, 'グラフの問題 (tests/drills/graphs.ts)').toBeGreaterThanOrEqual(GRAPHS[id] ?? 0);
+    expect(first.filter((q) => q.fig || q.t === 'look' || q.t === 'plot' || q.t === 'rods').length, '図のある問題').toBeGreaterThanOrEqual(1);
+  });
+  it('最初の画面が描ける。20 問でも、同じ問題は続かない', () => {
+    const html = renderToString(<DrillPart unit={id} name="単元" data={drill} next={[]} />);
+    expect(html).toContain('5 問中 1 問目');
+    const set = makeSet(drill, 5, 20);
+    expect(set.length).toBe(20);
+    expect(set.some((q, i) => i > 0 && face(q) === face(set[i - 1]))).toBe(false);
+  });
+});
