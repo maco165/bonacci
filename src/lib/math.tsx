@@ -112,7 +112,19 @@ export const mixed = (nodes: Node[], i: number) => { const [before, n] = [nodes[
 /** 分数や行列の入る、背の高い部分か */
 const tall = (nodes: Node[]): boolean => nodes.some((n) => n.t === 'frac' || n.t === 'matrix' || ('a' in n && tall(n.a)));
 
-function draw(nodes: Node[]): ComponentChildren {
+/** 間に空白の無い続きを、折れない 1 つにまとめる。まとめないと、分数や背の高いかっこの前後でも、行が折れる */
+function hold(parts: ComponentChildren[]): ComponentChildren[] {
+  const out: ComponentChildren[] = [];
+  let run: ComponentChildren[] = [];
+  const close = () => { if (run.length) out.push(run.length > 1 ? <span key={`h${out.length}`}>{run}</span> : run[0]); run = []; };
+  for (const part of parts.flat() as ComponentChildren[]) {
+    if (part === ' ') { close(); out.push(part); } else if (part) run.push(part);
+  }
+  close();
+  return out;
+}
+
+function draw(nodes: Node[]): ComponentChildren[] {
   return nodes.map((n, i) => {
     switch (n.t) {
       case 'text': {
@@ -134,7 +146,9 @@ function draw(nodes: Node[]): ComponentChildren {
       case 'bar': return <span key={i} class="ov">{draw(n.a)}</span>;
       case 'paren': {
         const big = tall(n.a) ? 'big' : undefined;
-        return <span key={i} class={big ? 'pa pr' : 'pa'}><span class={big}>{n.open}</span>{draw(n.a)}<span class={big}>{n.close}</span></span>;
+        const long = flat(n.a).length > 20; // 長いかっこの中は、記号の前後で折ってよい。折らないと、せまい画面からはみ出す
+        const all = [<span key="open" class={big}>{n.open}</span>, ...draw(n.a), <span key="close" class={big}>{n.close}</span>];
+        return <span key={i} class={`pa${big ? ' pr' : ''}${long ? ' long' : ''}`}>{long ? hold(all) : all}</span>;
       }
       case 'script':
         return n.up && n.down
@@ -213,9 +227,10 @@ const simple = (nodes: Node[]): boolean => nodes.every((n) => n.t === 'text' || 
 /** 1 つの式 */
 export function M({ s }: { s: string }) {
   const nodes = parse(s);
-  const cls = flat(nodes).length > 16 ? 'm' : 'm short'; // 短い式は、途中で折らない
-  if (simple(nodes)) return <span class={cls}>{draw(nodes)}</span>;
-  return <span class={cls}><span class="vh">{say(nodes)}</span><span aria-hidden="true">{draw(nodes)}</span></span>;
+  const long = flat(nodes).length > 16; // 短い式は、途中で折らない
+  const [cls, body] = long ? ['m', hold(draw(nodes))] : ['m short', draw(nodes)];
+  if (simple(nodes)) return <span class={cls}>{body}</span>;
+  return <span class={cls}><span class="vh">{say(nodes)}</span><span aria-hidden="true">{body}</span></span>;
 }
 
 /** 文を描く。数と単位の間 (「16 時」「8 kg」「何 %」) と、( ) の中では折らない。折ってよい所の印 (phrase.ts が見出しに入れる) は、<wbr> にする */

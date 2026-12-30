@@ -310,6 +310,8 @@ footer p{max-width:52em}
 .m.short{white-space:nowrap}
 .mi,.m i{font-style:italic;padding-right:.04em}
 .m>span:not(.vh,[aria-hidden]),.m>i,.m>[aria-hidden]>*{white-space:nowrap} /* 折ってよいのは、記号の前後だけ */
+.m .pa.long>*{white-space:nowrap}
+.m .pa.pa.long{white-space:normal}
 .m .fn{padding-inline:.12em}
 .m sup,.m sub{font-size:.7em;line-height:0;vertical-align:baseline;position:relative}
 .m sup{top:-.52em}

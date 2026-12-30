@@ -63,6 +63,14 @@ test('数と単位、lim とその相手の間では、行を折らない', () =
   expect(html('$lim_{n→∞} {n|n + 1} + 1$')).toMatch(/<\/sub>\u00a0<span class="fr">/);
 });
 
+test('長い式は、記号の前後の空白でだけ折れる', () => {
+  // 空白の無い続きは、1 つにまとめる。まとめないと、800 と、背の高いかっこの間で折れる
+  expect(html('$800(w − {1|2})^2 + 200 = 1000$')).toMatch(/<span aria-hidden="true"><span><span>800<\/span><span class="pa pr">.+<\/span><sup><span>2<\/span><\/sup><\/span> <span>\+<\/span> <span>200<\/span> /);
+  // 長いかっこは、中で折ってよい。かっこの記号だけを、行の終わりや頭に残さない
+  expect(html('$(12 × 3 + 25 × 4 + 38 × 3) ÷ 10$')).toMatch(/<span class="pa long"><span><span>\(<\/span><span>12<\/span><\/span> .+ <span><span>3<\/span><span>\)<\/span><\/span><\/span> /);
+  expect(html('$(x + 10)(x + 20) + (x + 30)(x + 40)$')).not.toContain('long');
+});
+
 test('かっこの対応と、分数の入ったかっこ', () => {
   expect(html('$({1|2})^{10}$')).toContain('class="big"');
   expect(html('$(x + 2)(x + 3)$')).not.toContain('class="big"');
