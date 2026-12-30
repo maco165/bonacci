@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { play } from '../lib/play';
 import { C, r1, range, Svg, Tx } from '../lib/svg';
 
-/** 掛け算に分けていく木。それ以上分けない素数は、数だけを書く */
+/** かけ算に分けていく木。それ以上分けない素数は、数だけを書く */
 export type Split = number | [number, Split, Split];
 const leaves = (t: Split): number[] => (typeof t === 'number' ? [t] : [...leaves(t[1]), ...leaves(t[2])]);
 

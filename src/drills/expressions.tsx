@@ -65,7 +65,7 @@ export default [
     const put = `(${n(x)})`;
     return num(`$x = ${n(x)}$ のとき、$${expr([a, b, 0])}$ の値は？`, p + q, `負の数は、かっこに入れて代入します。$${a > 1 ? `${a} × ` : ''}${put}^2 ${b < 0 ? '−' : '+'} ${Math.abs(b) > 1 ? `${Math.abs(b)} × ` : ''}${put} = ${p}${term(q)} = ${n(p + q)}$`, { neg: true });
   },
-  // 数との掛け算と、ひき算
+  // 数とのかけ算と、ひき算
   (r) => {
     const [k, a, b] = [r.int(2, 4), r.int(2, 4), r.signed(5)];
     const [c, d] = [r.int(1, 5, [k * a - 1, k * a, k * a + 1]), r.signed(9, [k * b])];
