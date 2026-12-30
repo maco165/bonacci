@@ -40,7 +40,7 @@ export default [
     }
     // 3√(ax + b)。t = ax + b が、平方数から平方数まで動く
     const [a, s, t] = [r.int(1, 2), r.int(0, 2), r.int(3, 5)];
-    const p = r.int(0, 2);
+    const p = r.int(0, 2, a === 1 ? [s * s] : []); // t = x と置くだけの形は出さない
     const b = s * s - a * p;
     const q = (t * t - b) / a;
     if (!Number.isInteger(q)) return num('定積分 $∫_0^4 3√{2x + 1} dx$ の値は？', 26, '置換積分で、$t = 2x + 1$ と置くと $dt = 2 dx$ です。$t$ は 1 から 9 まで動きます。$3√t$ の積分は $2t√t$ なので、${1|2}(54 − 2) = 26$ です。');
