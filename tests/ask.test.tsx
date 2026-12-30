@@ -68,6 +68,8 @@ it('6 問の問題も、同じ形で渡す', () => {
     const after = wordsOf(set as SetId, x, '1 本', false);
     expect(after).toMatch(/私の答えは「1 本」で、まちがいでした。正しい答えは「[^」]+」です。/);
     expect(after).toContain(x.why);
+    // 答えの言い方は、問いと同じ物 (溝の石か、記号) で数える
+    if (x.type === 'build') expect(after).toContain(`正しい答えは「${[100, 10, 1].map((v, i) => (x.board ? `${v} の溝に ${x.ans[i]} 個` : `${v} が ${x.ans[i]} つ`)).join('、')}」`);
     for (const text of [before, after]) expect(text).not.toMatch(LEFT);
   }
 });

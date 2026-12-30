@@ -107,7 +107,7 @@ scene('0 と位取りの問題', {}, async (page, ok, open) => {
   await page.getByLabel('答え').fill('305');
   await page.keyboard.press('Enter');
   await right('305 を読む');
-  for (const [value, times] of [[100, 2], [1, 8]]) for (let i = 0; i < times; i++) await page.getByRole('button', { name: `${value} を 1 つ足す` }).click();
+  for (const [value, times] of [[100, 2], [1, 8]]) for (let i = 0; i < times; i++) await page.getByRole('button', { name: `${value} の溝に置く` }).click();
   ok('置いた石を読み上げる', await page.locator('.q .fig').getAttribute('aria-label'), 'いま石を置いた板: 100 の溝に 2 個、10 の溝に 0 個、1 の溝に 8 個');
   await page.getByRole('button', { name: '答える', exact: true }).click();
   await right('208 を置く');

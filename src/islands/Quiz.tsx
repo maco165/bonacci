@@ -22,7 +22,7 @@ const Figure = ({ fig }: { fig: Fig }) => (
 );
 
 /** 答えを文にする。v は、選んだ番号か、入れた数か、並べた記号の数 */
-const write = (x: Question, v: number | number[]) => (x.type === 'pick' ? x.opts[v as number] : x.type === 'num' ? `${v}${x.unit && ` ${x.unit}`}` : spell(v as number[]));
+const write = (x: Question, v: number | number[]) => (x.type === 'pick' ? x.opts[v as number] : x.type === 'num' ? `${v}${x.unit && ` ${x.unit}`}` : (x.board ? sayStones : spell)(v as number[]));
 /** AI に貼る文。mine は、答えたあとの、自分の答え */
 export const wordsOf = (set: SetId, x: Question, mine: string, result: boolean | null) => prompt({
   from: `数の歴史の「${AFTER[set].name}」`,
@@ -102,7 +102,7 @@ export default function Quiz({ set }: { set: SetId }) {
           <div class="fig" role="img" aria-label={x.board ? `いま石を置いた板: ${sayStones(built)}` : `いま並んでいる記号: ${built.map((k, i) => `${[100, 10, 1][i]} が ${k} 個`).join('、')}`}>{x.board ? <Stones counts={built} /> : <Signs counts={built} h={40} />}</div>
           <div class="keys">
             {[100, 10, 1].map((v, i) => (
-              <button key={v} disabled={done} aria-label={`${v} を 1 つ足す`} onClick={() => setBuilt(built.map((k, j) => (j === i ? Math.min(9, k + 1) : k)))}>
+              <button key={v} disabled={done} aria-label={x.board ? undefined : `${v} を 1 つ足す`} onClick={() => setBuilt(built.map((k, j) => (j === i ? Math.min(9, k + 1) : k)))}>
                 {x.board ? `${v} の溝に置く` : <><Signs counts={[0, 1, 2].map((j) => +(j === i))} h={28} />{v}</>}
               </button>
             ))}
