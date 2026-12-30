@@ -39,7 +39,7 @@ export default play({
           return side > 0 && (
             <g key={x}>
               <rect x={left} y={top} width={side} height={side} fill={C.red} fill-opacity=".25" stroke={C.red} stroke-width="1.8" />
-              {side > 17 && <Tx x={r1(left + side / 2)} y={r1(top + side / 2 + 4.5)} s={n(areas[i])} size={side > 26 ? 13 : 11.5} bold />}
+              {side > 17 && <Tx x={r1(left + side / 2)} y={r1(top + side / 2 + 4.5)} s={n(areas[i])} size={side > 30 ? 13 : 11.5} bold />}
             </g>
           );
         })}
@@ -59,6 +59,6 @@ export default play({
     const line = `$y = ${co(a)}x${term(tidy(c - 2 * a))}$ では、$${areas.map(n).join(' + ')} = ${n(all)}$ です。`;
     if (a === 2.5 && c === 4) return `${line}これが、いちばん小さい値です。直線は、平均の点 $(2, 4)$ を通っています。`;
     if (a === 1 && c === 3) return `${line}2 点をぴったり通っても、残りの 1 点で大きく外れます。`;
-    return `${line}${c === 4 ? '高さは、このままがいちばんよい所です。傾きを変えると、もっと小さくなります。' : '高さを平均の 4 に近づけると、もっと小さくなります。'}`;
+    return `${line}${c === 4 ? '高さは、このままがいちばんよい所です。傾きを変えて、もっと小さくできます。' : '高さを平均の 4 に近づけると、もっと小さくなります。'}`;
   },
 });
