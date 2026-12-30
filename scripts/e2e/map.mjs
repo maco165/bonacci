@@ -11,7 +11,7 @@ const top = (page, id) => page.locator(`#${id}`).evaluate((e) => Math.round(e.ge
 for (const width of [320, 390, 1280]) {
   scene(`地図をたどる (幅 ${width})`, { fonts: true, keeps: false, still: true, viewport: { width, height: 700 } }, async (page, ok, open) => {
     await open('themes/');
-    const question = () => page.locator('.web-panel h3').innerText();
+    const question = async () => (await page.locator('.web-panel h3').innerText()).replaceAll('\u00a0', ' ');
     const chip = (id) => page.locator(`.web #${id}`);
     const needs = needsOf(UNIT.get('area-triangle'));
     const nexts = nextOf('area-triangle').map((u) => u.id);
@@ -43,7 +43,7 @@ for (const width of [320, 390, 1280]) {
     ok('戻れる', [await question(), await page.locator('.web-panel .back').count()], ['三角形の面積は、なぜ 2 で割る？', 0]);
     await page.goBack();
     await page.waitForFunction(() => document.querySelector('.web .now').id === 'area');
-    ok('ブラウザーの「戻る」でも戻れる', hash(page), '#area');
+    ok('ブラウザーの「戻る」でも戻れる', [hash(page), await page.evaluate(seen, '.web .now')], ['#area', true]);
     // まだ公開していない単元と、ページのある単元
     const shut = await page.evaluate(() => [...document.querySelectorAll('.web [data-unit]')].find((a) => a.getAttribute('href').startsWith('#') && a.closest('section').id !== 'r')?.id);
     if (shut) {
@@ -60,6 +60,25 @@ for (const width of [320, 390, 1280]) {
     ok('戻ると、同じ単元が開いている', hash(page), '#area-triangle');
   });
 }
+
+scene('地図の途中の単元を、道の # で開く', { fonts: true, keeps: false, still: true }, async (page, ok, open) => {
+  for (const id of ['bar-graph', 'percent', 'fraction-times']) {
+    await page.goto('about:blank'); // # だけが変わると、開き直しにならない
+    await open(`themes/#${id}`);
+    await page.waitForFunction((to) => document.querySelector('.web .now').id === to, id);
+    await page.waitForFunction(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
+    const at = await top(page, id);
+    ok(`${id} の札が、画面の上の方に見える`, [await page.evaluate(seen, '.web .now'), at > 100 && at < 200], [true, true]);
+  }
+  // 開いた単元から「戻る」と、はじめに見えていた単元に戻る
+  await page.goto('about:blank');
+  await open('themes/');
+  await page.locator('.web #percent').click();
+  await page.waitForFunction(() => document.querySelector('.web .now').id === 'percent');
+  await page.goBack();
+  await page.waitForFunction((to) => document.querySelector('.web .now').id === to, OPEN[0].id);
+  ok('はじめの単元が見える', [hash(page), await page.evaluate(seen, '.web .now')], ['', true]);
+});
 
 scene('地図の全部の単元を開く', { fonts: true, still: true, viewport: { width: 320, height: 568 } }, async (page, ok, open) => {
   await open('themes/');

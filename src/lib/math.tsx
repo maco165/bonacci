@@ -116,8 +116,9 @@ function draw(nodes: Node[]): ComponentChildren {
   return nodes.map((n, i) => {
     switch (n.t) {
       case 'text': {
-        // 演算の記号の前後 (空白) でだけ、行を折ってよい
-        return n.s.split(' ').flatMap((part, k) => [k ? ' ' : null, part && <span key={`${i}-${k}`}>{part}</span>]);
+        // 演算の記号の前後 (空白) でだけ、行を折ってよい。lim や sin と、その相手の間では折らない
+        const after = nodes[i - 1]?.t === 'fn' || (nodes[i - 1]?.t === 'script' && nodes[i - 2]?.t === 'fn');
+        return n.s.split(' ').flatMap((part, k) => [k ? (after && k === 1 ? '\u00a0' : ' ') : null, part && <span key={`${i}-${k}`}>{part}</span>]);
       }
       case 'var': return <i key={i}>{n.s}</i>;
       case 'fn': return <span key={i} class="fn">{n.s}</span>;
@@ -126,14 +127,14 @@ function draw(nodes: Node[]): ComponentChildren {
       case 'root':
         return (
           <span key={i} class={tall(n.a) ? 'rt tall' : 'rt'}>
-            <svg viewBox="0 0 10 20" preserveAspectRatio="none"><path d="M.5 12.500L3 11l3 8L10 .8" /></svg><span>{draw(n.a)}</span>
+            <svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M.5 12.500L3 11l3 8L10 .8" /></svg><span>{draw(n.a)}</span>
           </span>
         );
       case 'vec': return <span key={i} class="vec">{draw(n.a)}</span>;
       case 'bar': return <span key={i} class="ov">{draw(n.a)}</span>;
       case 'paren': {
         const big = tall(n.a) ? 'big' : undefined;
-        return <span key={i} class={big && 'pr'}><span class={big}>{n.open}</span>{draw(n.a)}<span class={big}>{n.close}</span></span>;
+        return <span key={i} class={big ? 'pa pr' : 'pa'}><span class={big}>{n.open}</span>{draw(n.a)}<span class={big}>{n.close}</span></span>;
       }
       case 'script':
         return n.up && n.down
@@ -216,6 +217,9 @@ export function M({ s }: { s: string }) {
   return <span class={cls}><span class="vh">{say(nodes)}</span><span aria-hidden="true">{draw(nodes)}</span></span>;
 }
 
+/** 文を描く。数と単位の間 (「16 時」「8 kg」) では折らない。折ってよい所の印 (phrase.ts が見出しに入れる) は、<wbr> にする */
+const soft = (s: string): ComponentChildren[] => s.replace(/(\d) (?=[a-zぁ-ヿ一-鿿])/g, '$1\u00a0').split('\u200b').flatMap((part, i) => (i ? [<wbr />, part] : [part]));
+
 const MARK = /\$([^$]+)\$|\*\*(.+?)\*\*|\[\[(r:)?([\w-]+)(?:\|([^\]]+))?\]\]|\[\^(\w+)\]/g;
 /** 単元と読み物の名前と、もう開けるか。src/content/open.ts が入れる (ここから一覧を読むと、動く部品まで重くなる) */
 export const names = { unit: (id: string) => id, reading: (id: string) => id, open: (_path: string) => true };
@@ -225,7 +229,7 @@ export function T({ s }: { s: string }): ComponentChildren {
   const out: ComponentChildren[] = [];
   let at = 0;
   for (const m of s.matchAll(MARK)) {
-    if (m.index > at) out.push(s.slice(at, m.index));
+    if (m.index > at) out.push(...soft(s.slice(at, m.index)));
     const [, math, bold, reading, id, label, cite] = m;
     if (math) out.push(<M s={math} />);
     else if (bold) out.push(<b><T s={bold} /></b>);
@@ -237,7 +241,7 @@ export function T({ s }: { s: string }): ComponentChildren {
     }
     at = m.index + m[0].length;
   }
-  if (at < s.length) out.push(s.slice(at));
+  if (at < s.length) out.push(...soft(s.slice(at)));
   return <>{out}</>;
 }
 
