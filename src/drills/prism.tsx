@@ -93,18 +93,19 @@ export default [
       fig: <Solid kind="cylinder" size={[v, h]} names={[`${v} cm`, `${h} cm`]} label={`底面の半径が ${v} cm、高さが ${h} cm の円柱`} />,
     });
   },
-  // 展開図から、底面の半径へ戻る
+  // 展開図から、底面の半径へ戻る。半径を 1 として、本当の比で描く
   (r) => {
-    const [v, h] = [r.int(2, 10), r.int(4, 12)];
-    const wide = n((v * 628) / 100);
+    const v = r.int(2, 10);
+    const h = r.int(Math.max(3, Math.ceil(v * 0.6)), Math.min(12, v * 2));
+    const [wide, high] = [n((v * 628) / 100), h / v];
     const x = r.int(1, 5);
     return num('円柱の展開図です。底面の半径は何 cm？ 円周率は 3.14 とします。', v, `長方形の横の長さは、底面の円周と同じです。直径は $${wide} ÷ 3.14 = ${v * 2}$ cm なので、半径は $${v * 2} ÷ 2 = ${v}$ cm です。`, {
       unit: 'cm',
-      fig: <Geo box={[0, -2, 6.28, 4]} max={250} label={`円柱の展開図。側面は、横 ${wide} cm、たて ${h} cm の長方形。底面の円の半径は □ cm`} items={[
-        poly([[0, 0], [6.28, 0], [6.28, 2], [0, 2]], { c: 'blue', fill: 'blue' }),
-        circ([x, 3], 1, { c: 'blue', fill: 'red' }), circ([x, -1], 1, { c: 'blue', fill: 'red' }),
-        seg([x, 3], [x + 1, 3], { c: 'red', name: '□ cm' }),
-        seg([6.28, 0], [0, 0], { c: 'blue', name: `${wide} cm` }), seg([0, 0], [0, 2], { c: 'blue', name: `${h} cm` }),
+      fig: <Geo box={[0, -2, 6.28, high + 2]} max={250} label={`円柱の展開図。側面は、横 ${wide} cm、たて ${h} cm の長方形。底面の円の半径は □ cm`} items={[
+        poly([[0, 0], [6.28, 0], [6.28, high], [0, high]], { c: 'blue', fill: 'blue' }),
+        circ([x, high + 1], 1, { c: 'blue', fill: 'red' }), circ([x, -1], 1, { c: 'blue', fill: 'red' }),
+        seg([x, high + 1], [x + 1, high + 1], { c: 'red', name: '□ cm' }),
+        seg([6.28, 0], [0, 0], { c: 'blue', name: `${wide} cm` }), seg([0, 0], [0, high], { c: 'blue', name: `${h} cm` }),
       ]} />,
     });
   },
