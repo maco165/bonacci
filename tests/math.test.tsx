@@ -2,6 +2,7 @@ import { renderToString } from 'preact-render-to-string';
 import { expect, test } from 'vitest';
 import { UNITS } from '../src/content/units';
 import { M, parse, plain, spoken, T } from '../src/lib/math';
+import { Svg, Tx } from '../src/lib/svg';
 
 const html = (s: string) => renderToString(<T s={s} />);
 const text = (s: string) => html(s).replace(/<span class="vh">.*?<\/span>/g, '').replace(/<[^>]+>/g, '');
@@ -22,6 +23,16 @@ test('式を、ふつうの文字にする', () => {
   expect(plain('$1{1|4} + 2{3|4}$')).toBe('1と1/4 + 2と3/4');
 });
 
+test('図の中の字も、ちがう式に読めない形で書く', () => {
+  const drawn = (s: string) => renderToString(<Svg h={20} label=""><Tx x={0} y={10} s={s} at="start" size={10} /></Svg>);
+  const words = (s: string) => drawn(s).replace(/<[^>]+>/g, '');
+  expect(['$y = {sin x|x}$', '${x + 1|2}$', '$√{x + 1}$', '$√{12}$', '$√x$', '$1{1|4}$', '$|x − 1|$'].map(words)).toEqual(['y = (sin x)/x', '(x + 1)/2', '√(x + 1)', '√12', '√x', '1と1/4', '|x − 1|']);
+  // 矢印は、2 つ目も字の真上に来る。b の幅 5、「 − 」の幅 11.2
+  const over = (s: string) => [...drawn(s).matchAll(/d="M([\d.]+) [\d.]+H([\d.]+)(l)?/g)].map(([, a, b, head]) => [+(+a).toFixed(1), +(+b).toFixed(1), !!head]);
+  expect(over('$~b − ~a$')).toEqual([[0, 6, true], [16.2, 22.2, true]]);
+  expect(over('$¯x$')).toEqual([[0, 6, false]]);
+});
+
 test('読み上げの文は、形が無くても伝わる', () => {
   expect(spoken('${3|4}$')).toBe('4 分の 3');
   expect(spoken('$1{1|4}$')).toBe('1 と 4 分の 1');
@@ -39,8 +50,14 @@ test('読み上げの文は、形が無くても伝わる', () => {
 });
 
 test('変数は斜体、数と関数の名前は立てる', () => {
-  expect(renderToString(<M s="3x + sin θ" />)).toBe('<span class="m short"><span>3</span><i>x</i> <span>+</span> <span class="fn">sin</span> <i>θ</i></span>');
+  expect(renderToString(<M s="3x + sin θ" />)).toBe('<span class="m short"><span>3</span><i>x</i> <span>+</span> <span class="fn">sin</span>\u00a0<i>θ</i></span>');
   expect(renderToString(<M s="△ABC" />)).not.toContain('<i>');
+});
+
+test('数と単位、lim とその相手の間では、行を折らない', () => {
+  expect(html('調べました。16 時は 8 kg で、x が 3 から 6 まで')).toBe('調べました。16\u00a0時は 8\u00a0kg で、x が 3\u00a0から 6\u00a0まで');
+  expect(html('1 + 2 は 3、A 4 枚')).toBe('1 + 2\u00a0は 3、A 4\u00a0枚');
+  expect(html('$lim_{n→∞} {n|n + 1} + 1$')).toMatch(/<\/sub>\u00a0<span class="fr">/);
 });
 
 test('かっこの対応と、分数の入ったかっこ', () => {

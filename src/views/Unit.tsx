@@ -4,9 +4,10 @@ import { DOCS, isOpen, OLDER, OPEN, pathOf, READS, titleOf } from '../content/op
 import { needsOf, nextOf, UNIT, type Unit } from '../content/units';
 import { Drill, DRILLS } from '../islands';
 import { isGraph, makeSet } from '../lib/drill';
-import { Check, FieldIcon } from '../lib/icons';
+import { Done, FieldIcon } from '../lib/icons';
 import { A } from '../lib/link';
 import { T } from '../lib/math';
+import { phrase } from '../lib/phrase';
 import { READINGS } from './readings/older';
 
 export const gradeOf = (u: Unit) => GRADES.find((g) => g.id === u.grade);
@@ -15,7 +16,7 @@ export const hasGraph = (u: Unit) => DRILLS[`./drills/${u.id}.tsx`].default.some
 
 /** 単元への入り口。まだ無い単元は、字だけにする */
 export const UnitLink = ({ unit, children, hash = '' }: { unit: Unit; children?: ComponentChildren; hash?: string }) => {
-  const body = <><FieldIcon field={unit.field} /><span><T s={unit.name} /></span>{children}<span class="ok"><Check /></span></>;
+  const body = <><FieldIcon field={unit.field} /><span><T s={unit.name} /></span>{children}<Done /></>;
   const to = pathOf(unit);
   return to ? <A to={to + hash} class="unit" data-unit={unit.id}>{body}</A> : <span class="unit soon">{body}</span>;
 };
@@ -71,15 +72,16 @@ export const unitPage = (unit: Unit) => () => {
     <>
       <section class="title band quiz">
         <div class="in">
-          <div><p class="where"><A to={`themes/#${unit.id}`}>{gradeOf(unit)!.name}</A>・{FIELDS[unit.field]}</p><h1><T s={unit.name} /></h1></div>
+          <div><p class="where"><A to={`themes/#${unit.id}`}>{gradeOf(unit)!.name}</A>・{FIELDS[unit.field]}</p><h1><T s={phrase(unit.name)} /></h1></div>
           <Drill file={unit.id} unit={unit.id} name={unit.name} read={{ to: `readings/${reads[0]}/`, ask: titleOf(reads[0]) }} next={go} />
+          <noscript><p class="q">問題を解くには、ブラウザーの設定で JavaScript を使えるようにしてください。読み物は、このままで読めます。</p></noscript>
         </div>
       </section>
       <section class="band">
         <div class="in">
           <h2>なぜそうなる？</h2>
           <ul class="whys">
-            {reads.map((id) => <li key={id}><h3><A to={`readings/${id}/`}><T s={titleOf(id)} /></A></h3><p><T s={leadOf(id)} /></p></li>)}
+            {reads.map((id) => <li key={id}><h3><A to={`readings/${id}/`}><T s={phrase(titleOf(id))} /></A></h3><p><T s={leadOf(id)} /></p></li>)}
           </ul>
         </div>
       </section>
