@@ -4,4 +4,5 @@ export default {
   trussTriangle: { title: 'The Math in the Design and Building of Bridges: Finding the Forces in a Truss', by: 'Yale-New Haven Teachers Institute', url: 'https://teachersinstitute.yale.edu/curriculum/units/2006/4/06.04.06/16' },
   euclidAngles: { title: 'Euclid’s Elements, Book I, Proposition 32', by: 'D. E. Joyce、クラーク大学', url: 'https://mathcs.clarku.edu/~djoyce/java/elements/bookI/propI32.html' },
   archimedesPi: { title: 'A history of Pi', by: 'J. J. O’Connor・E. F. Robertson、MacTutor', url: 'https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_through_the_ages/' },
+  knotSpeed: { title: 'What is the difference between a nautical mile and a knot?', by: 'NOAA (アメリカ海洋大気庁)', url: 'https://oceanservice.noaa.gov/facts/nautical-mile-knot.html' },
 } as const;
