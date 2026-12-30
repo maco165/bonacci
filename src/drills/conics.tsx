@@ -1,6 +1,7 @@
 import { Plane, type Curve, type P2 } from '../lib/charts';
-import { look, n, num, pick, rat, type Drill } from '../lib/drill';
+import { look, n, num, pick, rat, reduce, type Drill } from '../lib/drill';
 import { fr } from '../lib/math';
+import { range } from '../lib/svg';
 
 type Ink = Partial<Pick<Curve, 'c' | 'dash'>>;
 const ellipse = (a: number, b: number, o: Ink = {}): Curve => ({ p: (t: number): P2 => [a * Math.cos(t), b * Math.sin(t)], t: [0, 2 * Math.PI], c: 'blue', ...o });
@@ -10,6 +11,17 @@ const hyper = (a: number, b: number, side: boolean, o: Ink = {}): Curve[] => [1,
 const para = (p: number, side: boolean): Curve => ({ p: (t: number): P2 => (side ? [(t * t) / (4 * p), t] : [t, (t * t) / (4 * p)]), t: [-7, 7], c: 'blue' });
 /** 分数の形の項。x^2 の下が m */
 const over = (x: string, m: number) => fr(`${x}^2`, m);
+/** 軸の目もりの数字を、曲線より上に重ねて描く。曲線が数字を横切っても読める。unit は、図の 1 目もりの大きさ */
+const marks = (xs: number[], ys: number[], unit: number) => {
+  const at = (v: number, x: number, y: number) => ({ a: [x, y] as P2, b: [x, y] as P2, name: n(v) });
+  return {
+    xt: xs.map((v): [number, string] => [v, '']),
+    yt: ys.map((v): [number, string] => [v, '']),
+    segs: [...xs.map((v) => at(v, v, -12 / unit)), ...ys.map((v) => at(v, -(6 + 4.2 * n(v).length) / unit, v))],
+  };
+};
+/** 大きい図の、軸の目もり。x は ±6、y は ±4 まで */
+const wide = marks([...range(-6, -1), ...range(1, 6)], [...range(-4, -1), ...range(1, 4)], 26);
 
 export default [
   // 式から、グラフを選ぶ
@@ -17,12 +29,12 @@ export default [
     const box = { small: true, x: [-6, 6] as P2, y: [-6, 6] as P2 };
     if (r.pick([true, true, false])) {
       const [a, b] = r.pick([[4, 2], [2, 4], [5, 3], [3, 5], [4, 3], [3, 4], [5, 2], [2, 5]]);
-      const marks = { xt: [a, b].map((v): [number, string] => [v, n(v)]), yt: [a, b].map((v): [number, string] => [v, n(v)]) };
+      const both = marks([a, b], [a, b], 14.5);
       const [oval, turned, side, up] = [
-        <Plane {...box} {...marks} curves={[ellipse(a, b)]} label={`x 軸と ±${a}、y 軸と ±${b} で交わる、閉じた曲線`} />,
-        <Plane {...box} {...marks} curves={[ellipse(b, a)]} label={`x 軸と ±${b}、y 軸と ±${a} で交わる、閉じた曲線`} />,
-        <Plane {...box} {...marks} curves={hyper(a, b, true)} label={`x 軸と ±${a} で交わり、左右に開く 2 本の曲線`} />,
-        <Plane {...box} {...marks} curves={hyper(a, b, false)} label={`y 軸と ±${b} で交わり、上下に開く 2 本の曲線`} />,
+        <Plane {...box} {...both} curves={[ellipse(a, b)]} label={`x 軸と ±${a}、y 軸と ±${b} で交わる、閉じた曲線`} />,
+        <Plane {...box} {...both} curves={[ellipse(b, a)]} label={`x 軸と ±${b}、y 軸と ±${a} で交わる、閉じた曲線`} />,
+        <Plane {...box} {...both} curves={hyper(a, b, true)} label={`x 軸と ±${a} で交わり、左右に開く 2 本の曲線`} />,
+        <Plane {...box} {...both} curves={hyper(a, b, false)} label={`y 軸と ±${b} で交わり、上下に開く 2 本の曲線`} />,
       ];
       const [sign, right, one] = r.pick<[string, number, string]>([['+', 0, '1'], ['−', 1, '1'], ['−', 2, '−1']]);
       const opts = right === 0 ? [oval, turned, side, up] : right === 1 ? [side, up, oval, turned] : [up, side, oval, turned];
@@ -46,7 +58,7 @@ export default [
     const [p, x, y] = r.pick([[1, 1, 2], [1, 4, 4], [2, 2, 4], [0.5, 2, 2], [4, 1, 4]]);
     const [k, up] = [r.pick([1, -1]), r.pick([1, -1])];
     const at: P2 = [k * x, up * y];
-    return num('図は、頂点が原点で、x 軸を軸とする放物線です。点 P を通ります。焦点の x 座標と、準線の式は？', [k * p, -k * p], `$y^2 = 4px$ と置いて、P$(${n(at[0])}, ${n(at[1])})$ を入れると、$${y * y} = ${n(4 * at[0])}p$ から $p = ${n(k * p)}$ です。焦点は $(p, 0)$、準線は $x = −p$ なので、${n(k * p)} と ${n(-k * p)} です。`, { neg: true, parts: [['焦点の x 座標'], ['準線 $x =$']], fig: <Plane x={[-6, 6]} y={[-4.6, 4.6]} num={1} curves={[para(k * p, true)]} points={[{ at, name: 'P', d: [k * 10, up * -8] }]} label={`頂点が原点で、${k > 0 ? '右' : '左'}に開く放物線。点 P(${n(at[0])}, ${n(at[1])}) を通る`} /> });
+    return num('図は、頂点が原点で、x 軸を軸とする放物線です。点 P を通ります。焦点の x 座標と、準線の式は？', [k * p, -k * p], `$y^2 = 4px$ と置いて、P$(${n(at[0])}, ${n(at[1])})$ を入れると、$${y * y} = ${n(4 * at[0])}p$ から $p = ${n(k * p)}$ です。焦点は $(p, 0)$、準線は $x = −p$ なので、${n(k * p)} と ${n(-k * p)} です。`, { neg: true, parts: [['焦点の x 座標'], ['準線 $x =$']], fig: <Plane x={[-6, 6]} y={[-4.6, 4.6]} {...wide} curves={[para(k * p, true)]} points={[{ at, name: 'P', d: [k * 10, up * 8] }]} label={`頂点が原点で、${k > 0 ? '右' : '左'}に開く放物線。点 P(${n(at[0])}, ${n(at[1])}) を通る`} /> });
   },
   // 双曲線の図から、式を選ぶ
   (r) => {
@@ -54,8 +66,8 @@ export default [
     const side = r.pick([true, false]);
     const f = (m: number, k: number, sign: string, one: string) => `$${over('x', m * m)} ${sign} ${over('y', k * k)} = ${one}$`;
     const [right, flip] = side ? ['1', '−1'] : ['−1', '1'];
-    const slope = `${n(b)}/${n(a)}`;
-    return pick('図の青い双曲線の式は？ 赤い点線は、漸近線です。', [f(a, b, '−', right), f(a, b, '−', flip), f(b, a, '−', right), f(a, b, '+', '1')], `頂点は $${side ? `(±${a}, 0)` : `(0, ±${b})`}$ なので、${side ? `$x^2$ の下は ${a * a}、右辺は 1` : `$y^2$ の下は ${b * b}、右辺は −1`} です。漸近線の傾きは $±${rat(b, a)}$ で、${side ? `$y^2$ の下は ${b * b}` : `$x^2$ の下は ${a * a}`} と分かります。`, { fig: <Plane x={[-6, 6]} y={[-4.6, 4.6]} num={1} curves={[...hyper(a, b, side), { f: (v) => (b / a) * v, c: 'red', dash: true }, { f: (v) => (-b / a) * v, c: 'red', dash: true }]} label={`${side ? `x 軸と ±${a} で交わり、左右に` : `y 軸と ±${b} で交わり、上下に`}開く双曲線。漸近線は、原点を通る傾き ±${slope} の直線`} /> });
+    const slope = reduce(b, a).join('/').replace(/\/1$/, '');
+    return pick('図の青い双曲線の式は？ 赤い点線は、漸近線です。', [f(a, b, '−', right), f(a, b, '−', flip), f(b, a, '−', right), f(a, b, '+', '1')], `頂点は $${side ? `(±${a}, 0)` : `(0, ±${b})`}$ なので、${side ? `$x^2$ の下は ${a * a}、右辺は 1` : `$y^2$ の下は ${b * b}、右辺は −1`} です。漸近線の傾きは $±${rat(b, a)}$ で、${side ? `$y^2$ の下は ${b * b}` : `$x^2$ の下は ${a * a}`} と分かります。`, { fig: <Plane x={[-6, 6]} y={[-4.6, 4.6]} {...wide} curves={[...hyper(a, b, side), { f: (v) => (b / a) * v, c: 'red', dash: true }, { f: (v) => (-b / a) * v, c: 'red', dash: true }]} label={`${side ? `x 軸と ±${a} で交わり、左右に` : `y 軸と ±${b} で交わり、上下に`}開く双曲線。漸近線は、原点を通る傾き ±${slope} の直線`} /> });
   },
   // 焦点と、距離の和や差から式を作る
   (r) => {

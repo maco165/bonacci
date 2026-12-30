@@ -19,12 +19,13 @@ export default play({
     // 名前は、緑の矢印と反対の側に置く
     const side = A[0] * y - A[1] * x >= 0 ? 1 : -1;
     const far = (0.5 * side) / (Math.hypot(x, y) || 1);
+    const along = y < 0 ? 0.2 : 0.5; // 下へ進む矢印では、x 軸の数字に重ならないように、根もとの近くに置く
     return (
       <Plane x={[-3, 7]} y={[-2.4, 4.4]} num={1}
         segs={[
           ...(some ? [{ a: [0, 0] as P2, b, c: 'red' as const, dash: true }, { a: b, b: sum, c: 'blue' as const, dash: true }] : []),
           { a: [0, 0], b: A, c: 'blue', arrow: true }, word(side > 0 ? [2.4, 0.3] : [1.3, 1], '$~a$'),
-          ...(some ? [{ a: A, b: sum, c: 'red' as const, arrow: true }, word([A[0] + x / 2 + y * far, A[1] + y / 2 - x * far], '$~b$')] : []),
+          ...(some ? [{ a: A, b: sum, c: 'red' as const, arrow: true }, word([A[0] + x * along + y * far, A[1] + y * along - x * far], '$~b$')] : []),
           { a: [0, 0], b: sum, c: 'green', arrow: true },
         ]}
         label={`原点から $~a = (3, 1)$ の矢印、その先から $~b = (${n(x)}, ${n(y)})$ の矢印、原点から $(${n(sum[0])}, ${n(sum[1])})$ への緑の矢印。先に $~b$、あとに $~a$ と動く道も、点線で同じ点に着く`} />

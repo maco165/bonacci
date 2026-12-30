@@ -1,12 +1,12 @@
 import type { Shown } from '../asked';
 import type { Solve } from '../check';
-import { maths, must, near, numbers, only, pair, read } from './lib/m3c';
+import { maths, must, near, numbers, only, pair, read, ticked } from './lib/m3c';
 
 type P = [number, number];
 /** 式の、左辺 − 右辺。曲線の上の点なら 0 になる */
 const gapOf = (s: string) => { const [l, r] = s.split(' = ').map((v) => read(v)); return ([x, y]: P) => l({ x, y })[0] - r({ x, y })[0]; };
 /** 図の曲線の上の点を、本数ごとに */
-const onCurve = (g: Shown, most = 40): P[] => g.curves.filter((c: { p?: unknown }) => c.p).flatMap(({ p, t: [a, b] }: { p: (t: number) => P; t: P }) => Array.from({ length: 23 }, (_, k) => p(a + ((b - a) * k) / 22))).filter(([x, y]: P) => Math.abs(x) < most && Math.abs(y) < most);
+const onCurve = (g: Shown, most = 40): P[] => (must(ticked(g), `軸の数字が、その数の所に無い: ${g.label}`), g.curves).filter((c: { p?: unknown }) => c.p).flatMap(({ p, t: [a, b] }: { p: (t: number) => P; t: P }) => Array.from({ length: 23 }, (_, k) => p(a + ((b - a) * k) / 22))).filter(([x, y]: P) => Math.abs(x) < most && Math.abs(y) < most);
 /** 曲線が、式のグラフと同じか。点が全部、式に合う */
 const fits = (g: Shown, s: string) => { const gap = gapOf(s); const at = onCurve(g); must(at.length > 8, '曲線の点が足りない'); return at.every((p) => near(gap(p) + 1, 1, 1e-6)); };
 /** 式から、グラフの形を言葉にする。x² か y² の下の数の平方根が、軸との交点 */

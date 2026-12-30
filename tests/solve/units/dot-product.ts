@@ -1,5 +1,6 @@
+import type { Shown } from '../asked';
 import type { Solve } from '../check';
-import { maths, must, numbers, only, pair, real } from './lib/m3c';
+import { maths, must, numbers, only, pair, real, strokes, words } from './lib/m3c';
 
 const dot = (a: number[], b: number[]) => a.reduce((s, v, k) => s + v * b[k], 0);
 const long = (a: number[]) => Math.sqrt(dot(a, a));
@@ -8,10 +9,16 @@ const list = (s: string, t: number) => /\((.+)\)/.exec(s)![1].split(', ').map((v
 /** 内積が 0 になる t。t = 0 と t = 1 のときの内積から出す */
 const square = (a: string, b: string) => { const [p, q] = [0, 1].map((t) => dot(list(a, t), list(b, t))); must(p !== q, `t が決まらない: ${a} ${b}`); return -p / (q - p); };
 
+/** 矢印が説明のとおりで、名前が、それぞれの矢印の先のそばにあるか */
+const drawn = (g: Shown, tips: number[][]) => {
+  const [lines, names] = [strokes(g), words(g)];
+  return lines.length === tips.length && names.length === tips.length && tips.every((p, k) => lines[k].a.join() === '0,0' && lines[k].b.join() === p.join() && names[k].s === ['$~a$', '$~b$'][k] && Math.hypot(names[k].at[0] - p[0], names[k].at[1] - p[1]) < 0.6);
+};
+
 export default [
   ({ fig }) => {
     const [ax, ay, bx, by] = numbers(fig.label);
-    must(fig.segs.map((s: { a: number[]; b: number[] }) => [...s.a, ...s.b].join()).join(' ') === `0,0,${ax},${ay} 0,0,${bx},${by}`, `図と説明が合わない: ${fig.label}`);
+    must(drawn(fig, [[ax, ay], [bx, by]]), `図と説明が合わない: ${fig.label}`);
     return dot([ax, ay], [bx, by]);
   },
   ({ raw, nums }) => {
@@ -32,5 +39,5 @@ export default [
     must(a.length === 3 && b.length === 3, raw);
     return raw.includes('距離') ? long(a.map((v, k) => v - b[k])) : dot(a, b);
   },
-  ({ raw, fig }) => { const [x, y] = numbers(fig.label); must(fig.segs.length === 1 && fig.segs[0].b.join() === `${x},${y}`, `図と説明が合わない: ${fig.label}`); return square(`(${`${x}, ${y}`.replaceAll('-', '−')})`, maths(raw)[1]); },
+  ({ raw, fig }) => { const [x, y] = numbers(fig.label); must(drawn(fig, [[x, y]]), `図と説明が合わない: ${fig.label}`); return square(`(${`${x}, ${y}`.replaceAll('-', '−')})`, maths(raw)[1]); },
 ] satisfies Solve[];

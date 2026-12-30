@@ -14,10 +14,16 @@ const TURNS: [P2, P2, 45 | 90 | 135][] = [
   [[2, 1], [-1, 2], 90], [[3, 2], [4, -6], 90], [[1, 3], [-6, 2], 90], [[5, -2], [2, 5], 90],
   [[3, 1], [-2, 1], 135], [[1, 2], [-3, -1], 135], [[2, 1], [-3, 1], 135], [[1, 3], [1, -2], 135], [[3, 4], [1, -7], 135],
 ];
+/** 矢印の名前。矢印の先に置く (軸に重なる矢印では、軸の上側) */
+const tip = ([x, y]: P2, name: string) => {
+  const k = 1 + 0.45 / Math.hypot(x, y);
+  const at: P2 = y ? [x * k, y * k] : [x - 0.3, 0.45];
+  return { a: at, b: at, name };
+};
 /** 原点から出る矢印を、方眼にかいた図 */
 const Arrows = ({ a, b }: { a: P2; b?: P2 }) => ({
   x: [-5, 5] as P2, y: [-3.5, 3.5] as P2, num: 0,
-  segs: [{ a: [0, 0] as P2, b: a, c: 'blue' as const, arrow: true, name: '$~a$' }, ...(b ? [{ a: [0, 0] as P2, b, c: 'red' as const, arrow: true, name: '$~b$' }] : [])],
+  segs: [{ a: [0, 0] as P2, b: a, c: 'blue' as const, arrow: true }, ...(b ? [{ a: [0, 0] as P2, b, c: 'red' as const, arrow: true }] : []), tip(a, '$~a$'), ...(b ? [tip(b, '$~b$')] : [])],
   label: `原点から出る矢印。$~a$ の先は点 $${vec(...a)}$${b ? `、$~b$ の先は点 $${vec(...b)}$` : ''}`,
 });
 

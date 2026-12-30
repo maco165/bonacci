@@ -1,9 +1,9 @@
 import type { Shown } from '../asked';
 import type { Solve } from '../check';
-import { area, crossings, fnOf, maths, must, near, numbers, only, real } from './lib/m3c';
+import { area, crossings, fnOf, maths, must, near, numbers, only, real, ticked } from './lib/m3c';
 
 type P = [number, number];
-const drawn = (g: Shown, parts = 24): P[] => { const c = g.curves[0]; return Array.from({ length: parts }, (_, k) => { const s = (k + 0.37) / parts; return c.p ? c.p(c.t[0] + (c.t[1] - c.t[0]) * s) : [-5 + 10 * s, c.f(-5 + 10 * s)]; }); };
+const drawn = (g: Shown, parts = 24): P[] => { must(ticked(g), `軸の数字が、その数の所に無い: ${g.label}`); const c = g.curves[0]; return Array.from({ length: parts }, (_, k) => { const s = (k + 0.37) / parts; return c.p ? c.p(c.t[0] + (c.t[1] - c.t[0]) * s) : [-5 + 10 * s, c.f(-5 + 10 * s)]; }); };
 
 export default [
   // 整数の点ごとに、両方の式に合う t があるかを調べる。t の 1 次式のほうから t を出す

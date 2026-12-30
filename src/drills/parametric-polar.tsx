@@ -1,5 +1,6 @@
 import { Plane, type Curve, type P2 } from '../lib/charts';
 import { co, look, n, num, pick, plot, term, type Drill } from '../lib/drill';
+import { range } from '../lib/svg';
 
 /** t の式。t − 2 のように書く */
 const line = (a: number) => `t${term(a)}`;
@@ -9,6 +10,16 @@ const ANGLES: [string, [number, boolean], [number, boolean]][] = [
   ['{π|3}', [1, false], [1, true]], ['{2π|3}', [-1, false], [1, true]], ['{4π|3}', [-1, false], [-1, true]], ['{5π|3}', [1, false], [-1, true]],
   ['{π|6}', [1, true], [1, false]], ['{5π|6}', [-1, true], [1, false]], ['{7π|6}', [-1, true], [-1, false]], ['{11π|6}', [1, true], [-1, false]],
 ];
+
+/** 軸の目もりの数字を、曲線より上に重ねて描く。曲線が数字を横切っても読める。unit は、図の 1 目もりの大きさ */
+const marks = (xs: number[], ys: number[], unit: number) => {
+  const at = (v: number, x: number, y: number) => ({ a: [x, y] as P2, b: [x, y] as P2, name: n(v) });
+  return {
+    xt: xs.map((v): [number, string] => [v, '']),
+    yt: ys.map((v): [number, string] => [v, '']),
+    segs: [...xs.map((v) => at(v, v, -12 / unit)), ...ys.map((v) => at(v, -(6 + 4.2 * n(v).length) / unit, v))],
+  };
+};
 
 export default [
   // 媒介変数で表された曲線の、点を打つ
@@ -25,15 +36,14 @@ export default [
     const box = { small: true, x: [-6, 6] as P2, y: [-6, 6] as P2 };
     if (r.pick([true, false])) {
       const [a, b] = r.pick([[4, 2], [2, 4], [5, 3], [3, 5], [4, 3], [3, 4], [5, 2], [2, 5]]);
-      const marks = { xt: [a, b].map((v): [number, string] => [v, n(v)]), yt: [a, b].map((v): [number, string] => [v, n(v)]) };
-      const draw = (p: number, q: number) => <Plane {...box} {...marks} curves={[{ p: (t: number): P2 => [p * Math.cos(t), q * Math.sin(t)], t: [0, 2 * Math.PI], c: 'blue' }]} label={p === q ? `原点が中心で、半径 ${p} の円` : `x 軸と ±${p}、y 軸と ±${q} で交わる楕円`} />;
+      const draw = (p: number, q: number) => <Plane {...box} {...marks([a, b], [a, b], 14.5)} curves={[{ p: (t: number): P2 => [p * Math.cos(t), q * Math.sin(t)], t: [0, 2 * Math.PI], c: 'blue' }]} label={p === q ? `原点が中心で、半径 ${p} の円` : `x 軸と ±${p}、y 軸と ±${q} で交わる楕円`} />;
       return look(`$x = ${a} cos θ$, $y = ${b} sin θ$ で表される曲線は？ $θ$ は 0 から $2π$ まで動きます。`, [draw(a, b), draw(b, a), draw(a, a), draw(b, b)], `$x$ は −${a} から ${a} まで、$y$ は −${b} から ${b} まで動きます。$θ = 0$ で点 $(${a}, 0)$、$θ = {π|2}$ で点 $(0, ${b})$ を通る、楕円です。`);
     }
     // 円が、目もりの字に重ならない場所だけにする
     const [c, xs, ys] = r.pick<[number, number[], number[]]>([[1, [3, 4, 5], [3, 4, 5]], [2, [4], [2, 4]]]);
     const [p, s] = [r.pick(xs) * r.pick([1, -1]), r.pick(ys) * r.pick([1, -1])];
-    const marks = { xt: [[p, n(p)], [-p, n(-p)]] as [number, string][], yt: [[s, n(s)], [-s, n(-s)]] as [number, string][] };
-    const at = ([x, y]: P2) => <Plane {...box} {...marks} curves={[circle(x, y, c)]} points={[{ at: [x, y], c: 'blue' }]} label={`中心が (${n(x)}, ${n(y)}) で、半径 ${c} の円`} />;
+    const sides = { xt: [[p, n(p)], [-p, n(-p)]] as [number, string][], yt: [[s, n(s)], [-s, n(-s)]] as [number, string][] };
+    const at = ([x, y]: P2) => <Plane {...box} {...sides} curves={[circle(x, y, c)]} points={[{ at: [x, y], c: 'blue' }]} label={`中心が (${n(x)}, ${n(y)}) で、半径 ${c} の円`} />;
     return look(`$x = ${c === 1 ? '' : `${c} `}cos θ${term(p)}$, $y = ${c === 1 ? '' : `${c} `}sin θ${term(s)}$ で表される曲線は？ $θ$ は 0 から $2π$ まで動きます。`, [[p, s], [-p, -s], [p, -s], [-p, s]].map((v) => at(v as P2)), `$${c === 1 ? '' : `${c} `}cos θ$ と $${c === 1 ? '' : `${c} `}sin θ$ は、原点を中心とする半径 ${c} の円をかきます。それを、x 軸方向に ${n(p)}、y 軸方向に ${n(s)} だけ動かした円です。`);
   },
   // 極座標を、直交座標に直す
@@ -55,7 +65,7 @@ export default [
       { s: `r sin θ = ${k}`, curves: [{ f: () => k, c: 'blue' }], label: `点 (0, ${k}) を通り、x 軸に平行な直線`, why: `$r sin θ$ は y 座標なので、$y = ${k}$ の直線です。` },
     ];
     const [right, ...others] = r.shuffle(all);
-    return pick('図の曲線を表す極方程式は？ 極は原点、始線は x 軸の正の部分です。', [right, ...others.slice(0, 3)].map((v) => `$${v.s}$`), right.why, { fig: <Plane x={[-5.5, 5.5]} y={[-4.5, 4.5]} num={1} curves={right.curves} label={right.label} /> });
+    return pick('図の曲線を表す極方程式は？ 極は原点、始線は x 軸の正の部分です。', [right, ...others.slice(0, 3)].map((v) => `$${v.s}$`), right.why, { fig: <Plane x={[-5.5, 5.5]} y={[-4.5, 4.5]} {...marks([...range(-5, -1), ...range(1, 5)], [...range(-4, -1), ...range(1, 4)], 28.5)} curves={right.curves} label={right.label} /> });
   },
   // 動く点を、媒介変数で表す
   (r) => {
