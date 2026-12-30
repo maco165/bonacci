@@ -20,7 +20,9 @@ export const setOf = (id, count = 5) => makeSet(DRILLS[`./drills/${id}.tsx`].def
 /** 座標平面の (x, y) を押す */
 const tap = async (page, q, [x, y]) => {
   const { W, H, X, Y } = plane(q);
-  const box = await page.locator('.pad svg').boundingBox();
+  const pad = page.locator('.pad svg');
+  await pad.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); // 下のメニューに隠れた点を押さない
+  const box = await pad.boundingBox();
   await page.mouse.click(box.x + (X(x) / W) * box.width, box.y + (Y(y) / H) * box.height);
 };
 /** 正解になる格子点 */

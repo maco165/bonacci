@@ -405,7 +405,7 @@ footer p{max-width:52em}
 .over i{width:100%;height:3px;background:var(--ink)}
 .opts.short{display:flex;flex-wrap:wrap} /* 2 つずつ。長い式や数は 1 つずつ */
 .opts.short button{flex:1 1 calc(50% - 5px);min-width:max-content}
-@media(max-width:279px){.opts.short button{flex-basis:100%;min-width:0;overflow-wrap:anywhere}.m.short,.pr{white-space:normal}}
+@media(max-width:279px){.opts.short button{flex-basis:100%;min-width:0;overflow-wrap:anywhere}.m.short,.m span.pa.pa{white-space:normal}}
 .opts .hit,.looks .hit{border-color:var(--c3);box-shadow:0 0 0 2px var(--c3)}
 .opts .miss,.looks .miss{border:2px dashed var(--red2)}
 .opts button:disabled,.looks button:disabled{opacity:1}
