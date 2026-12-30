@@ -1,27 +1,37 @@
 import { num, pick, type Drill, type Rand } from '../lib/drill';
 import { Sum } from '../lib/shapes';
 
-/** くり上がりが 1 回ある、2 けたどうしのたし算。答えは 100 より小さい。[十の位, 一の位] */
-const carry = (r: Rand) => {
-  const a = r.int(1, 6);
-  const c = r.int(1, 8 - a);
+/** くり上がりのある、2 けたどうしのたし算 (十の位が a と c、一の位が b と d)。over なら十の位もくり上がり、答えは 100 より大きい */
+const carry = (r: Rand, over = false) => {
+  const a = over ? r.int(1, 9) : r.int(1, 6);
+  const c = over ? r.int(10 - a, 9) : r.int(1, 8 - a);
   const b = r.int(2, 9);
   return { a, b, c, d: r.int(11 - b, 9) };
 };
 
 export default [
+  // way は、0 が 2 けたの答え、1 が百の位へのくり上がり、2 が 3 けた + 2 けた (百の位はそのまま)
   (r) => {
-    const { a, b, c, d } = carry(r);
-    const [p, q] = [a * 10 + b, c * 10 + d];
-    return num(`$${p} + ${q}$ を、筆算で計算すると？`, p + q, `一の位は $${b} + ${d} = ${b + d}$ なので、${b + d - 10} を書いて 1 くり上げます。十の位は $${a} + ${c} + 1 = ${a + c + 1}$ で、答えは ${p + q} です。`, { fig: <Sum rows={[String(p), `+ ${q}`, '―', '□□']} /> });
+    const way = r.int(0, 2);
+    const h = way === 2 ? r.int(1, 8) : 0;
+    const { a, b, c, d } = carry(r, way === 1);
+    const [p, q] = [h * 100 + a * 10 + b, c * 10 + d];
+    const then = [`で、答えは ${p + q} です。`, `なので、${a + c - 9} を書いて百の位へ 1 くり上げます。答えは ${p + q} です。`, `で、百の位は ${h} のままです。答えは ${p + q} です。`][way];
+    return num(`$${p} + ${q}$ を、筆算で計算すると？`, p + q, `一の位は $${b} + ${d} = ${b + d}$ なので、${b + d - 10} を書いて 1 くり上げます。十の位は $${a} + ${c} + 1 = ${a + c + 1}$ ${then}`, { fig: <Sum rows={[String(p), `+ ${q}`, '―', '□'.repeat(String(p + q).length)]} /> });
   },
+  // way は、上と同じ。1 は、百の位からもくり下げる
   (r) => {
+    const way = r.int(0, 2);
+    const h = [0, 1, r.int(1, 8)][way];
     const b = r.int(1, 8);
     const d = r.int(b + 1, 9);
-    const c = r.int(1, 6);
-    const a = r.int(c + 2, 9);
-    const [p, q] = [a * 10 + b, c * 10 + d];
-    return num(`$${p} − ${q}$ を、筆算で計算すると？`, p - q, `${b} から ${d} は引けません。十の位から 1 くり下げて、$${b + 10} − ${d} = ${b + 10 - d}$。十の位は $${a - 1} − ${c} = ${a - 1 - c}$ で、答えは ${p - q} です。`, { fig: <Sum rows={[String(p), `− ${q}`, '―', '□□']} /> });
+    const c = way === 1 ? r.int(2, 9) : r.int(1, 6);
+    const a = way === 1 ? r.int(1, c) : r.int(c + 2, 9);
+    const [p, q] = [h * 100 + a * 10 + b, c * 10 + d];
+    const then = way === 1
+      ? `十の位も、残りの ${a - 1} から ${c} は引けません。百の位から 1 くり下げて、$${a + 9} − ${c} = ${a + 9 - c}$。答えは ${p - q} です。`
+      : `十の位は $${a - 1} − ${c} = ${a - 1 - c}$ で、${h ? `百の位は ${h} のままです。` : ''}答えは ${p - q} です。`;
+    return num(`$${p} − ${q}$ を、筆算で計算すると？`, p - q, `${b} から ${d} は引けません。十の位から 1 くり下げて、$${b + 10} − ${d} = ${b + 10 - d}$。${then}`, { fig: <Sum rows={[String(p), `− ${q}`, '―', '□'.repeat(String(p - q).length)]} /> });
   },
   // 足す順番をくふうする
   (r) => {
@@ -45,7 +55,7 @@ export default [
   (r) => {
     const { a, b, c, d } = carry(r);
     const [p, q] = [a * 10 + b, c * 10 + d];
-    const [what, unit] = r.pick([['折り紙', '枚'], ['シール', '枚'], ['あめ', '個'], ['画用紙', '枚']]);
+    const [what, unit] = r.pick([['折り紙', '枚'], ['シール', '枚'], ['ビーズ', '個'], ['画用紙', '枚']]);
     return r.int(0, 1)
       ? num(`${what}を ${p} ${unit}使うと、残りは ${q} ${unit}でした。初めは何${unit}？`, p + q, `使った分と残りを合わせると、初めの数に戻ります。$${p} + ${q} = ${p + q}$`, { unit })
       : num(`${what}を ${p} ${unit}もらうと、全部で ${p + q} ${unit}になりました。初めは何${unit}？`, q, `全部から、もらった分を引くと、初めの数に戻ります。$${p + q} − ${p} = ${q}$`, { unit });

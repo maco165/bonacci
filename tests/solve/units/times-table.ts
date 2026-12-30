@@ -20,7 +20,7 @@ export default [
   },
   ({ ask, nums: [a, b, c, d] }) => {
     if (ask.includes('より、いくつ大きい')) return add(a, b) - add(c, d);
-    if (!/= \d+ × □ です/.test(ask) || add(a, b) % c) throw new Error(ask);
+    if (!/(= \d+ × □ です|と \d+ × □ は、答えが同じです)/.test(ask) || add(a, b) % c) throw new Error(ask);
     return add(a, b) / c;
   },
   ({ ask, nums: [a, b, ab, c, d] }) => {
