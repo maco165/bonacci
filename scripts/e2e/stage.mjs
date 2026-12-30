@@ -3,7 +3,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import { serve } from '../serve.mjs';
-import { cut, faint, piled, seen } from './looks.mjs';
+import { cut, faint, guess, piled, seen } from './looks.mjs';
 
 const dist = path.resolve(import.meta.dirname, '../../dist');
 /** 組み立てた全部のページの道 */
@@ -22,7 +22,7 @@ export const ready = () => !document.querySelector('[data-island]:not([data-read
 export const asked = (page) => page.waitForFunction(() => document.activeElement.matches('.q h2, .q h3'));
 
 /** どのページでも、look.cut() のように見方を呼べるようにし、乱数を毎回同じ並びにする (たまにだけ落ちる検査にしない) */
-const PREPARE = `window.look = { cut: ${cut}, faint: ${faint}, piled: ${piled}, seen: ${seen} };
+const PREPARE = `window.look = { cut: ${cut}, faint: ${faint}, guess: ${guess}, piled: ${piled}, seen: ${seen} };
 let seed = 1;
 Math.random = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) / 16777216; };`;
 
@@ -69,8 +69,10 @@ export function scene(name, { shared: group, ...options }, run) {
   });
 }
 
-/** 集めた場面を、3 つずつ並べて走らせる */
+/** 集めた場面を、3 つずつ並べて走らせる。PART=2/4 なら、4 つに分けた 2 番目だけ */
 export async function play() {
+  const [part, parts] = (process.env.PART ?? '1/1').split('/').map(Number);
+  jobs.splice(0, jobs.length, ...jobs.filter((_, i) => i % parts === part - 1));
   const total = jobs.length;
   await Promise.all(Array.from({ length: 3 }, async () => {
     while (jobs.length) await jobs.shift()();
@@ -80,5 +82,5 @@ export async function play() {
   if (failures.length || !total) {
     console.error(failures.join('\n') || '走らせる場面がありません');
     process.exitCode = 1;
-  } else console.log(`OK ${paths.length} ページ、${total} 場面、${checks} 件`);
+  } else console.log(`OK ${paths.length} ページ、${total} 場面、${checks} 件${parts > 1 ? ` (${part}/${parts})` : ''}`);
 }

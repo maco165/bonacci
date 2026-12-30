@@ -128,14 +128,14 @@ export function Solid({ kind, size, names = [], cubes, hidden = true, label }: {
   const [r, h] = [a * k, high * k];
   const [cx, top] = [170, 24];
   const ry = r * 0.28;
-  if (kind === 'sphere') return <Svg h={r1(h + 40)} label={label}><circle cx={cx} cy={top + r} r={r1(r)} {...s} /><path d={`M${r1(cx - r)} ${r1(top + r)}a${r1(r)} ${r1(ry)} 0 0 0 ${r1(r * 2)} 0`} {...s} stroke-width="1.500" /><path d={`M${r1(cx - r)} ${r1(top + r)}a${r1(r)} ${r1(ry)} 0 0 1 ${r1(r * 2)} 0`} {...dash} /><path d={`M${cx} ${r1(top + r)}h${r1(r)}`} {...s} stroke={C.red} /><circle cx={cx} cy={r1(top + r)} r="3.500" fill={C.red} />{names[0] && <Tx x={r1(cx + r / 2)} y={r1(top + r - 8)} s={names[0]} halo />}</Svg>;
+  if (kind === 'sphere') return <Svg h={r1(h + 40)} label={label}><circle cx={cx} cy={top + r} r={r1(r)} {...s} /><path d={`M${r1(cx - r)} ${r1(top + r)}a${r1(r)} ${r1(ry)} 0 0 0 ${r1(r * 2)} 0`} {...s} stroke-width="1.500" /><path d={`M${r1(cx - r)} ${r1(top + r)}a${r1(r)} ${r1(ry)} 0 0 1 ${r1(r * 2)} 0`} {...dash} />{names[0] && <><path d={`M${cx} ${r1(top + r)}h${r1(r)}`} {...s} stroke={C.red} /><circle cx={cx} cy={r1(top + r)} r="3.500" fill={C.red} /><Tx x={r1(cx + r / 2)} y={r1(top + r - 8)} s={names[0]} halo /></>}</Svg>;
   const y = top + (kind === 'cone' ? 0 : ry);
   return (
     <Svg h={r1(y + h + ry + 14)} label={label}>
       {kind === 'cylinder' && <ellipse cx={cx} cy={r1(y)} rx={r1(r)} ry={r1(ry)} {...s} />}
       <path d={`M${r1(cx - r)} ${r1(y + h)}a${r1(r)} ${r1(ry)} 0 0 1 ${r1(r * 2)} 0`} {...dash} />
       <path d={kind === 'cylinder' ? `M${r1(cx - r)} ${r1(y)}v${r1(h)}a${r1(r)} ${r1(ry)} 0 0 0 ${r1(r * 2)} 0v${r1(-h)}` : `M${r1(cx - r)} ${r1(y + h)}L${cx} ${r1(y)}L${r1(cx + r)} ${r1(y + h)}M${r1(cx - r)} ${r1(y + h)}a${r1(r)} ${r1(ry)} 0 0 0 ${r1(r * 2)} 0`} {...s} />
-      <path d={`M${cx} ${r1(y + h)}h${r1(r)}`} {...s} stroke={C.red} /><circle cx={cx} cy={r1(y + h)} r="3" fill={C.red} />
+      {(names[0] || kind === 'cone') && <><path d={`M${cx} ${r1(y + h)}h${r1(r)}`} {...s} stroke={C.red} /><circle cx={cx} cy={r1(y + h)} r="3" fill={C.red} /></>}
       {kind === 'cone' && <path d={`M${cx} ${r1(y)}V${r1(y + h)}`} {...dash} stroke={C.red} />}
       {names[0] && <Tx x={r1(cx + r / 2)} y={r1(y + h - 7)} s={names[0]} halo />}
       {names[1] && <Tx x={r1(kind === 'cone' ? cx - 7 : cx + r + 8)} y={r1(y + h / 2 + 5)} s={names[1]} at={kind === 'cone' ? 'end' : 'start'} halo />}
@@ -191,8 +191,9 @@ export function Blocks({ n, label }: { n: number; label?: string }) {
 
 /** 分数の図。rows は [分子, 分母, 名前]。shape が circle なら円 */
 export function Fracs({ rows, shape = 'bar', label }: { rows: [number, number, string?][]; shape?: 'bar' | 'circle'; label?: string }) {
-  const say = label ?? rows.map(([a, b, name]) => `${name ? `${name}: ` : ''}全体を ${b} つに分けた ${a} つ分`).join('、');
+  const say = label ?? rows.map(([a, b, name]) => `${name ? `${name}: ` : ''}全体を ${b} 等分した ${a} 個分`).join('、');
   if (shape === 'circle') {
+    if (rows.some(([a, b]) => a > b)) throw new Error('円の図は、1 までの分数だけ。1 より大きい分数は bar で描く');
     const wide = 340 / rows.length;
     const r = Math.min(56, wide / 2 - 8);
     return (
@@ -259,7 +260,8 @@ export function Dial({ g, max, step, big }: { g: number; max: number; step: numb
     <Svg w={200} h={200} label={`はかり。${kg(max)} まで量れて、1 目もり ${step} g。針は 0 から ${num(g / step)} 目もり`}>
       <circle cx="100" cy="100" r="95" fill="none" stroke={C.ink} stroke-width="3" />
       {range(0, max - step, step).map((v) => <path key={v} d={`M${at(v, v % big ? (v % (big / 2) ? 86 : 82) : 78)}L${at(v, 92)}`} stroke={C.ink} stroke-width={v % big ? 0.900 : 2} />)}
-      {range(0, max - big, big).map((v) => { const [x, y] = at(v, 59); return <Tx key={v} x={x} y={y + 5} s={v ? kg(v) : kg(max)} size={11.500} />; })}
+      {range(0, max - big, big).map((v) => { const [x, y] = at(v, 59); return <Tx key={v} x={x} y={y + 5} s={v ? kg(v) : '0'} size={11.500} />; })}
+      <Tx x={100} y={61} s={`(${kg(max)})`} size={10.500} c="soft" />
       <path d={`M100 100L${at(g, 80)}`} stroke={C.red} stroke-width="3.500" stroke-linecap="round" /><circle cx="100" cy="100" r="6" fill={C.red} />
     </Svg>
   );
@@ -379,7 +381,7 @@ export function Sum({ rows, small, label }: { rows: string[]; small?: string; la
   const [cw, lh] = [22, 30];
   let y = small ? 14 : 2;
   const W = Math.max(digits * cw + 24, 120);
-  const put = (s: string, top: number, size: number, c?: Color) => [...s].reverse().map((ch, i) => ch !== ' ' && <Tx key={`${top}-${i}`} x={r1(W - 14 - (i + 0.5) * cw)} y={top} s={ch} size={size} c={c} />);
+  const put = (s: string, top: number, size: number, c?: Color) => [...s].reverse().map((ch, i) => ch !== ' ' && <Tx key={`${top}-${i}`} x={r1(W - 14 - (i + 0.5) * cw)} y={top} s={ch} size={ch === '□' ? 19 : size} c={c} />); // □ は幅いっぱいの字なので、となりと離す
   const body = rows.map((r) => {
     if (r === '―') { y += 5; return <path key={y} d={`M10 ${y}H${W - 8}`} stroke={C.ink} stroke-width="2" />; }
     y += lh;

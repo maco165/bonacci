@@ -1,7 +1,7 @@
 // 単元の練習と、読み物の動く図。どの単元も、正しい答えを入れて最後まで解き、ちがう数でも図と文字の置き方を見る
 import path from 'node:path';
 import { createServer } from 'vite';
-import { asked, scene } from './stage.mjs';
+import { asked, base, ready, scene } from './stage.mjs';
 
 // 正しい答えは、サイトと同じ種から作った問題から読む
 const root = path.resolve(import.meta.dirname, '../..');
@@ -20,7 +20,9 @@ export const setOf = (id, count = 5) => makeSet(DRILLS[`./drills/${id}.tsx`].def
 /** 座標平面の (x, y) を押す */
 const tap = async (page, q, [x, y]) => {
   const { W, H, X, Y } = plane(q);
-  const box = await page.locator('.pad svg').boundingBox();
+  const pad = page.locator('.pad svg');
+  await pad.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); // 下のメニューに隠れた点を押さない
+  const box = await pad.boundingBox();
   await page.mouse.click(box.x + (X(x) / W) * box.width, box.y + (Y(y) / H) * box.height);
 };
 /** 正解になる格子点 */
@@ -32,7 +34,11 @@ const targets = (q) => {
 /** 正しい答えを、画面から入れる */
 async function solve(page, q) {
   if (q.t === 'pick') return page.locator('.opts button').nth(q.ans).click();
-  if (q.t === 'look') return page.locator('.looks button').nth(q.ans).click();
+  if (q.t === 'look') {
+    // 図の説明が、ボタンの名前として読み上げられる
+    const label = await page.locator('.looks button').nth(q.ans).locator('svg').first().getAttribute('aria-label');
+    return page.getByRole('button', { name: `${'①②③④⑤⑥'[q.ans]} ${label}`, exact: true }).click();
+  }
   if (q.t === 'plot') for (const p of targets(q)) await tap(page, q, p);
   else if (q.t === 'rods') {
     for (const [i, v] of q.ans.entries()) {
@@ -69,20 +75,7 @@ async function roam(sets) {
     await until('1 問目', () => $('.q small')?.innerText.endsWith(' 1 問目'));
     for (let i = 1; $('.q small'); i++) {
       check('問い');
-      const choice = $('.q .opts button, .q .looks button');
-      if (choice) choice.click();
-      else {
-        for (const el of document.querySelectorAll('.q input')) el.value = '7';
-        const pad = $('.q .pad[role=application]');
-        if (pad) {
-          for (const [x, y] of [[0.3, 0.35], [0.45, 0.6], [0.6, 0.4], [0.7, 0.7]]) {
-            const box = pad.querySelector('svg').getBoundingClientRect();
-            pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: box.x + box.width * x, clientY: box.y + box.height * y }));
-            await new Promise((done) => setTimeout(done));
-          }
-        }
-        $('.q form').requestSubmit();
-      }
+      await look.guess();
       await until('答え合わせ', () => $('.q .go-next'));
       check('答え');
       $('.q .go-next').click();
@@ -138,7 +131,8 @@ for (const { id } of OPEN) {
       await asked(page);
     }
     ok('終わり', await page.locator('.q h2').innerText(), '5 問中 5 問、正解でした');
-    ok('記録が残る', await page.evaluate((unit) => { const { best, n } = JSON.parse(localStorage.getItem('bonacci.v1')).units[unit]; return [best, n]; }, id), [100, 1]);
+    // 残った記録の中身は「設定」と「記録」の場面で見る。ここは、並べて走る場面が同じ記録に書くので、見ない
+    ok('「できた」の印が付く', (await page.locator('.q .sub').innerText()).endsWith('の印を付けました。'));
     await page.evaluate(() => document.fonts.ready.then(() => 0));
     ok('ちがう数でも、図が切れず、文字が重ならない', await page.evaluate(roam, 4), []);
   });
@@ -151,13 +145,22 @@ for (const id of READS) {
   });
 }
 
-const drawn = OPEN.flatMap(({ id }) => { const at = setOf(id).findIndex((q) => q.t === 'rods'); return at < 0 ? [] : [{ id, at }]; })[0];
+/** 初めて開いたときの 5 問の中で、test に合う問題のある最初の単元と、その番号 */
+const find = (test) => OPEN.flatMap(({ id }) => { const at = setOf(id).findIndex(test); return at < 0 ? [] : [{ id, at }]; })[0];
+/** 見つけた問題まで、正しい答えで進む */
+const reach = async (page, open, { id, at }) => {
+  await open(`practice/${id}/`);
+  const set = setOf(id);
+  for (let i = 0; i < at; i++) { await solve(page, set[i]); await page.locator('.go-next').click(); await asked(page); }
+  return set[at];
+};
+
+const drawn = find((q) => q.t === 'rods');
 if (drawn) {
   scene('棒の高さを、押して合わせる', { still: true }, async (page, ok, open) => {
-    await open(`practice/${drawn.id}/`);
-    const set = setOf(drawn.id);
-    for (let i = 0; i < drawn.at; i++) { await solve(page, set[i]); await page.locator('.go-next').click(); await asked(page); }
-    const q = set[drawn.at];
+    const q = await reach(page, open, drawn);
+    await page.getByRole('button', { name: '答える', exact: true }).click();
+    ok('触らずに答えると、まちがいにせずに言う', await page.locator('.res').innerText(), `${q.line ? '点' : '棒'}の高さを合わせてください。`);
     const [svg, first] = [await page.locator('.pad svg').boundingBox(), await page.locator('.pad [role=slider]').first().boundingBox()];
     // 図の高さは 214、0 の線は上から 184、棒の高さは 168 (src/islands/Drill.tsx)
     await page.mouse.click(first.x + first.width / 2, svg.y + ((184 - (q.ans[0] / q.max) * 168) / 214) * svg.height);
@@ -168,13 +171,21 @@ if (drawn) {
   });
 }
 
-const dotted = OPEN.flatMap(({ id }) => { const at = setOf(id).findIndex((q) => q.t === 'plot'); return at < 0 ? [] : [{ id, at }]; })[0];
+const joined = find((q) => q.line);
+if (joined) {
+  scene('折れ線の点を合わせると、線がつながる', { still: true }, async (page, ok, open) => {
+    const q = await reach(page, open, joined);
+    await solve(page, q);
+    // 青い線は打った点、赤い線は答え。合っていれば、同じ形になる
+    const lines = await page.locator('.pad svg > path[fill=none][stroke-width="2.6"]').evaluateAll((els) => els.map((e) => e.getAttribute('d')));
+    ok('正解で、2 本の線が重なる', [await page.locator('.res b').innerText(), lines.length, lines[0] === lines[1], lines[0].split('L').length], ['正解です', 2, true, q.ans.length]);
+  });
+}
+
+const dotted = find((q) => q.t === 'plot');
 if (dotted) {
   scene('点を、キーボードで打つ', { still: true }, async (page, ok, open) => {
-    await open(`practice/${dotted.id}/`);
-    const set = setOf(dotted.id);
-    for (let i = 0; i < dotted.at; i++) { await solve(page, set[i]); await page.locator('.go-next').click(); await asked(page); }
-    const q = set[dotted.at];
+    const q = await reach(page, open, dotted);
     await page.getByRole('button', { name: '答える', exact: true }).click();
     ok('点が足りないと、まちがいにせずに言う', await page.locator('.res').innerText(), `点を ${q.need} つ打ってください。`);
     await page.locator('.pad').focus();
@@ -191,6 +202,70 @@ if (dotted) {
   });
 }
 
+// 図の上を指でなぞって、画面を送る
+for (const [what, at] of [['棒', drawn], ['点', dotted]]) {
+  if (!at) continue;
+  scene(`図の上をなぞっても、${what}の答えは変わらない`, { still: true, hasTouch: true, isMobile: true }, async (page, ok, open) => {
+    await reach(page, open, at);
+    const pad = page.locator('.pad');
+    await pad.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const answer = () => pad.evaluate((e) => [e.ariaLabel, ...[...e.querySelectorAll('[role=slider]')].map((s) => s.ariaValueNow)]);
+    const [was, from] = [await answer(), await page.evaluate(() => scrollY)];
+    const box = await pad.locator('svg').boundingBox();
+    const [x, y] = [box.x + box.width * 0.4, box.y + box.height * 0.6];
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await touch('touchStart', [{ x, y }]);
+    for (let i = 1; i <= 10; i++) await touch('touchMove', [{ x, y: y - 12 * i }]);
+    await touch('touchEnd', []);
+    await page.waitForFunction((y0) => scrollY > y0 + 50, from);
+    ok('画面だけが動く', await answer(), was);
+    await pad.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const now = await pad.locator('svg').boundingBox();
+    await page.touchscreen.tap(now.x + now.width * 0.4, now.y + now.height * 0.3);
+    ok('軽く押せば、入る', JSON.stringify(await answer()) !== JSON.stringify(was));
+  });
+}
+
+const worded = find((q) => q.parts?.length > 1 && q.neg) ?? find((q) => q.parts?.length > 1);
+if (worded) {
+  scene('欄の前後の字', {}, async (page, ok, open) => {
+    await reach(page, open, worded);
+    const names = await page.locator('.q input').evaluateAll((all) => all.map((e) => e.ariaLabel));
+    ok('欄の名前から、どの欄か分かる', [new Set(names).size, names.some((s) => s.includes('つ目の答え'))], [names.length, false]);
+    await page.locator('.q input').first().fill('3');
+    const box = await page.locator('.part').first().boundingBox();
+    const field = await page.locator('.part .field').first().boundingBox();
+    // 欄の左か右の、字のある所を押す
+    for (const x of [(box.x + field.x) / 2, (field.x + field.width + box.x + box.width) / 2]) await page.mouse.click(x, box.y + box.height / 2);
+    ok('字を押しても、答えの符号が変わらない', await page.locator('.q input').first().inputValue(), '3');
+  });
+}
+
+const typed = OPEN.find(({ id }) => { const [q] = setOf(id); return q.t === 'num' && !q.parts; });
+if (typed) {
+  scene('動き出す前に答え始めたとき', {}, async (page, ok) => {
+    const { id } = typed;
+    let arrive;
+    const late = new Promise((done) => (arrive = done));
+    // 解いたことのある単元は、開くたびに数が変わる
+    await page.addInitScript((unit) => localStorage.setItem('bonacci.v1', JSON.stringify({ units: { [unit]: { best: 60, n: 1, at: '2026-12-30' } } })), id);
+    await page.route('**/assets/*.js', (route) => late.then(() => route.continue()));
+    await page.goto(`${base}practice/${id}/`, { waitUntil: 'commit' });
+    const ask = () => page.locator('.q h2').innerText();
+    const field = page.locator('.q input').first();
+    await field.fill('123');
+    const was = await ask();
+    await field.press('Enter');
+    ok('Enter を押しても、ページは開き直らない', [page.url(), await field.inputValue()], [`${base}practice/${id}/`, '123']);
+    arrive();
+    await page.waitForFunction(ready);
+    await page.getByRole('button', { name: '答える', exact: true }).click();
+    await page.locator('.go-next').waitFor();
+    ok('打っていた問題のまま、答え合わせをする', [await ask(), await field.inputValue()], [was, '123']);
+  });
+}
+
 const graphed = OPEN.find(({ id }) => { const set = setOf(id); return set.some(isGraph) && !set.every(isGraph); });
 if (graphed) {
   scene('グラフの問題だけを解く', {}, async (page, ok, open) => {
@@ -204,18 +279,7 @@ if (graphed) {
       const next = (test) => new Promise((done) => { const id = setInterval(() => test() && done(clearInterval(id)), 5); });
       for (let i = 0; i < 5; i++) {
         n += document.querySelectorAll('.q .fig svg, .q .looks svg, .q .pad svg').length > 0;
-        const choice = document.querySelector('.q .opts button, .q .looks button');
-        if (choice) choice.click();
-        else {
-          for (const el of document.querySelectorAll('.q input')) el.value = '7';
-          const pad = document.querySelector('.q .pad[role=application]');
-          for (const k of pad ? [0.3, 0.6] : []) {
-            const box = pad.querySelector('svg').getBoundingClientRect();
-            pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: box.x + box.width * k, clientY: box.y + box.height * k }));
-            await new Promise((done) => setTimeout(done, 20));
-          }
-          document.querySelector('.q form').requestSubmit();
-        }
+        await look.guess();
         await next(() => document.querySelector('.q .go-next'));
         document.querySelector('.q .go-next').click();
         await next(() => !document.querySelector('.q .go-next'));

@@ -1,16 +1,18 @@
 import type { TargetedEvent } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
-import { GRADES, SCHOOLS } from '../content/curriculum';
-import { clean, EMPTY, isDone, load, paint, PASS, save, today, type Count, type Store, type Theme } from '../lib/store';
+import { useState } from 'preact/hooks';
+import { GRADES, SCHOOLS, type GradeId } from '../content/curriculum';
+import { clean, isDone, load, merge, paint, PASS, save, today, useStore, type Count, type Store, type Theme } from '../lib/store';
 
 const THEMES: [Theme, string][] = [['system', '端末に合わせる'], ['light', 'ライト'], ['dark', 'ダーク']];
 const COUNTS: Count[] = [5, 10, 20];
+/** 書き出したファイルに付ける印。ほかのアプリのファイルと見分ける */
+const APP = 'bonacci';
 
-export default function Settings() {
-  const [store, setStore] = useState<Store>(EMPTY);
+/** grades は、もう開ける単元のある学年 */
+export default function Settings({ grades }: { grades: GradeId[] }) {
+  const [store, setStore] = useStore();
   const [note, setNote] = useState('');
   const [asking, setAsking] = useState(false); // 記録を消すか、確かめているところ
-  useEffect(() => setStore(load()), []);
 
   const keep = (change: Partial<Store>, said: string) => {
     const next = { ...load(), ...change }; // ほかのタブで解いた記録を、消さない
@@ -24,10 +26,9 @@ export default function Settings() {
     if (!file) return;
     try {
       const raw = JSON.parse(await file.text());
-      const next = clean(raw);
-      if (!raw || typeof raw !== 'object' || !('units' in raw)) throw new Error();
-      keep(next, `${Object.keys(next.units).length} 単元の記録を読み込みました。`);
-      paint(next.theme);
+      if (raw?.app !== APP) throw new Error();
+      const more = clean(raw);
+      keep(merge(load(), more), `${Object.keys(more.units).length} 単元の記録を読み込み、いまの記録に合わせました。`);
     } catch {
       setNote('読み込めませんでした。Bonacci で書き出したファイルを選んでください。');
     }
@@ -35,7 +36,7 @@ export default function Settings() {
   };
   const write = () => {
     const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(load(), null, 2)], { type: 'application/json' }));
+    link.href = URL.createObjectURL(new Blob([JSON.stringify({ app: APP, ...load() }, null, 2)], { type: 'application/json' }));
     link.download = `bonacci-${today()}.json`;
     link.click();
     URL.revokeObjectURL(link.href);
@@ -51,8 +52,8 @@ export default function Settings() {
         <p>地図と練習が、選んだ学年から開きます。</p>
         <div class="grades" role="group" aria-label="学年">
           <button aria-pressed={!store.grade} onClick={() => keep({ grade: '' }, '学年を決めずに、最初から並べます。')}>決めない</button>
-          {SCHOOLS.map((school) => (
-            <div key={school} role="group" aria-label={school}><b>{school}</b>{GRADES.filter((g) => g.school === school).map((g) => <button key={g.id} aria-pressed={store.grade === g.id} onClick={() => keep({ grade: g.id }, `${g.name}から開きます。`)}>{g.short}</button>)}</div>
+          {SCHOOLS.map((school) => ({ school, own: GRADES.filter((g) => g.school === school && grades.includes(g.id)) })).filter(({ own }) => own.length).map(({ school, own }) => (
+            <div key={school} role="group" aria-label={school}><b>{school}</b>{own.map((g) => <button key={g.id} aria-pressed={store.grade === g.id} onClick={() => keep({ grade: g.id }, `${g.name}から開きます。`)}>{g.short}</button>)}</div>
           ))}
         </div>
       </section>
@@ -70,9 +71,18 @@ export default function Settings() {
         <div class="acts">
           <button onClick={write}>書き出す</button>
           <label class="button">読み込む<input class="vh" type="file" accept="application/json,.json" onChange={read} /></label>
-          {asking
-            ? <><button class="danger" onClick={() => { setAsking(false); keep({ units: {} }, '記録を消しました。'); }}>{tried} 単元の記録を消す</button><button onClick={() => setAsking(false)}>やめる</button></>
-            : <button disabled={!tried} onClick={() => setAsking(true)}>記録を消す</button>}
+          {/* 同じボタンのまま字を替える。キーボードの位置が残り、続けて 2 回押しても消えない */}
+          <button disabled={!tried} onClick={() => setAsking(!asking)}>{asking ? 'やめる' : '記録を消す'}</button>
+          {asking && (
+            <button
+              class="danger"
+              onClick={(e) => {
+                e.currentTarget.parentElement!.querySelector('button')!.focus(); // このボタンは無くなるので、先頭のボタンに移る
+                setAsking(false);
+                keep({ units: {} }, '記録を消しました。');
+              }}
+            >{tried} 単元の記録を消す</button>
+          )}
         </div>
       </section>
       <p class="toast" role="status">{note}</p>

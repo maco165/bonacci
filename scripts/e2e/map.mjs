@@ -11,7 +11,7 @@ const top = (page, id) => page.locator(`#${id}`).evaluate((e) => Math.round(e.ge
 for (const width of [320, 390, 1280]) {
   scene(`地図をたどる (幅 ${width})`, { fonts: true, keeps: false, still: true, viewport: { width, height: 700 } }, async (page, ok, open) => {
     await open('themes/');
-    const question = () => page.locator('.web-panel h3').innerText();
+    const question = async () => (await page.locator('.web-panel h3').innerText()).replaceAll('\u00a0', ' ');
     const chip = (id) => page.locator(`.web #${id}`);
     const needs = needsOf(UNIT.get('area-triangle'));
     const nexts = nextOf('area-triangle').map((u) => u.id);
@@ -38,12 +38,17 @@ for (const width of [320, 390, 1280]) {
     await page.locator('.web-panel .parts a').first().click();
     await page.waitForFunction(() => document.querySelector('.web .now').id === 'area');
     ok('前の単元へ', [hash(page), await page.evaluate(seen, '.web .now')], ['#area', true]);
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector('.web .now').id === 'area-triangle');
+    ok('ブラウザーの「戻る」のあとに、押しても変わらない「戻る」が残らない', await page.locator('.web-panel .back').count(), 0);
+    await page.locator('.web-panel .parts a').first().click();
+    await page.waitForFunction(() => document.querySelector('.web .now').id === 'area');
     await page.locator('.web-panel .back').click();
     await page.waitForFunction(() => document.querySelector('.web .now').id === 'area-triangle');
     ok('戻れる', [await question(), await page.locator('.web-panel .back').count()], ['三角形の面積は、なぜ 2 で割る？', 0]);
     await page.goBack();
     await page.waitForFunction(() => document.querySelector('.web .now').id === 'area');
-    ok('ブラウザーの「戻る」でも戻れる', hash(page), '#area');
+    ok('ブラウザーの「戻る」でも戻れる', [hash(page), await page.evaluate(seen, '.web .now')], ['#area', true]);
     // まだ公開していない単元と、ページのある単元
     const shut = await page.evaluate(() => [...document.querySelectorAll('.web [data-unit]')].find((a) => a.getAttribute('href').startsWith('#') && a.closest('section').id !== 'r')?.id);
     if (shut) {
@@ -60,6 +65,25 @@ for (const width of [320, 390, 1280]) {
     ok('戻ると、同じ単元が開いている', hash(page), '#area-triangle');
   });
 }
+
+scene('地図の途中の単元を、道の # で開く', { fonts: true, keeps: false, still: true }, async (page, ok, open) => {
+  for (const id of ['bar-graph', 'percent', 'fraction-times']) {
+    await page.goto('about:blank'); // # だけが変わると、開き直しにならない
+    await open(`themes/#${id}`);
+    await page.waitForFunction((to) => document.querySelector('.web .now').id === to, id);
+    await page.waitForFunction(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))));
+    const at = await top(page, id);
+    ok(`${id} の札が、画面の上の方に見える`, [await page.evaluate(seen, '.web .now'), at > 100 && at < 200], [true, true]);
+  }
+  // 開いた単元から「戻る」と、はじめに見えていた単元に戻る
+  await page.goto('about:blank');
+  await open('themes/');
+  await page.locator('.web #percent').click();
+  await page.waitForFunction(() => document.querySelector('.web .now').id === 'percent');
+  await page.goBack();
+  await page.waitForFunction((to) => document.querySelector('.web .now').id === to, OPEN[0].id);
+  ok('はじめの単元が見える', [hash(page), await page.evaluate(seen, '.web .now')], ['', true]);
+});
 
 scene('地図の全部の単元を開く', { fonts: true, still: true, viewport: { width: 320, height: 568 } }, async (page, ok, open) => {
   await open('themes/');
@@ -97,7 +121,9 @@ scene('設定', {}, async (page, ok, open) => {
   ok('はじめの値', await page.locator('.settings [aria-pressed=true]').allInnerTexts(), ['決めない', '5 問', '端末に合わせる']);
 
   // 学年
-  const grade = await page.evaluate((id) => id, { e1: '小1', e2: '小2', e3: '小3', e4: '小4', e5: '小5', e6: '小6', j1: '中1', j2: '中2', j3: '中3', m1: '数I', ma: '数A', m2: '数II', mb: '数B', m3: '数III', mc: '数C' }[last.grade]);
+  const short = { e1: '小1', e2: '小2', e3: '小3', e4: '小4', e5: '小5', e6: '小6', j1: '中1', j2: '中2', j3: '中3', m1: '数I', ma: '数A', m2: '数II', mb: '数B', m3: '数III', mc: '数C' };
+  const grade = short[last.grade];
+  ok('開ける単元のある学年だけを選べる', await page.locator('.grades button').allInnerTexts(), ['決めない', ...Object.keys(short).filter((id) => OPEN.some((u) => u.grade === id)).map((id) => short[id])]);
   await press('学年', grade);
   ok('学年を選ぶ', [(await said()).endsWith('から開きます。'), (await saved(page)).grade], [true, last.grade]);
   await press('1 回の問題数', '10 問');
@@ -139,19 +165,29 @@ scene('記録の書き出しと読み込み', {}, async (page, ok, open) => {
   const about = () => page.locator('.settings section').last().locator('p').innerText();
   ok('はじめは、記録が無い', [(await about()).startsWith('まだ記録がありません'), await page.getByRole('button', { name: '記録を消す' }).isDisabled()], [true, true]);
 
-  // 壊れたファイル、ほかのファイルは読まない
-  for (const [name, body] of [['broken.json', '{'], ['other.json', '[1, 2]'], ['none.json', 'null']]) {
-    await file.setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(body) });
-    await page.locator('.toast', { hasText: '読み込めませんでした' }).waitFor();
-    ok(`${name} では、記録が変わらない`, await page.evaluate(() => localStorage.getItem('bonacci.v1')), null);
-  }
-  await file.setInputFiles({ name: 'mine.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ grade: 'e5', count: 20, theme: 'dark', units: { ...units, '<img>': { best: 1, n: 1, at: '2026-01-01' }, bad: { best: 900, n: 1, at: '2026-01-01' } } })) });
-  await page.locator('.toast', { hasText: '2 単元の記録を読み込みました' }).waitFor();
+  const give = (name, data) => file.setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(typeof data === 'string' ? data : JSON.stringify(data)) });
+  /** 壊れたファイルと、ほかのアプリのファイルは読まない */
+  const refuse = async (kept) => {
+    for (const [name, data] of [['broken.json', '{'], ['list.json', [1, 2]], ['none.json', 'null'], ['other.json', { units: ['kg', 'cm'], theme: 'light' }]]) {
+      await give(name, data);
+      await page.locator('.toast', { hasText: '読み込めませんでした' }).waitFor();
+      ok(`${name} では、記録が変わらない`, await saved(page), kept);
+      await page.getByRole('button', { name: '書き出す' }).click(); // 知らせの文を替えておく
+    }
+  };
+  await refuse(null);
+  await give('mine.json', { app: 'bonacci', grade: 'e5', count: 20, theme: 'dark', units: { ...units, '<img>': { best: 1, n: 1, at: '2026-01-01' }, bad: { best: 900, n: 1, at: '2026-01-01' } } });
+  await page.locator('.toast', { hasText: '2 単元の記録を読み込み' }).waitFor();
   ok('使える記録だけを読む', await saved(page), { grade: 'e5', count: 20, theme: 'dark', units });
+  // 記録があるときに読んでも、消えない
+  await refuse({ grade: 'e5', count: 20, theme: 'dark', units });
+  await give('old.json', { app: 'bonacci', grade: 'e1', count: 10, theme: 'light', units: { [last.id]: { best: 20, n: 1, at: '2026-12-01' } } });
+  await page.locator('.toast', { hasText: '1 単元の記録を読み込み' }).waitFor();
+  ok('古い控えを読んでも、良いほうが残り、設定は変わらない', await saved(page), { grade: 'e5', count: 20, theme: 'dark', units });
   ok('数が出る', (await about()).startsWith('解いた単元は 2、そのうち「できた」(正解が 80% から上) は 1 です。'));
 
   const [got] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: '書き出す' }).click()]);
-  ok('書き出したファイル', [/^bonacci-\d{4}-\d\d-\d\d\.json$/.test(got.suggestedFilename()), JSON.parse(await readFile(await got.path(), 'utf-8'))], [true, { grade: 'e5', count: 20, theme: 'dark', units }]);
+  ok('書き出したファイル', [/^bonacci-\d{4}-\d\d-\d\d\.json$/.test(got.suggestedFilename()), JSON.parse(await readFile(await got.path(), 'utf-8'))], [true, { app: 'bonacci', grade: 'e5', count: 20, theme: 'dark', units }]);
 
   // 地図と一覧に「できた」が付く
   await open('themes/');
@@ -162,12 +198,25 @@ scene('記録の書き出しと読み込み', {}, async (page, ok, open) => {
 
   // 消すときは、確かめてから
   await open('settings/');
-  await page.getByRole('button', { name: '記録を消す' }).click();
-  await page.getByRole('button', { name: 'やめる' }).click();
+  await page.getByRole('button', { name: '記録を消す' }).focus();
+  await page.keyboard.press('Enter');
+  ok('キーボードの位置は、「やめる」にある', await page.evaluate(() => document.activeElement.textContent), 'やめる');
+  await page.keyboard.press('Enter');
   ok('やめれば、残る', (await saved(page)).units, units);
   await page.getByRole('button', { name: '記録を消す' }).click();
   await page.getByRole('button', { name: '2 単元の記録を消す' }).click();
   ok('消える。設定は残る', [await page.locator('.toast').innerText(), await saved(page)], ['記録を消しました。', { grade: 'e5', count: 20, theme: 'dark', units: {} }]);
+});
+
+scene('前の画面がそのまま出たとき', {}, async (page, ok, open) => {
+  await open('practice/');
+  // 「戻る」で、画面を残したまま戻ると、ブラウザーはこの知らせだけを送る。検査のブラウザーは、画面を残さない設定で動くので、知らせをまねる
+  await page.evaluate((id) => {
+    localStorage.setItem('bonacci.v1', JSON.stringify({ theme: 'dark', units: { [id]: { best: 100, n: 1, at: '2026-12-30' } } }));
+    dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  }, OPEN[0].id);
+  await page.locator(`.next-unit a[href*="/${OPEN[1].id}/"]`).first().waitFor();
+  ok('「できた」の印と、色が付く', [await page.locator('.grade [data-done]').evaluateAll((all) => all.map((e) => e.dataset.unit)), await page.evaluate(() => document.documentElement.dataset.theme)], [[OPEN[0].id], 'dark']);
 });
 
 scene('記録を残せないブラウザー', {}, async (page, ok, open) => {
