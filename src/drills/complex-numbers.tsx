@@ -45,7 +45,7 @@ export default [
       const [know, ans] = r.shuffle(both);
       const [w, h, cut, rest] = [2 * q, 2 * p, 0.36 * p, p + q - know - ans]; // 残る 1 つの解は、長すぎて切り取れない
       const v = 4 * know * (p - know) * (q - know);
-      return num(`たて ${h} cm、横 ${w} cm の紙の四すみから、1 辺 $x$ cm の正方形を切り取ります。残りを折って、ふたの無い箱を作ります。$x = ${know}$ のとき、容積は ${v} cm³ です。同じ容積になる、もう 1 つの $x$ は？`, ans, `容積の式 $x(${h} − 2x)(${w} − 2x) = ${v}$ を整理すると、$${expr([1, -(p + q), p * q, -v / 4])} = 0$ です。$x = ${know}$ が解なので、$(x − ${know})(${expr([1, -(ans + rest), ans * rest])}) = 0$ となります。残る解は ${ans} と ${rest} ですが、$2x < ${h}$ なので、$x = ${ans}$ です。`, {
+      return num(`たて ${h} cm、横 ${w} cm の紙の四すみから、1 辺 $x$ cm の正方形を切り取ります。残りを折って、ふたの無い箱を作ります。$x = ${know}$ のとき、容積は ${v} cm³ です。同じ容積になる、もう 1 つの $x$ は？`, ans, `容積の式は $x(${h} − 2x)(${w} − 2x) = ${v}$ です。整理すると、$${expr([1, -(p + q), p * q, -v / 4])} = 0$ になります。$x = ${know}$ が解なので、$(x − ${know})(${expr([1, -(ans + rest), ans * rest])}) = 0$ となります。残る解は ${ans} と ${rest} ですが、$2x < ${h}$ なので、$x = ${ans}$ です。`, {
         fig: <Geo box={[-0.2 * w, -0.1 * h, w, 1.12 * h]} max={230} label={`たて ${h} cm、横 ${w} cm の長方形の紙。四すみに、切り取る 1 辺 x cm の正方形があり、その内がわに、折り目の点線がある`} items={[
           poly([[0, 0], [w, 0], [w, h], [0, h]], { fill: 'blue', c: 'blue' }),
           seg([cut, 0], [cut, h], { c: 'soft', dash: true }), seg([w - cut, 0], [w - cut, h], { c: 'soft', dash: true }), seg([0, cut], [w, cut], { c: 'soft', dash: true }), seg([0, h - cut], [w, h - cut], { c: 'soft', dash: true }),
