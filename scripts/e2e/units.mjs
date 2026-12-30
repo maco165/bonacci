@@ -235,8 +235,8 @@ for (const [what, at] of [['棒', drawn], ['点', dotted]]) {
   });
 }
 
-// 前に字の無い 2 つ目の欄は、いちばん名前を付けにくい
-const worded = find((q) => q.parts?.length > 1 && !q.parts[1][0]) ?? find((q) => q.parts?.length > 1);
+// 「□ x + □」の 2 つ目のように、自分の前にも後ろにも字の無い欄は、いちばん名前を付けにくい
+const worded = find((q) => q.parts?.slice(1).some((words) => !words.join(''))) ?? find((q) => q.parts?.length > 1);
 if (worded) {
   scene('欄の名前', {}, async (page, ok, open) => {
     await reach(page, open, worded);
