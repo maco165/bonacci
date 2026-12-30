@@ -176,8 +176,8 @@ if (joined) {
   scene('折れ線の点を合わせると、線がつながる', { still: true }, async (page, ok, open) => {
     const q = await reach(page, open, joined);
     await solve(page, q);
-    // 青い線は打った点、赤い線は答え。合っていれば、同じ形になる
-    const lines = await page.locator('.pad svg > path[fill=none][stroke-width="2.6"]').evaluateAll((els) => els.map((e) => e.getAttribute('d')));
+    // 青い線は打った点、赤い線は答え。合っていれば、同じ形になる。斜めの線 (L) は、この 2 本だけ
+    const lines = await page.locator('.pad svg > path[d*=L]').evaluateAll((els) => els.map((e) => e.getAttribute('d')));
     ok('正解で、2 本の線が重なる', [await page.locator('.res b').innerText(), lines.length, lines[0] === lines[1], lines[0].split('L').length], ['正解です', 2, true, q.ans.length]);
   });
 }
