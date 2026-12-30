@@ -1,5 +1,5 @@
 import { Plane, type P2 } from '../lib/charts';
-import { frac, gcd, look, n, num, plot, term, type Drill } from '../lib/drill';
+import { expr, frac, gcd, look, n, num, pick, plot, term, type Drill } from '../lib/drill';
 import { fr } from '../lib/math';
 
 const view = { x: [-5, 5] as P2, y: [-5, 5] as P2 };
@@ -28,8 +28,18 @@ export default [
     const xs = [0, 1, 4].map((v) => way * (v - a));
     return plot(`$y = ${s < 0 ? '−' : ''}√{${way > 0 ? `x${term(a)}` : a ? `${n(a)} − x` : '−x'}}${term(b)}$ のグラフが通る点を、3 つ打ってください。`, { ...view, need: 3, on: (x, y) => inside(x) >= 0 && Math.abs(f(x) - y) < 1e-9, show: [way > 0 ? { f, from: -a } : { f, to: a }] }, `根号の中が 0、1、4 になる $x$ を選ぶと、$y$ も整数になります。$x$ が ${xs.map(n).join('、')} のとき、$y$ は ${xs.map((x) => n(f(x))).join('、')} です。`);
   },
-  // 逆関数と合成関数を、グラフから読む
+  // 逆関数と合成関数を、グラフから読む。3 回に 1 回は、式を求める
   (r) => {
+    const [want, p, q] = [r.pick(['inverse', 'compose', 'read', 'read', 'read', 'read']), r.int(2, 5), r.signed(4)];
+    if (want === 'inverse') {
+      const [f, back] = [expr([p, p * q]), (v: number) => `$${fr('x', p)}${term(v)}$`];
+      return pick(`$f(x) = ${f}$ の逆関数 $f^{−1}(x)$ の式は？`, [back(-q), back(q), `$${fr(1, f)}$`, `$${expr([-p, -p * q])}$`], `$y = ${f}$ を $x$ について解くと、$x = ${fr('y', p)}${term(-q)}$ です。$x$ と $y$ を入れかえて、逆関数の式は ${back(-q)}`);
+    }
+    if (want === 'compose') {
+      const [f, first] = [expr([p, q]), r.pick([true, false])];
+      const [square, plain] = [`$${expr([p * p, 2 * p * q, q * q])}$`, `$${expr([p, 0, q])}$`]; // g(f(x)) と f(g(x))
+      return pick(`$f(x) = ${f}$, $g(x) = x^2$ のとき、$${first ? 'g(f(x))' : 'f(g(x))'}$ の式は？`, [...(first ? [square, plain] : [plain, square]), `$${expr([p, q, 0, 0])}$`, `$${expr([1, p, q])}$`], first ? `内側の $f(x)$ を、先に計算します。$g(${f}) = (${f})^2$ なので、展開して ${square}` : `内側の $g(x)$ を、先に計算します。$f(x^2) = ${p} × x^2${term(q)}$ なので、${plain}`);
+    }
     const [rule, xs, shifts] = r.pick(RISING);
     const c = r.pick(shifts);
     const f = (x: number) => rule(x, c);

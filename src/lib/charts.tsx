@@ -374,6 +374,8 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
   const crossed = (side: 1 | -1, below: 1 | -1) => lines.some((pts) => pts.some(([a, b]) => { const [dx, dy] = [(X(a) - X(0)) * side, (Y(b) - Y(0)) * below]; return dx > 3 && dx < size + 5 && dy > 2 && dy < size + 4; }));
   const right = crossed(-1, 1) && !crossed(1, 1);
   const up = crossed(-1, 1) && crossed(1, 1) && !crossed(-1, -1) && ys.every(([v]) => v < 0 || Y(0) - Y(v) > size + 8);
+  // x 軸の −1 が、左下の O とくっついて −10 に見えるときは、−1 の字を書かない
+  const stuck = (v: number, s: string) => v < 0 && x[0] <= 0 && y[0] <= 0 && !right && !up && X(0) - X(v) < (plain(s).length * size * 0.62) / 2 + size * 1.500;
   return (
     <Svg w={W} h={H} label={g.label}>
       {gx > 0 && range(Math.ceil(x[0] / gx) * gx, x[1], gx).map((v) => <path key={v} d={`M${X(v)} ${Y(y[0])}V${Y(y[1])}`} stroke={C.line} stroke-width="0.900" />)}
@@ -414,7 +416,7 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
         );
       })}
       {/* 軸の字は、曲線が横切っても読めるように、曲線より上に描く */}
-      {xs.map(([v, s]) => <Tx key={v} x={X(v)} y={Y(oy) + size + 3} s={s} size={size} halo />)}
+      {xs.map(([v, s]) => !stuck(v, s) && <Tx key={v} x={X(v)} y={Y(oy) + size + 3} s={s} size={size} halo />)}
       {ys.map(([v, s]) => <Tx key={v} x={X(ox) - 6} y={Y(v) + 4.500} s={s} at="end" size={size} halo />)}
       {x[0] <= 0 && y[0] <= 0 && <Tx x={X(0) + (right ? 5 : -5)} y={Y(0) + (up ? -5 : size + 1)} s={g.zero ? '0' : '$O$'} at={right ? 'start' : 'end'} size={size} halo />}
       <Tx x={X(x[1]) + 6} y={Y(oy) - 8} s={names[0]} at="end" size={size + 1} halo /><Tx x={X(ox) + 7} y={Y(y[1]) + 1} s={names[1]} at="start" size={size + 1} halo />

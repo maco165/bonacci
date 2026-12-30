@@ -35,8 +35,14 @@ export default [
     const v = dot(a, b);
     return num('図の、ベクトル $~a$ と $~b$ の内積 $~a·~b$ の値は？ 1 目もりは 1 です。', v, `図から、$~a = ${vec(...a)}$, $~b = ${vec(...b)}$ です。x 成分どうし、y 成分どうしを掛けて足します。$${dots(a, b)} = ${n(v)}$`, { neg: true, fig: <Plane {...Arrows({ a, b })} /> });
   },
-  // 長さと、間の角
+  // 長さと、間の角。3 回に 1 回は、内積の計算の決まりを使う
   (r) => {
+    if (r.pick([true, false, false])) {
+      const [a, b, k, s] = [r.int(2, 5), r.int(2, 5), r.pick([1, 1, 2]), r.pick([1, -1])];
+      const v = r.signed(a * b - 1);
+      const [both, ans] = [`~a ${s > 0 ? '+' : '−'} ${co(k)}~b`, a * a + 2 * s * k * v + k * k * b * b];
+      return num(`$¦~a¦ = ${a}$, $¦~b¦ = ${b}$, $~a·~b = ${n(v)}$ のとき、$¦${both}¦^2$ の値は？`, ans, `大きさの 2 乗は、同じベクトルどうしの内積です。文字の式のように展開できて、$¦~a¦^2${term(2 * s * k, '~a·~b')}${term(k * k, '¦~b¦^2')}$ になります。値を入れて、$${a * a}${term(2 * s * k * v)} + ${k * k * b * b} = ${ans}$ です。`);
+    }
     if (r.pick([true, false])) {
       const [a, b, deg] = [r.int(2, 6), r.int(2, 6), r.pick([60, 60, 120, 120, 180, 90])];
       const cos = { 60: 0.5, 90: 0, 120: -0.5, 180: -1 }[deg]!;

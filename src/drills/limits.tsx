@@ -23,8 +23,8 @@ export default [
       const all = range(1, 8).map((k): P2 => [k, v ** k]);
       return <Plane small x={[0, 8.6]} y={[-2, 2]} h={130} xt={[[4, '4'], [8, '8']]} yt={[[1, '1'], [-1, '−1']]} names={['$n$', '$r^n$']} points={all.filter((p) => Math.abs(p[1]) <= 2).map((at) => ({ at, c: 'blue' }))} label={`$n = 1, 2, 3, 4$ の点の高さが、${all.slice(0, 4).map((p) => n(round(p[1]))).join('、')} のグラフ`} />;
     };
-    const why = right > 1 ? '1 より大きいので、$r^n$ は限りなく大きくなります。収束しません。'
-      : right < -1 ? '−1 より小さいので、$r^n$ は正と負を交互にとり、0 から離れていきます。収束しません。'
+    const why = right > 1 ? '1 より大きいので、$r^n$ は限りなく大きくなります。収束しないことを、発散といいます。'
+      : right < -1 ? '−1 より小さいので、$r^n$ は正と負を交互にとり、0 から離れていきます。収束しないことを、発散といいます。'
       : `−1 と 1 の間にあるので、$r^n$ は 0 に近づきます。${right > 0 ? '$r$ が正なので、値はいつも正です。' : '$r$ が負なので、正と負を交互にとります。'}`;
     return look(`$r = ${n(right)}$ のとき、$n$ と $r^n$ の関係を点で表したグラフは？`, [right, ...[s, -s, big, -big].filter((v) => v !== right)].map(draw), `$r$ が ${why}`);
   },
@@ -41,10 +41,10 @@ export default [
     const kind = r.pick(['over', 'shift', 'times']);
     const k = r.int(2, 5);
     const between = (a: string, b: string, or = '<') => `$${a} ${or} x ${or} ${b}$`;
-    if (kind === 'over') return pick(`無限等比級数 $1 + ${fr('x', k)} + ${fr('x^2', k * k)} + …$ が収束する、$x$ の範囲は？`, [between(n(-k), n(k)), between(n(-k), n(k), '≤'), between('0', n(k)), `$x < ${n(-k)}$, $x > ${k}$`], `公比は $${fr('x', k)}$ です。収束するのは公比が −1 より大きく 1 より小さいときなので、$−1 < ${fr('x', k)} < 1$ から ${between(n(-k), n(k))}`);
-    if (kind === 'shift') return pick(`無限等比級数 $1 + (x − ${k}) + (x − ${k})^2 + …$ が収束する、$x$ の範囲は？`, [between(n(k - 1), n(k + 1)), between(n(k - 1), n(k + 1), '≤'), between('−1', '1'), `$x < ${k - 1}$, $x > ${k + 1}$`], `公比は $x − ${k}$ です。収束するのは公比が −1 より大きく 1 より小さいときなので、$−1 < x − ${k} < 1$ から ${between(n(k - 1), n(k + 1))}`);
+    if (kind === 'over') return pick(`無限等比級数 $1 + ${fr('x', k)} + ${fr('x^2', k * k)} + …$ が収束する、$x$ の範囲は？`, [between(n(-k), n(k)), between(n(-k), n(k), '≤'), between('0', n(k)), `$x < ${n(-k)}$, $x > ${k}$`], `公比は $${fr('x', k)}$ です。収束するのは、公比が −1 より大きく 1 より小さいときです (ほかは発散します)。$−1 < ${fr('x', k)} < 1$ から ${between(n(-k), n(k))}`);
+    if (kind === 'shift') return pick(`無限等比級数 $1 + (x − ${k}) + (x − ${k})^2 + …$ が収束する、$x$ の範囲は？`, [between(n(k - 1), n(k + 1)), between(n(k - 1), n(k + 1), '≤'), between('−1', '1'), `$x < ${k - 1}$, $x > ${k + 1}$`], `公比は $x − ${k}$ です。収束するのは、公比が −1 より大きく 1 より小さいときです (ほかは発散します)。$−1 < x − ${k} < 1$ から ${between(n(k - 1), n(k + 1))}`);
     const one = fr(1, k);
-    return pick(`無限等比級数 $1 + ${k}x + ${k * k}x^2 + …$ が収束する、$x$ の範囲は？`, [between(`−${one}`, one), between(`−${one}`, one, '≤'), between(n(-k), n(k)), between('−1', '1')], `公比は $${k}x$ です。収束するのは公比が −1 より大きく 1 より小さいときなので、$−1 < ${k}x < 1$ から ${between(`−${one}`, one)}`);
+    return pick(`無限等比級数 $1 + ${k}x + ${k * k}x^2 + …$ が収束する、$x$ の範囲は？`, [between(`−${one}`, one), between(`−${one}`, one, '≤'), between(n(-k), n(k)), between('−1', '1')], `公比は $${k}x$ です。収束するのは、公比が −1 より大きく 1 より小さいときです (ほかは発散します)。$−1 < ${k}x < 1$ から ${between(`−${one}`, one)}`);
   },
   // 循環小数を分数に直す
   (r) => {

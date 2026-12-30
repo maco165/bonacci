@@ -34,11 +34,11 @@ export default [
     if (r.pick([true, false])) {
       // y = (x − m)³ − 3(x − m) + k は、x = m − 1 で極大、x = m + 1 で極小
       const [m, k] = [r.int(-1, 1), r.int(-1, 1)];
-      const draw = (f: (u: number) => number, at: number, label: string) => <Plane small x={[-4, 4]} y={[-4.4, 4.4]} num={0} xt={[[-2, '−2'], [2, '2']]} yt={[[-2, '−2'], [2, '2']]} curves={[{ f: (x) => f(x - at) + k, c: 'blue' }]} label={label} />;
+      const draw = (f: (u: number) => number, at: number, label: string) => <Plane small x={[-4, 4]} y={[-4.4, 4.4]} num={0} curves={[{ f: (x) => f(x - at) + k, c: 'blue' }]} label={label} />;
       const [up, side] = [(u: number) => u ** 3 - 3 * u, m ? -m : r.pick([-1, 1])];
       const peaks = (hill: number, dip: number) => `x = ${n(hill)} で高さ ${n(k + 2)} の山、x = ${n(dip)} で高さ ${n(k - 2)} の谷になる曲線`;
       const zeros = m ? `3x(x ${m > 0 ? '−' : '+'} 2)` : '3(x + 1)(x − 1)';
-      return look(`$y = ${expr([1, -3 * m, 3 * m * m - 3, 3 * m - m ** 3 + k])}$ のグラフは？`, [
+      return look(`$y = ${expr([1, -3 * m, 3 * m * m - 3, 3 * m - m ** 3 + k])}$ のグラフは？ 1 目もりは 1 です。`, [
         draw(up, m, peaks(m - 1, m + 1)),
         draw((u) => -up(u), m, peaks(m + 1, m - 1)),
         draw(up, side, peaks(side - 1, side + 1)),
