@@ -95,7 +95,7 @@ const Bees = () => (
 export function ZeroTheme() {
   return (
     <>
-      <Board title="空いた場所に、|0 を書く" lead="0 は、何のためにあるのでしょう。石を置く板で、羊を数えます。羊を 1 匹ずつ通して、石の動きを見てください。" />
+      <Board title="空いた場所に、|0 を書く" lead="0 は、何のためにあるのでしょう。羊を 1 匹ずつ通して、石で数える板の動きを見てください。" />
 
       <section class="band" id="place">
         <div class="in two">

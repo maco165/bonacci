@@ -81,8 +81,8 @@ export const ERAS: Era[] = [
     label: '7 ひく 7 は 0、7 たす 0 は 7、7 ひく 0 は 7、7 かける 0 は 0、という 4 つの式',
     Fig: () => (
       <svg viewBox="0 0 300 120" aria-hidden="true">
-        <g class="num" fill="currentColor" font-size="30">
-          {['7 − 7 = 0', '7 + 0 = 7', '7 − 0 = 7', '7 × 0 = 0'].map((s, i) => <text key={s} x={10 + (i % 2) * 154} y={42 + Math.floor(i / 2) * 54}>{s}</text>)}
+        <g class="num" fill="currentColor" font-size="26">
+          {['7 − 7 = 0', '7 + 0 = 7', '7 − 0 = 7', '7 × 0 = 0'].map((s, i) => <text key={s} x={10 + (i % 2) * 150} y={42 + Math.floor(i / 2) * 54}>{s}</text>)}
         </g>
       </svg>
     ),

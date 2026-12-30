@@ -113,7 +113,8 @@ describe('サイト全体', () => {
     }
   });
   it('読み物の文の中のリンクから、テーマのページへ行ける', () => {
-    for (const path of ['readings/zero-place/', 'readings/by-zero/']) expect(/<main[\s\S]*<\/main>/.exec(html[path])![0], path).toContain('<a href="../../themes/zero/">0 と位取り</a>');
+    // 数と単位の間は、折らない空白にしてある
+    for (const path of ['readings/zero-place/', 'readings/by-zero/']) expect(/<main[\s\S]*<\/main>/.exec(html[path])![0].replaceAll('\u00a0', ' '), path).toContain('<a href="../../themes/zero/">0 と位取り</a>');
   });
   it('「6 問を解く」を押すと、6 問のページが開く', () => {
     const wrong = Object.entries(html).flatMap(([path, doc]) => [...doc.matchAll(/<a [^>]*?href="([^"]+)"[^>]*>(\d+) 問を解く<\/a>/g)].map(([, href, n]) => ({ path, n, to: new URL(href, SITE.origin + SITE.base + path).pathname.slice(SITE.base.length) })))
