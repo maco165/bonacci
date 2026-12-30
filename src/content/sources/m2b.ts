@@ -10,4 +10,6 @@ export default {
   m2bBombelli: { title: 'Rafael Bombelli', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Bombelli/' },
   m2bDescartes: { title: 'René Descartes', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Descartes/' },
   m2bGeometry: { title: "Descartes' Mathematics", by: 'Stanford Encyclopedia of Philosophy', url: 'https://plato.stanford.edu/entries/descartes-mathematics/' },
+  m2bGauss: { title: 'Carl Friedrich Gauss', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/' },
+  m2bReckoning: { title: "Gauss's Algorithm", by: 'John H. Lienhard、ヒューストン大学', url: 'https://engines.egr.uh.edu/episode/2087' },
 } as const;
