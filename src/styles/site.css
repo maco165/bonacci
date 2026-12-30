@@ -1,5 +1,5 @@
-/* 色は写本の青と赤、骨の色。練習は紫。平らな色の帯で場面を分ける。角は 6px、小さい印とます目は 4px。影は使わない */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#11131f);--ink:light-dark(#14172b,#eef0fb);--soft:light-dark(#4b5070,#b3b8d6);--line:light-dark(#d5d8e6,#343a58);--card:light-dark(#fff,#1a1e31);--blue:#2340b8;--blue2:light-dark(#2340b8,#9db0ff);--red:#c92d14;--red2:light-dark(#c92d14,#ff8b75);--purple:#6b2d90;--bone:#f3ead4;--side:max(5vw,16px);--menu:58px;--face:var(--bg);--c1:light-dark(#2340b8,#6d86f5);--c2:light-dark(#c92d14,#ea5b41);--c3:light-dark(#067a5a,#1fa57c);--c4:light-dark(#966300,#c98f1d);--on:light-dark(#fff,#11131f);--c5:light-dark(#8d5bb0,#a77fd0)}
+/* 色は写本の青と赤、骨の色。練習は紺。平らな色の帯で場面を分ける。角は 6px、小さい印とます目は 4px。影は使わない */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11131f);--ink:light-dark(#14172b,#eef0fb);--soft:light-dark(#4b5070,#b3b8d6);--line:light-dark(#d5d8e6,#343a58);--card:light-dark(#fff,#1a1e31);--blue:#2340b8;--blue2:light-dark(#2340b8,#9db0ff);--red:#c92d14;--red2:light-dark(#c92d14,#ff8b75);--navy:light-dark(#1d2650,#252e55);--bone:#f3ead4;--side:max(5vw,16px);--menu:58px;--face:var(--bg);--c1:light-dark(#2340b8,#6d86f5);--c2:light-dark(#c92d14,#ea5b41);--c3:light-dark(#067a5a,#1fa57c);--c4:light-dark(#966300,#c98f1d);--on:light-dark(#fff,#11131f);--c5:light-dark(#8d5bb0,#a77fd0)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -149,12 +149,12 @@ figcaption{color:var(--soft);font-size:14px;margin-top:6px}
 .era .fig{align-self:center}
 @media(max-width:760px){.era{grid-template-columns:minmax(0,1fr)}}
 
-.quiz{background:var(--purple);color:#fff}
+.quiz{background:var(--navy);color:#fff}
 .quiz a{color:#fff}
 .quiz .main{color:#14172b}
 .tabs{display:flex;gap:6px}
 .tabs a{flex:0 1 150px;display:grid;place-items:center;min-height:46px;border:2px solid #fff;border-radius:6px;font-weight:700;line-height:1.3;text-align:center;text-decoration:none}
-.tabs a[aria-current]{background:#fff;color:var(--purple)}
+.tabs a[aria-current]{background:#fff;color:var(--navy)}
 .q,.flash{background:var(--card);color:var(--ink);border-radius:6px;margin-top:22px;max-width:760px}
 .title .q,.title .flash{margin-top:4px}
 .q{padding:clamp(18px,3vw,34px)}
