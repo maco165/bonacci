@@ -32,7 +32,11 @@ const targets = (q) => {
 /** 正しい答えを、画面から入れる */
 async function solve(page, q) {
   if (q.t === 'pick') return page.locator('.opts button').nth(q.ans).click();
-  if (q.t === 'look') return page.locator('.looks button').nth(q.ans).click();
+  if (q.t === 'look') {
+    // 図の説明が、ボタンの名前として読み上げられる
+    const label = await page.locator('.looks button').nth(q.ans).locator('svg').first().getAttribute('aria-label');
+    return page.getByRole('button', { name: `${'①②③④⑤⑥'[q.ans]} ${label}`, exact: true }).click();
+  }
   if (q.t === 'plot') for (const p of targets(q)) await tap(page, q, p);
   else if (q.t === 'rods') {
     for (const [i, v] of q.ans.entries()) {
@@ -75,7 +79,7 @@ async function roam(sets) {
         for (const el of document.querySelectorAll('.q input')) el.value = '7';
         const pad = $('.q .pad[role=application]');
         if (pad) {
-          for (const [x, y] of [[0.3, 0.35], [0.45, 0.6], [0.6, 0.4], [0.7, 0.7]]) {
+          for (const [x, y] of [[0.3, 0.35], [0.45, 0.6], [0.6, 0.4], [0.7, 0.7], [0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.5]]) { // 点を 6 つ打つ問題もある
             const box = pad.querySelector('svg').getBoundingClientRect();
             pad.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: box.x + box.width * x, clientY: box.y + box.height * y }));
             await new Promise((done) => setTimeout(done));
@@ -138,7 +142,8 @@ for (const { id } of OPEN) {
       await asked(page);
     }
     ok('終わり', await page.locator('.q h2').innerText(), '5 問中 5 問、正解でした');
-    ok('記録が残る', await page.evaluate((unit) => { const { best, n } = JSON.parse(localStorage.getItem('bonacci.v1')).units[unit]; return [best, n]; }, id), [100, 1]);
+    // 残った記録の中身は「設定」と「記録」の場面で見る。ここは、並べて走る場面が同じ記録に書くので、見ない
+    ok('「できた」の印が付く', (await page.locator('.q .sub').innerText()).endsWith('の印を付けました。'));
     await page.evaluate(() => document.fonts.ready.then(() => 0));
     ok('ちがう数でも、図が切れず、文字が重ならない', await page.evaluate(roam, 4), []);
   });
@@ -165,6 +170,20 @@ if (drawn) {
     await page.keyboard.press('Tab');
     await page.getByRole('button', { name: '答える', exact: true }).click();
     ok('ほかの棒が 0 のままなら、まちがい', (await page.locator('.res b').innerText()).startsWith('答えは'));
+  });
+}
+
+const joined = OPEN.flatMap(({ id }) => { const at = setOf(id).findIndex((q) => q.line); return at < 0 ? [] : [{ id, at }]; })[0];
+if (joined) {
+  scene('折れ線の点を合わせると、線がつながる', { still: true }, async (page, ok, open) => {
+    await open(`practice/${joined.id}/`);
+    const set = setOf(joined.id);
+    for (let i = 0; i < joined.at; i++) { await solve(page, set[i]); await page.locator('.go-next').click(); await asked(page); }
+    const q = set[joined.at];
+    await solve(page, q);
+    // 青い線は打った点、赤い線は答え。合っていれば、同じ形になる
+    const lines = await page.locator('.pad svg > path[fill=none][stroke-width="2.6"]').evaluateAll((els) => els.map((e) => e.getAttribute('d')));
+    ok('正解で、2 本の線が重なる', [await page.locator('.res b').innerText(), lines.length, lines[0] === lines[1], lines[0].split('L').length], ['正解です', 2, true, q.ans.length]);
   });
 }
 

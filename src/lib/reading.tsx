@@ -2,6 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { Steps } from './shapes';
 import { T } from './math';
+import { phrase } from './phrase';
 
 export type Block = string | { h: string } | { fig: ComponentChildren; cap?: string } | { list: string[] } | { steps: [string, string?][] };
 export type Doc = {
@@ -22,7 +23,7 @@ export const Blocks = ({ body }: { body: Block[] }) => (
   <>
     {body.map((b, i) => {
       if (typeof b === 'string') return <p key={i}><T s={b} /></p>;
-      if ('h' in b) return <h2 key={i}><T s={b.h} /></h2>;
+      if ('h' in b) return <h2 key={i}><T s={phrase(b.h)} /></h2>;
       if ('list' in b) return <ul key={i}>{b.list.map((s, k) => <li key={k}><T s={s} /></li>)}</ul>;
       if ('steps' in b) return <Steps key={i} rows={b.steps} />;
       return <figure key={i} class="fig">{b.fig}{b.cap && <figcaption><T s={b.cap} /></figcaption>}</figure>;

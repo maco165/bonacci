@@ -41,17 +41,21 @@ export const faint = () => {
   return [...bad];
 };
 
-/** 線や形が、図の枠 (svg の実際の大きさ) の外に出ている図。枠の外も見せる図 (overflow: visible) では、まわりの余白に収まる 8px まで許す。羊の場面は、わざと外まで描くので除く */
-export const cut = (root = document) => [...root.querySelectorAll('svg:not(.defs, .scene svg)')].flatMap((svg) => {
-  const box = svg.getBoundingClientRect();
-  const room = getComputedStyle(svg).overflow === 'visible' ? 8 : 1;
-  const out = [...svg.querySelectorAll('path, circle, ellipse, rect, line, use, text')].filter((e) => e.checkVisibility()).map((e) => {
-    const r = e.getBoundingClientRect();
-    const tall = e.tagName === 'text' ? 0 : 1; // 文字の枠は、見える字より上下に大きい
-    return [Math.round(Math.max(box.left - r.left, r.right - box.right, (box.top - r.top) * tall, (r.bottom - box.bottom) * tall)), e];
-  }).sort((a, b) => b[0] - a[0])[0];
-  return out && out[0] > room ? [`${(svg.closest('[aria-label]')?.ariaLabel ?? svg.parentElement.className).slice(0, 40)} (${out[1].tagName} ${out[1].textContent.slice(0, 10)} が ${out[0]}px)`] : [];
-});
+/** 線や形が、図の枠 (svg の実際の大きさ) の外に出ている図と、横に切れた表。枠の外も見せる図 (overflow: visible) では、まわりの余白に収まる 8px まで許す。羊の場面は、わざと外まで描くので除く */
+export const cut = (root = document) => [
+  // 表は、幅 390 からは全部の列を見せる。それより狭ければ、横に送って見る
+  ...[...root.querySelectorAll('.tab')].filter((t) => innerWidth >= 390 && t.checkVisibility() && t.scrollWidth > t.clientWidth + 1).map((t) => `表 ${t.innerText.replace(/\s+/g, ' ').slice(0, 30)} (${t.scrollWidth - t.clientWidth}px)`),
+  ...[...root.querySelectorAll('svg:not(.defs, .scene svg)')].flatMap((svg) => {
+    const box = svg.getBoundingClientRect();
+    const room = getComputedStyle(svg).overflow === 'visible' ? 8 : 1;
+    const out = [...svg.querySelectorAll('path, circle, ellipse, rect, line, use, text')].filter((e) => e.checkVisibility()).map((e) => {
+      const r = e.getBoundingClientRect();
+      const tall = e.tagName === 'text' ? 0 : 1; // 文字の枠は、見える字より上下に大きい
+      return [Math.round(Math.max(box.left - r.left, r.right - box.right, (box.top - r.top) * tall, (r.bottom - box.bottom) * tall)), e];
+    }).sort((a, b) => b[0] - a[0])[0];
+    return out && out[0] > room ? [`${(svg.closest('[aria-label]')?.ariaLabel ?? svg.parentElement.className).slice(0, 40)} (${out[1].tagName} ${out[1].textContent.slice(0, 10)} が ${out[0]}px)`] : [];
+  }),
+];
 
 /** ほかの文字と重なっている文字。画面に固定した上の帯とメニュー、文字のふちどりは除く */
 export const piled = (root = document.body) => {
