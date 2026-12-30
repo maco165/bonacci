@@ -19,8 +19,8 @@ const WALKS: [number, string][][] = [
 ];
 
 export default play({
-  switches: [{ key: 'more', name: '橋の数', opts: ['もとの 7 本', '1 本足して 8 本'] }],
-  sliders: [{ key: 'k', name: '渡った橋', min: 0, max: 8, start: 3, unit: '本' }],
+  switches: [{ key: 'more', name: '町の橋', opts: ['もとの 7 本', '1 本足して 8 本'] }],
+  sliders: [{ key: 'k', name: '渡る橋の数', min: 0, max: 8, start: 3, unit: '本' }],
   draw: ({ more, k }) => {
     const done = WALKS[more].slice(0, k);
     const here = done.at(-1)?.[1] ?? 'B';
@@ -34,10 +34,9 @@ export default play({
   },
   say: ({ more, k }) => {
     const all = 7 + more;
-    const done = Math.min(k, WALKS[more].length);
-    if (done === 0) return `B から出発します。${all} 本の橋を、どれも 1 回ずつ渡れるでしょうか。`;
-    if (done === 8) return '8 本を全部、1 回ずつ渡れました。奇数本の橋が集まる陸地は B と C だけで、出発点と終点になっています。';
-    if (done === 6 && !more) return 'C に着きましたが、C の橋は 3 本とも使いました。A と D の間の橋が、渡れないまま残ります。';
-    return `B から ${done} 本渡って、${WALKS[more][done - 1][1]} に着きました。まだ渡っていない橋は、**${all - done} 本** です。`;
+    if (k === 0) return `B から出発します。${all} 本の橋を、どれも 1 回ずつ渡れるでしょうか。`;
+    if (more && k === 8) return '8 本を全部、1 回ずつ渡れました。奇数本の橋が集まる陸地は B と C だけで、出発点と終点になっています。';
+    if (!more && k >= 6) return `${k > 6 ? '7 本目には進めません。' : ''}6 本渡って C に着くと、C の橋は 3 本とも使い終わっています。A と D の間の橋が、渡れないまま残ります。`;
+    return `B から ${k} 本渡って、${WALKS[more][k - 1][1]} に着きました。まだ渡っていない橋は、**${all - k} 本** です。`;
   },
 });
