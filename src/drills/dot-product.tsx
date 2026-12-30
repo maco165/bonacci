@@ -3,7 +3,7 @@ import { co, look, n, num, term, type Drill } from '../lib/drill';
 import { Geo, polar, pt, seg } from '../lib/shapes';
 
 const vec = (...v: number[]) => `(${v.map(n).join(', ')})`;
-/** 掛け算の中の数。負の数はかっこに入れる */
+/** かけ算の中の数。負の数はかっこに入れる */
 const by = (v: number) => (v < 0 ? `(${n(v)})` : n(v));
 /** 成分どうしを掛けて足す式 */
 const dots = (a: number[], b: number[]) => a.map((v, i) => `${i ? ' + ' : ''}${i ? by(v) : n(v)} × ${by(b[i])}`).join('');
