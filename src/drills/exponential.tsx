@@ -9,7 +9,7 @@ const base = (a: number) => (a < 1 ? `(${fr(1, Math.round(1 / a))})` : `${a}`);
 const [HALF, THIRD] = [1 / 2, 1 / 3];
 
 export default [
-  // 累乗根・分数の指数・指数の足し算
+  // 累乗根・分数の指数・指数のたし算
   (r) => {
     const kind = r.int(0, 2);
     if (kind === 0) {
@@ -23,7 +23,7 @@ export default [
     const [a, s, q] = [r.pick([2, 3, 5]), r.int(1, 3), r.pick([2, 3])];
     const p = r.pick(q === 2 ? [-3, -1, 1] : [-2, -1, 1, 2]);
     const both = `${a}^{${pow(s * q - p, q)}} × ${a}^{${pow(p, q)}}`;
-    return num(`$${both}$ の値は？`, a ** s, `掛け算では、指数を足します。$${both} = ${a}^${s} = ${a ** s}$`);
+    return num(`$${both}$ の値は？`, a ** s, `かけ算では、指数を足します。$${both} = ${a}^${s} = ${a ** s}$`);
   },
   // グラフを選ぶ
   (r) => {

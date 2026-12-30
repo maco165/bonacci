@@ -31,7 +31,7 @@ export default [
     const what = c === 1 ? `$(a + b)^${m}$ を展開したとき、$${up('a', m - k)}${up('b', k)}$` : `$(x + ${c})^${m}$ を展開したとき、$${up('x', m - k)}$`;
     return num(`図は、$(a + b)^${m - 1}$ までの係数です。${what} の係数は？`, all, `次の段の数は、すぐ上の、となりどうしの和です。${c === 1 ? `$b$ を ${k} 回選ぶ所は $${left} + ${right} = ${all}$ なので、係数は ${all}` : `2 を ${k} 回選ぶ所は $${left} + ${right} = ${choose(m, k)}$。2 の累乗も掛けて、$${choose(m, k)} × ${up(String(c), k)} = ${all}$`}`, { fig: <Rows last={m - 1} /> });
   },
-  // 多項式の割り算
+  // 多項式のわり算
   (r) => {
     const [q, d, b, c] = [r.int(1, 3), r.signed(3), r.int(1, 6), r.int(1, 9)];
     const by = `x${term(d)}`;
