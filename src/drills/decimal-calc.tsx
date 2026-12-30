@@ -30,14 +30,22 @@ export default [
     while ((a * b) % 10 === 0 || a % 10 === 0) a = r.int(12, 48);
     return num(ask(n(a / k), b), (a * b) / k, `${n(a / k)} は、${1 / k} が ${a} 個です。$${a} × ${b} = ${a * b}$ で、${1 / k} が ${a * b} 個になるので、$${n(a / k)} × ${b} = ${n((a * b) / k)}$`, { unit });
   },
-  // 整数 ÷ 整数で、商が小数になる
+  // 小数 ÷ 整数と、整数 ÷ 整数で商が小数になる計算
   (r) => {
     const [thing, unit] = r.pick([['リボン', 'm'], ['ひも', 'm'], ['ジュース', 'L'], ['米', 'kg']]);
+    const ask = (all: number, people: number) => `${n(all)} ${unit} の${thing}を、${people} 人で等しく分けます。1 人分は何 ${unit}？`;
+    if (r.pick([true, false])) {
+      const people = r.int(3, 8);
+      let one = r.int(4, 29);
+      while ((one * people) % 10 === 0) one = r.int(4, 29);
+      const all = one * people;
+      return num(ask(all / 10, people), one / 10, `${n(all / 10)} は、0.1 が ${all} 個です。$${all} ÷ ${people} = ${one}$ で、0.1 が ${one} 個になるので、$${n(all / 10)} ÷ ${people} = ${n(one / 10)}$`, { unit });
+    }
     const b = r.pick([2, 4, 5, 4]);
     let a = r.int(3, 19);
     while (a % b === 0) a = r.int(3, 19);
     const k = (a * 10) % b ? 100 : 10;
-    return num(`${a} ${unit} の${thing}を、${b} 人で等しく分けます。1 人分は何 ${unit}？`, a / b, `割り切れないときは、小さい位にくずして分け続けます。${a} は、${1 / k} が ${a * k} 個です。$${a * k} ÷ ${b} = ${(a * k) / b}$ なので、$${a} ÷ ${b} = ${n(a / b)}$`, { unit });
+    return num(ask(a, b), a / b, `割り切れないときは、小さい位にくずして分け続けます。${a} は、${1 / k} が ${a * k} 個です。$${a * k} ÷ ${b} = ${(a * k) / b}$ なので、$${a} ÷ ${b} = ${n(a / b)}$`, { unit });
   },
   // 何倍かを、小数で表す
   (r) => {
