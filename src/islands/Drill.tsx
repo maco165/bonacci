@@ -2,7 +2,7 @@ import type { TargetedEvent, VNode } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { asked, prompt, told } from '../lib/ask';
 import { plane, Plane, type P2 } from '../lib/charts';
-import { answer, graphsOf, judge, makeSet, readNumber, RINGS, seedOf, type Drill as Makers, type Got, type Plot, type Q, type Rods } from '../lib/drill';
+import { answer, graphsOf, judge, makeSet, readNumber, RINGS, seedOf, sizeOf, type Drill as Makers, type Got, type Plot, type Q, type Rods } from '../lib/drill';
 import { useHref } from '../lib/link';
 import { plain, spoken, T } from '../lib/math';
 import { addResult, load, PASS, save, stamp, today } from '../lib/store';
@@ -137,6 +137,7 @@ export default function Drill({ unit, name, from, data, read, next }: Props) {
   const [live, setLive] = useState(false); // 動き出したか。前に「答える」を押すと、ページが開き直って、打った字が消える
   const box = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  const last = useRef<HTMLInputElement | null>(null); // 行列の欄のうち、直前に打っていた欄
 
   const q = set[at] as Q | undefined;
   const done = results.length > at;
@@ -233,17 +234,25 @@ export default function Drill({ unit, name, from, data, read, next }: Props) {
     if (typeof ok === 'string') setHint(ok);
     else mark(ok, typed.map((s) => readNumber(s)!));
   };
+  /** 符号を変える。行列の欄では、直前に打っていた欄 (まだ無ければ、左上) */
   const flip = (e: Event) => {
-    const input = (e.currentTarget as HTMLElement).parentElement!.querySelector('input')!;
+    const part = (e.currentTarget as HTMLElement).parentElement!;
+    const input = part.contains(last.current) ? last.current! : part.querySelector('input')!;
     input.value = /^[−-]/.test(input.value) ? input.value.slice(1) : `−${input.value}`;
     input.focus();
   };
   /** 答えたあとの選択肢の色。正解と、まちがえて押したもの */
   const look = (i: number, ans: number) => (!done ? undefined : i === ans ? 'hit' : i === got[0] ? 'miss' : undefined);
-  const field = (i: number, label: string) => (
-    <span class="field">
-      {(q.t === 'num' || q.t === 'frac') && q.neg && <button type="button" class="minus" disabled={done} aria-label="符号を変える" onClick={flip}>±</button>}
-      <input key={`${at}-${i}`} inputMode="decimal" autocomplete="off" aria-label={label} disabled={done} />
+  const minus = (label: string) => <button type="button" class="minus" disabled={done} aria-label={label} onClick={flip}>±</button>;
+  const input = (i: number, label: string) => <input key={`${at}-${i}`} inputMode="decimal" autocomplete="off" aria-label={label} disabled={done} />;
+  const field = (i: number, label: string) => <span class="field">{(q.t === 'num' || q.t === 'frac') && q.neg && minus('符号を変える')}{input(i, label)}</span>;
+  /** 行列の形に並べた欄。± は、欄ごとに付けるとスマホに入らないので、1 つにまとめる */
+  const matrix = ([rows, cols]: [number, number]) => (
+    <span class="part">
+      <span class="cells" role="group" aria-label={sizeOf([rows, cols])} style={`--n:${cols}`} onFocusIn={(e) => { last.current = e.target as HTMLInputElement; }}>
+        {Array.from({ length: rows * cols }, (_, i) => input(i, cols === 1 ? `上から ${i + 1} つ目` : `${Math.floor(i / cols) + 1} 行 ${(i % cols) + 1} 列`))}
+      </span>
+      {minus('打っていた欄の符号を変える')}
     </span>
   );
 
@@ -262,7 +271,7 @@ export default function Drill({ unit, name, from, data, read, next }: Props) {
       {q.t === 'rods' && <RodPad q={q} tall={heights(q, tall)} done={done} onTall={(change) => { setTall((now) => change(heights(q, now))); setHint(''); }} />}
       {q.t !== 'pick' && q.t !== 'look' && (
         <form onSubmit={submit}>
-          {q.t === 'num' && (q.parts
+          {q.t === 'num' && (q.grid ? matrix(q.grid) : q.parts
             ? q.parts.map(([before, after = ''], i) => <span key={i} class="part"><T s={before} />{field(i, nameOf(q.parts!, i))}<T s={after} /></span>)
             : <span class="part">{field(0, '答え')}{q.unit}</span>)}
           {q.t === 'frac' && <span class="over">{field(0, '分子')}<i />{field(1, '分母')}</span>}

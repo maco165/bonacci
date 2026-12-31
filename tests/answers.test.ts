@@ -1,7 +1,7 @@
 // 答え合わせのしかたと、書き方のまちがいさがし
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { answer, expr, judge, num as asked, plot, rat, readNumber, surd } from '../src/lib/drill';
+import { answer, cells, col, expr, judge, mat, num as asked, plot, rat, readNumber, surd, written } from '../src/lib/drill';
 import { plain } from '../src/lib/math';
 import { broken, wrong } from './marks';
 
@@ -34,6 +34,14 @@ describe('答え合わせ', () => {
     expect(say([7, -3], [['極大値'], ['極小値']])).toBe('極大値 7、極小値 −3');
     expect([say([8], undefined, 'cm'), say([85], undefined, '%')]).toEqual(['8 cm', '85%']);
     expect([say([6, 2], [['', 'cm'], ['', 'mm']]), say([8, 35], [['午前', '時'], ['', '分']]), say([5, 2], [['答え'], ['あまり']])]).toEqual(['6 cm 2 mm', '午前 8 時 35 分', '答え 5、あまり 2']);
+  });
+  it('行列の答え', () => {
+    const q = cells('', [[2, -1, 0], [0, 1, 4]], '');
+    expect([q.ans, q.grid, answer(q)]).toEqual([[2, -1, 0, 0, 1, 4], [2, 3], '$[2 −1 0; 0 1 4]$']);
+    expect([judge(q, ['2', '−1', '0', '0', '1', '4']), judge(q, ['2', '0', '0', '−1', '1', '4']), judge(q, ['2', '', '0', '0', '1', '4'])]).toEqual([true, false, '欄を全部うめてください。']);
+    expect(written(q, [1, 2, 3, 4, 5, 6])).toBe('$[1 2 3; 4 5 6]$');
+    expect(answer(cells('', [[3], [-1]], ''))).toBe('$[3; −1]$'); // 縦に並べたベクトル
+    expect([mat([[1, -2], ['a + b', 'x']]), col('x', -1)]).toEqual(['[1 −2; {a + b} x]', '[x; −1]']);
   });
   it('点を打つ問題の答え', () => {
     const at = (need: number, on: (x: number, y: number) => boolean) => plain(answer(plot('', { x: [-5, 5], y: [-0.5, 5], need, on, show: [] }, '')));

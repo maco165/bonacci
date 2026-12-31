@@ -1,6 +1,6 @@
 // 問題や読み物を、AI に貼れる文にする。サイトからは何も送らない。文の入ったリンクを作るだけ
 import type { ComponentChildren, VNode } from 'preact';
-import { answer, RINGS, spots, written, type Got, type Hidden, type Q } from './drill';
+import { answer, RINGS, sizeOf, spots, written, type Got, type Hidden, type Q } from './drill';
 import { T, typed } from './math';
 import { num, Svg } from './svg';
 
@@ -52,7 +52,7 @@ export const asked = (from: string, q: Hidden): Asked => {
     from,
     ask: typed(q.ask),
     fig: figs.filter(Boolean).join('\n'),
-    form: q.t === 'num' ? (q.parts ? `答えの形: ${line(q.parts.map(([a, b = '']) => `${typed(a)} □ ${typed(b)}`).join(' '))}` : `答えの形: 数${q.unit ? ` (${q.unit})` : ''}`)
+    form: q.t === 'num' ? (q.grid ? `答えの形: ${sizeOf(q.grid)}` : q.parts ? `答えの形: ${line(q.parts.map(([a, b = '']) => `${typed(a)} □ ${typed(b)}`).join(' '))}` : `答えの形: 数${q.unit ? ` (${q.unit})` : ''}`)
       : q.t === 'frac' ? '答えの形: 約分した分数'
       : q.t === 'pick' ? `選択肢:\n${q.opts.map((o) => `- ${typed(o)}`).join('\n')}`
       : q.t === 'look' ? '答えの形: 図を 1 つ選ぶ'

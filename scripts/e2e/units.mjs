@@ -260,6 +260,31 @@ if (signed) {
   });
 }
 
+const boxed = find((q) => q.grid?.[1] > 1);
+if (boxed) {
+  scene('行列の欄', { viewport: { width: 320, height: 568 } }, async (page, ok, open) => {
+    const q = await reach(page, open, boxed);
+    const [fields, sign] = [page.locator('.cells input'), page.locator('.cells + .minus')];
+    const values = () => fields.evaluateAll((all) => all.map((e) => e.value));
+    const spots = await fields.evaluateAll((all) => all.map((e) => { const { x, y } = e.getBoundingClientRect(); return [e.ariaLabel, x, y]; }));
+    const [xs, ys] = [1, 2].map((k) => [...new Set(spots.map((s) => s[k]))].sort((a, b) => a - b));
+    ok('名前の行と列が、並んでいる所と合う', spots.map(([name]) => name), spots.map(([, x, y]) => `${ys.indexOf(y) + 1} 行 ${xs.indexOf(x) + 1} 列`));
+    const [none, end] = [q.ans.map(() => ''), q.ans.length - 1];
+    await sign.click();
+    ok('打つ前の ± は、左上の欄に付く', await values(), none.with(0, '−'));
+    await sign.click();
+    await fields.nth(end).fill('3');
+    await sign.click();
+    ok('打ったあとの ± は、その欄だけに付く', await values(), none.with(end, '−3'));
+    ok('± を押しても、打っていた欄に戻る', await fields.nth(end).evaluate((e) => e === document.activeElement));
+    await page.getByRole('button', { name: '答える', exact: true }).click();
+    ok('空の欄があれば、まちがいにせずに言う', await page.locator('.res').innerText(), '欄を全部うめてください。');
+    for (const [i, v] of q.ans.entries()) await fields.nth(i).fill(String(i === end ? v + 1 : v));
+    await page.getByRole('button', { name: '答える', exact: true }).click();
+    ok('1 つでもちがえば、まちがい', (await page.locator('.res b').first().innerText()).startsWith('答えは'));
+  });
+}
+
 const typed = OPEN.find(({ id }) => { const [q] = setOf(id); return q.t === 'num' && !q.parts; });
 if (typed) {
   scene('動き出す前に答え始めたとき', {}, async (page, ok) => {

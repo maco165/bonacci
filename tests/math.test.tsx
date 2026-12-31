@@ -23,6 +23,9 @@ test('式を、ふつうの文字にする', () => {
   expect(plain('**強く** [^zero]')).toBe('強く ');
   // 帯分数は、11/4 に読めないように分ける
   expect(plain('$1{1|4} + 2{3|4}$')).toBe('1と1/4 + 2と3/4');
+  // 行列。a + b のような成分は { } で囲む
+  expect(plain('$det [3 1; 1 2] = 5$, $[{a + b}; c]$, $A^{−1}$')).toBe('det (3 1; 1 2) = 5, (a + b; c), A⁻¹');
+  expect(plain('${∂f|∂x}$, $∇f$, $∬_D f dx dy$')).toBe('∂f/∂x, ∇f, ∬_D f dx dy');
 });
 
 test('図の中の字も、ちがう式に読めない形で書く', () => {
@@ -46,6 +49,8 @@ test('読み上げの文は、形が無くても伝わる', () => {
   expect(spoken('$∑_{k=1}^n k$')).toBe('∑ k=1 から n まで k');
   expect(spoken('$log_2 8$')).toBe('底 2 の log 8');
   expect(spoken('$lim_{x→0} x$')).toBe('lim x→0 のとき x');
+  expect(spoken('$A = [2 1; 0 1]$')).toBe('A = 行列 2 1、0 1');
+  expect(spoken('$det A$ と ${∂f|∂x}$')).toBe('det A と ∂x 分の ∂f');
   // 形のない式には、読み上げの文を足さない
   expect(html('$8 + 5 = 13$')).not.toContain('vh');
   expect(html('${3|4}$')).toContain('<span class="vh">4 分の 3</span><span aria-hidden="true">');
@@ -54,6 +59,8 @@ test('読み上げの文は、形が無くても伝わる', () => {
 test('変数は斜体、数と関数の名前は立てる', () => {
   expect(renderToString(<M s="3x + sin θ" />)).toBe('<span class="m short"><span>3</span><i>x</i> <span>+</span> <span class="fn">sin</span>\u00a0<i>θ</i></span>');
   expect(renderToString(<M s="△ABC" />)).not.toContain('<i>');
+  expect(renderToString(<M s="ε" />)).toContain('<i>ε</i>');
+  expect(renderToString(<M s="det A" />)).toContain('<span class="fn">det</span>');
 });
 
 test('数と単位、lim とその相手の間では、行を折らない', () => {
