@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { polar } from '../src/lib/shapes';
 import { wide } from '../src/lib/svg';
 import { Web, type Dot, type Link } from '../src/lib/web';
+import { askedOf } from './solve/asked';
 
 const ring = (n: number): Dot[] => Array.from({ length: n }, (_, i) => ({ name: `${i + 1}`, at: polar([0, 0], 1, 90 - (i * 360) / n) }));
 /** 1 から p − 1 までを、a 倍して p で割った余りへつなぐ */
@@ -58,6 +59,11 @@ it.each([
   }
 });
 
+it('解き直しに渡す説明にも、線と字が入る', () => {
+  const { fig } = askedOf({ t: 'num', ask: '', why: '', ans: [3], fig: <Web dots={towns} links={roads} label="駅" /> });
+  expect(fig.label).toBe('駅。線は、S と A が 4、S と B が 2、B と A。点の横の字は、S が 0 分、A が 3 分');
+  expect(fig.links).toBe(roads);
+});
 it('読み上げの説明に、線と字が入る', () => {
   expect(read(renderToString(<Web dots={towns} links={roads} label="駅と、乗る時間 (分)" />)).label).toBe('駅と、乗る時間 (分)。線は、S と A が 4、S と B が 2、B と A。点の横の字は、S が 0 分、A が 3 分');
   expect(read(renderToString(<Web arrow dots={sky} links={odds} label="天気" />)).label).toBe('天気。矢印は、晴れから晴れへ 0.8、晴れから雨へ 0.2、雨から晴れへ 0.4、雨から雨へ 0.6');
