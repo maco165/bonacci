@@ -16,7 +16,7 @@ export default play({
   draw: ({ n }) => {
     const sum = r1(upTo(n));
     return (
-      <Svg h={232} label={`毎年 5 万円を年 5% で割り引き、1 年後の分から順に足した合計の図。横が年数、縦が合計。${n} 年分の合計は約 ${num(sum)} 万円。高さ 100 万円の点線まで、残りは約 ${num(r1(100 - sum))} 万円。先の年ほど、足した分を表す濃い所がうすくなり、階段は点線に近づくが、超えない`}>
+      <Svg h={232} label={`毎年 5 万円を年 5% で割り引き、1 年後の分から順に足した合計の図。横が年数、縦が合計。${n} 年分の合計は約 ${num(sum)} 万円。高さ 100 万円の点線まで、残りは約 ${num(r1(100 - sum))} 万円。先の年ほど 1 段の高さが低くなり、階段は点線に近づくが、超えない`}>
         <Tx x={14} y={15} s={`${n} 年分の合計 約 ${num(sum)} 万円`} at="start" size={15} c="blue" bold />
         <Tx x={334} y={15} s={`残り 約 ${num(r1(100 - sum))}`} at="end" size={15} c="red" bold />
         {n < 100 && <path d={`M${X(n)} ${Y(upTo(n))}${stairs(n + 1, 100)}`} fill="none" stroke={C.soft} stroke-width="1.5" />}
@@ -29,7 +29,7 @@ export default play({
         <Tx x={14} y={37} s="合計 (万円)" at="start" size={13} />
         {range(20, 100, 20).map((t) => <g key={t}><path d={`M${X(t)} ${FLOOR}v4`} stroke={C.ink} /><Tx x={X(t)} y={FLOOR + 18} s={t} size={13} /></g>)}
         <Tx x={334} y={FLOOR + 35} s="足した年数" at="end" size={13} />
-        <Tx x={330} y={FLOOR - 10} s="濃い所は、その年に足した分" at="end" size={13} />
+        <Tx x={330} y={FLOOR - 10} s="1 段の高さが、その年に足した分" at="end" size={13} />
       </Svg>
     );
   },
