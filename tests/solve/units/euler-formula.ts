@@ -39,7 +39,7 @@ export default [
   // 選択肢の式に角の値を入れ、本当に掛けた値、本当に足した値と比べる
   ({ raw, rawOpts }) => {
     const pick = (want: (theta: number) => Z) => only(rawOpts.map((o) => THETAS.every((θ) => same(read(o.slice(1, -1))({ θ }), want(θ)))));
-    const power = /^\$\(iθ\)\^\{?(\d+)\}?\$ を、\$i\$ のべき乗の無い形にすると？$/.exec(raw);
+    const power = /^\$\(iθ\)\^\{?(\d+)\}?\$ を、\$i\$ の累乗の無い形にすると？$/.exec(raw);
     if (power) return pick((t) => term(t, Number(power[1]), false));
     const one = /^\$e\^x\$ の展開の \$x\$ に、\$iθ\$ を入れます。\$x\^(\d)\$ の項 \$\{x\^(\d)\|(\d+)\}\$ は、何に変わる？$/.exec(raw);
     if (one) {
