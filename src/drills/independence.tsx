@@ -114,7 +114,7 @@ export default [
       const b = times(m, a);
       const i = r.int(0, a.length - 1);
       const j = i ? 0 : 1; // 何倍かを読む成分
-      return num(`$~a = ${tup(a)}$ と $~b = ${tup(b.map((v, l) => (l === i ? 'k' : v)))}$ は、一次独立ではありません。$k$ の値は？`, b[i], `2 本が一次独立でないのは、平行なときです。第 ${j + 1} 成分が ${n(a[j])} と ${n(b[j])} なので、$~b$ は $~a$ の ${n(m)} 倍です。$k = ${n(m)} × ${by(a[i])} = ${n(b[i])}$ です。`, { neg: true });
+      return num(`$~a = ${tup(a)}$ と $~b = ${tup(b.map((v, l) => (l === i ? 'k' : v)))}$ は、一次独立ではありません。$k$ の値は？`, b[i], `長さが 0 でない 2 本が一次独立でないのは、平行なときです。第 ${j + 1} 成分が ${n(a[j])} と ${n(b[j])} なので、$~b$ は $~a$ の ${n(m)} 倍です。$k = ${n(m)} × ${by(a[i])} = ${n(b[i])}$ です。`, { neg: true });
     }
     const { p, q } = base(r);
     const [s, t] = [r.signed(4), r.signed(4)];

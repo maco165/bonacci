@@ -29,10 +29,12 @@ export function Space({ c, side, route, notes = [], w = 340, h = 240, at: [ox, o
   };
   // 真横から見ると 3 本が重なるので、a と b を、平面の線から右下へ少しずつずらす
   const [ux, uy] = way(put(mix(1, 1)));
+  /** c が、a か b の途中で終わる。名前を先に置くと、その矢印に重なるので、左上へよける */
+  const inside = Math.min(c[0], c[1]) === 0 && c[2] > 0 && c[2] < 1;
   const arrows = ([
     [mix(1, 0), 'blue', '$~a$', 9, side ? [14, 4] : [8, 15]],
     [mix(0, 1), 'green', '$~b$', 18, side ? [7, 17] : [-13, 2]],
-    [c, 'red', '$~c$', 0, side ? [-13, -3] : undefined],
+    [c, 'red', '$~c$', 0, side ? [-13, -3] : inside ? [-4, -11] : undefined],
   ] as [P3, Color, string, number, P2?][]).map(([v, color, name, off, near]) => {
     const [x, y] = way(put(v));
     const [a, b] = [O, put(v)].map((p): P2 => (side ? [r1(p[0] - off * uy), r1(p[1] + off * ux)] : p));
