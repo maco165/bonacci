@@ -314,6 +314,7 @@ footer p{max-width:52em}
 .m .fn{padding-inline:.12em}
 .m sup,.m sub{font-size:.7em;line-height:0;vertical-align:baseline;position:relative}
 .m sup{top:-.52em}
+.m sup:has(.fr){top:0;vertical-align:.52em} /* top では、行の高さに数えられず、肩の分数が上の行に重なる */
 .m sub{top:.26em}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;line-height:1.2;margin-inline:.12em}
 .fr>span{padding:0 .22em}
