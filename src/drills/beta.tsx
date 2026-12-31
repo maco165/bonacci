@@ -51,7 +51,7 @@ export default [
     const c = r.int(-2, 2);
     const line = (beta: number) => (x: number) => tidy(c + beta * x);
     const right = Number.isInteger(goal) ? 1 : 2;
-    return plot(`A のベータは ${a}、B のベータは ${b} で、市場が 0% の月の平均は、どちらも ${n(c)}% です。A を ${w}%、B を ${100 - w}% 混ぜます。横を市場、縦を混ぜたものの収益率 (%) にした回帰直線が通る点を、2 つ打ってください。`, { x: [-5, 5], y: [-5, 5], need: 2, on: (x, y) => y === line(goal)(x), show: [{ f: line(goal) }, { f: line(a), c: 'soft', dash: true }, { f: line(b), c: 'soft', dash: true }] },
+    return plot(`A のベータは ${a}、B のベータは ${b} で、市場が 0% の月の平均は、どちらも ${n(c)}% です。毎月、A を ${w}%、B を ${100 - w}% で混ぜます。横を市場、縦を混ぜたものの収益率 (%) にした回帰直線が通る点を、2 つ打ってください。`, { x: [-5, 5], y: [-5, 5], need: 2, on: (x, y) => y === line(goal)(x), show: [{ f: line(goal) }, { f: line(a), c: 'soft', dash: true }, { f: line(b), c: 'soft', dash: true }] },
       `混ぜたもののベータは、割合で重みを付けた平均で、$${w / 100} × ${a} + ${tidy(1 - w / 100)} × ${b} = ${goal}$ です。市場が 0% の月の平均は ${n(c)}% のままなので、$${at([0, c])}$ と、右へ ${right}、上へ ${goal * right} 進んだ $${at([right, c + goal * right])}$ を通ります。答えの図の点線は、A と B の直線です。`);
   },
   // ベータと、直線からのずれの大きさは、別のこと
@@ -65,7 +65,7 @@ export default [
       return <Plane small zero x={[-5, 5]} y={[-11, 11]} h={140} grid={2} xt={marks([4])} yt={marks([4, 8])} names={['', '']} curves={[{ f, c: 'blue' }]} points={MARKET.map((x, i) => ({ at: [x, tidy(f(x) + far[i])] as P2, c: 'ink' as const }))} label={`直線は ${at([-4, f(-4)])} と ${at([4, f(4)])} を通る。点の、直線からのたてのずれは、いちばん大きいもので ${Math.max(...far.map(Math.abs))}`} />;
     };
     return look(`横を市場、縦を株の収益率 (%) にした、4 つの株の例です。青い線は回帰直線です。ベータが ${beta(steep)} で、直線からのずれが${wide ? '大きい' : '小さい'}のは？`, [[steep, wide], [steep, !wide], [!steep, wide], [!steep, !wide]].map(draw),
-      `ベータは直線の傾きなので、右へ 4 進むと ${4 * beta(steep)} 上がる図です。2 つあるうち、点が直線${wide ? 'から大きく外れている' : 'の近くにある'}ほうです。ずれは、市場の動きと関係の無い、その株だけの動きです。ベータが同じでも、ずれの大きさは株ごとにちがいます。`);
+      `ベータは直線の傾きなので、右へ 4 進むと ${4 * beta(steep)} 上がる図です。2 つあるうち、点が直線${wide ? 'から大きく外れている' : 'の近くにある'}ほうです。ずれは、市場の動きでは表せない、その株だけの分です。ベータが同じでも、ずれの大きさは株ごとにちがいます。`);
   },
   // CAPM の式に数を入れる、逆に戻る
   (r) => {

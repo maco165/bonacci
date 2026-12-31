@@ -21,6 +21,8 @@ const [M, ...OWNS] = (() => {
 const swing = (n: number) => { const own = OWN / Math.sqrt(n); return [own, Math.hypot(BETA * MARKET, own)]; };
 /** 小数第 1 位まで。割り切れなければ「約」を付ける */
 const near = (v: number) => `${Math.abs(r1(v) - v) < 1e-9 ? '' : '約 '}${num(r1(v))}%`;
+/** 文の途中に置く形。「約」が付かないときは、数の前を 1 つあける */
+const within = (v: number) => near(v).replace(/^(?!約)/, ' ');
 const [LEFT, FLOOR] = [40, 160];
 const [X, Y] = [(v: number) => r1(186 + v * 31), (v: number) => r1(84 - v * 6.9)];
 
@@ -31,7 +33,7 @@ export default play({
     const points = M.map((m, i) => { const x = MARKET * m; return [x, BETA * x + (OWN * OWNS.slice(0, n).reduce((s, o) => s + o[i], 0)) / n]; });
     const rows = [['市場の分', BETA * MARKET, C.blue], ['株だけの分', own, C.red], ['全体の揺れ', all, C.ink]] as const;
     return (
-      <Svg h={238} label={`横は市場、縦は ${n} 社を同じ割合で混ぜた株の収益率。24 か月分の点と、傾き 1.5 の回帰直線。点から直線までの、たての線が、株だけの分。下の棒は揺れの大きさで、市場の分は 3%、株だけの分は${near(own)}、全体は${near(all)}`}>
+      <Svg h={238} label={`横は市場、縦は ${n > 1 ? `${n} 社を同じ割合で混ぜた` : '1 社の'}株の収益率。24 か月分の点と、傾き 1.5 の回帰直線。点から直線までの、たての線が、株だけの分。下の棒は揺れの大きさで、市場の分は 3%、株だけの分は${within(own)}、全体は${within(all)}`}>
         {range(-10, 10, 5).map((v) => <g key={v}><path d={`M${LEFT} ${Y(v)}H332`} stroke={v ? C.line : C.soft} /><Tx x={LEFT - 6} y={Y(v) + 4.5} s={num(v)} at="end" size={12.5} c="soft" /></g>)}
         {range(-4, 4, 2).map((v) => <g key={v}><path d={`M${X(v)} 8V${FLOOR}`} stroke={v ? C.line : C.soft} />{v < 4 && <Tx x={X(v)} y={FLOOR + 15} s={num(v)} size={12.5} c="soft" />}</g>)}
         <path d={`M${LEFT} 8V${FLOOR}H332`} fill="none" stroke={C.ink} stroke-width="1.5" />
@@ -53,7 +55,7 @@ export default play({
   },
   say: ({ n }) => {
     const [own, all] = swing(n);
-    if (n === 1) return '1 社だけのとき、点は直線から大きく外れます。揺れは、市場の分が 3%、株だけの分が 4% で、全体は 5% です。';
-    return `${n} 社を同じ割合で混ぜると、株だけの分は打ち消し合って、${near(own)} に減ります。市場の分の **3%** は残り、全体は${near(all)} です。直線の傾きは、1.5 のままです。`;
+    if (n === 1) return '乱数から作った、24 か月の例です。1 社だけだと、点は直線から大きく外れます。揺れは、市場の分が 3%、株だけの分が 4% で、全体は 5% です。';
+    return `${n} 社を同じ割合で混ぜると、株だけの分は打ち消し合って、${near(own)} に減ります。市場の分の **3%** は残り、全体は${within(all)} です。直線の傾きは、1.5 のままです。`;
   },
 });
