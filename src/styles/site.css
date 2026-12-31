@@ -371,7 +371,7 @@ footer p{max-width:52em}
 .web .parts,.parts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
 .parts li{display:grid;align-content:start;gap:2px;border:2px solid var(--line);border-radius:6px;padding:12px 14px}
 .parts .new{border-color:var(--red2)}
-.parts b{font-size:21px;line-height:1.4}
+.parts b{font-size:21px;line-height:1.4;word-break:auto-phrase;text-wrap:pretty}
 .parts li>span{font-size:15px;line-height:1.5}
 .parts li>a,.after a{display:inline-flex;align-items:center;justify-self:start;min-height:44px;padding:0;border:0;background:none;color:var(--blue2);font-size:14px;font-weight:700;text-decoration:underline}
 .parts li>a,.web .parts li>a{display:block;padding:11px 0;line-height:22px}
