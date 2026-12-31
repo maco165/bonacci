@@ -3,6 +3,7 @@
 import './first.mjs';
 import './map.mjs';
 import './units.mjs';
+import './arts.mjs';
 import './pages.mjs';
 import { play } from './stage.mjs';
 

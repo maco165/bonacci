@@ -11,6 +11,12 @@ const pages: Plugin = {
         try {
           const url = req.originalUrl ?? '/';
           const path = url.replace(/[?#].*$/, '').replace(/^\//, '').replace(/index\.html$/, '');
+          const drawn = /^art\/([\w-]+?)(-dark)?\.svg$/.exec(path);
+          if (drawn) {
+            const { art } = await server.ssrLoadModule('/src/art.ts');
+            res.setHeader('Content-Type', 'image/svg+xml');
+            return res.end(art(drawn[1], Boolean(drawn[2])));
+          }
           const { render } = await server.ssrLoadModule('/src/render.tsx');
           const html = render(path, { css: '/src/styles/site.css', js: '/src/client.ts', islands: {}, data: (key: string) => [`/src/${key}.tsx`] });
           if (!html) return next();
@@ -39,5 +45,9 @@ export default defineConfig({
       preserveEntrySignatures: 'exports-only',
     },
   },
-  test: { include: ['tests/**/*.test.{ts,tsx}'], testTimeout: 30_000 }, // 全部の数を試すテストが、混んだ機械で時間切れにならない長さ
+  test: {
+    include: ['tests/**/*.test.{ts,tsx}'],
+    testTimeout: 30_000, // 全部の数を試すテストが、混んだ機械で時間切れにならない長さ
+    css: { include: /\.css\?raw$/ }, // 文字として読む CSS (src/art.ts) を、空にしない
+  },
 });
