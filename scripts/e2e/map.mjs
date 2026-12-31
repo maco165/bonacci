@@ -23,7 +23,7 @@ const torn = () => [...document.querySelectorAll('.web-row>ul a>.ic+span')].map(
     text += walk.currentNode.data[i];
   }
   return text;
-}).filter((text) => /[^のとをで、・ ]\//.test(text));
+}).filter((text) => /[^のとをで、・– ]\//.test(text));
 
 for (const width of [320, 390, 1280]) {
   scene(`地図をたどる (幅 ${width})`, { fonts: true, keeps: false, still: true, viewport: { width, height: 700 } }, async (page, ok, open) => {
