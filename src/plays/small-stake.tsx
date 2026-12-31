@@ -44,6 +44,7 @@ export default play({
         {[1, 5, 10].map((v) => <Tx key={v} x={BARS + (v - 1) * WIDE + 3.5} y={FLOOR + 17} s={v} size={13} c="soft" />)}
         <Tx x={LEFT - 20} y={15} s={gone.length ? `${GAMES} 本のうち ${gone.length} 本が 0 点` : `${GAMES} 本とも、まだ続いている`} at="start" size={14} bold c={gone.length ? 'red' : 'blue'} />
         <Tx x={338} y={15} s="いつか 0 点になる確率" at="end" size={13} />
+        <Tx x={LEFT + 5} y={TOP + 16} s="持ち点" at="start" size={13} />
         <Tx x={X(MOST)} y={FLOOR + 34} s="回数" at="end" size={13} />
         <Tx x={338} y={FLOOR + 34} s="始めの持ち点" at="end" size={13} />
       </Svg>
@@ -52,6 +53,8 @@ export default play({
   say: ({ n }) => {
     const gone = MOVES.filter((moves) => !walk(moves, n).at(-1)).length;
     const seen = gone ? `例の ${GAMES} 本のうち ${gone} 本が、${MOST} 回までに 0 点に着きました。` : `例の ${GAMES} 本では、${MOST} 回までに 0 点に着いたものはありません。`;
-    return `${seen}計算では、やめずに続けて、いつか 0 点になる確率は **${n > 1 ? `$({2|3})^${n > 9 ? `{${n}}` : n}$` : '${2|3}$'}** で、約 ${percent(n)}% です。`;
+    // 下の文の中に入れ子で書くと、分数が計算に化ける書き方と見なされて、検査で落ちる
+    const form = n > 1 ? '$({2|3})^' + (n > 9 ? `{${n}}` : n) + '$' : '${2|3}$';
+    return `${seen}計算では、やめずに続けて、いつか 0 点になる確率は **${form}** で、約 ${percent(n)}% です。`;
   },
 });
