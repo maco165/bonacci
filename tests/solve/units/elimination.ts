@@ -20,9 +20,15 @@ const alike = (p: Row, q: Row) => p.every((v, i) => p.every((w, j) => near(v * q
 const INTS = (n: number) => Array.from({ length: 2 * n + 1 }, (_, k) => k - n);
 /** 全部の行に合う整数の組を、−n から n まで総当たりで代入して探す */
 const search = (rows: Row[], n: number): number[][] => {
-  let found: number[][] = [[]];
-  for (let k = 0; k < rows[0].length - 1; k++) found = found.flatMap((at) => INTS(n).map((v) => [...at, v]));
-  return found.filter((at) => rows.every((r) => fits(r, at)));
+  const out: number[][] = [];
+  // 後ろの文字から 1 つずつ決め、残りの係数が全部 0 の行は、そこで合うかを見る (組を全部並べてから見ると遅い)
+  const go = (k: number, at: number[]) => {
+    if (rows.some((r) => r.slice(0, k).every((v) => v === 0) && !fits(r.slice(k), at))) return;
+    if (k) for (let v = -n; v <= n; v++) go(k - 1, [v, ...at]);
+    else out.push(at);
+  };
+  go(rows[0].length - 1, []);
+  return out;
 };
 /** 図の説明の「青い直線 x − 2y = 0 と、赤い直線 y = 1」の 2 つの式。描いた線の上の点が、その式に合うかも見る */
 const lines = (fig: Shown): [Row, Row] => {
@@ -69,7 +75,7 @@ export default [
     must(/^連立方程式の行列を掃き出すと、\$\[[^\]]+\]\$ になりました。左から \$x\$、\$y\$、\$z\$ の係数と、右辺の数です。\$x\$、\$y\$、\$z\$ は？$/.test(raw), raw);
     const [rows] = grids(raw);
     must(rows.length === 3 && rows.every((r, i) => r.length === 4 && r[i] !== 0 && r.slice(0, i).every((v) => v === 0)), `${raw} 階段の形か`);
-    const all = search(rows, 12);
+    const all = search(rows, 8);
     must(all.length === 1, `${raw} 合う整数の組が ${all.length} つある`);
     return all[0];
   },

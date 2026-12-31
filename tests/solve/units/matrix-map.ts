@@ -10,9 +10,11 @@ const steps = (u: P, v: P, [x, y]: P): P => [x * u[0] + y * v[0], x * u[1] + y *
 /** 点を 1 つ動かす。(1, 0) と (0, 1) の行き先は、行列の 1 列目と 2 列目。行と列を掛けて足した値とも同じか見る */
 const go = (m: Grid, p: P): P => { const to = steps([m[0][0], m[1][0]], [m[0][1], m[1][1]], p); must(same(to, moved(m, p)), `${JSON.stringify(m)} で (${p}) を動かした先`); return to; };
 const INTS = Array.from({ length: 61 }, (_, k) => k - 30);
+/** −30 から 30 までの整数の組を全部。何度も使うので、1 度だけ作る */
+const PAIRS = INTS.flatMap((p) => INTS.map((q) => [p, q]));
 /** 点と行き先の組から、行列を組み直す。1 行ずつ、整数の組を総当たりして、全部の行き先に合うものを探す */
 const rebuild = (...pairs: [P, P][]): Grid => [0, 1].map((i) => {
-  const rows = INTS.flatMap((p) => INTS.map((q) => [p, q])).filter(([p, q]) => pairs.every(([[x, y], to]) => p * x + q * y === to[i]));
+  const rows = PAIRS.filter(([p, q]) => pairs.every(([[x, y], to]) => p * x + q * y === to[i]));
   must(rows.length === 1, `行き先に合う行が ${rows.length} つある: ${JSON.stringify(pairs)}`);
   return rows[0];
 });
