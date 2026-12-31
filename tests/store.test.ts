@@ -32,6 +32,8 @@ describe('設定と記録', () => {
   it('次の単元は、選んだ学年から先で、まだできていないもの', () => {
     const open = ['count-to-100', 'add-sub-1', 'column-add', 'negative', 'primes'];
     expect(nextUnit(EMPTY, open)).toBe('count-to-100');
+    // 学年を選んでいない人には、その前の「数の始まり」からではなく、小学 1 年からすすめる
+    expect(nextUnit(EMPTY, ['number-words', ...open])).toBe('count-to-100');
     expect(nextUnit(addResult(EMPTY, 'count-to-100', 5, 5, '2026-12-30'), open)).toBe('add-sub-1');
     const j1 = { ...EMPTY, grade: 'j1' as const };
     expect(nextUnit(j1, open)).toBe('negative');
