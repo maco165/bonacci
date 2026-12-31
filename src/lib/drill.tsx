@@ -179,7 +179,7 @@ const joined = (parts: [string, string?][], ans: number[]) => {
   // 「6 cm 2 mm」「午前 8 時 35 分」のように、名前の無い欄は、前の単位にそのまま続ける
   return all.map(([a, v, b], i) => {
     const glued = /^\$?[√π]/.test(b); // 4√3、12π cm²。1√3 は √3、−1√3 は −√3 と書く
-    return `${i ? (a ? '、' : ' ') : ''}${`${a} ${glued && /^−?1$/.test(v) ? v.replace('1', '') : v}${glued ? '' : ' '}${b}`.trim()}`;
+    return `${i ? (a ? '、' : ' ') : ''}${`${a} ${glued && /^−?1$/.test(v) ? v.replace('1', '') : v}${glued || b.startsWith('%') ? '' : ' '}${b}`.trim()}`;
   }).join('');
 };
 const dots = (at: P2[]) => at.map(([x, y]) => `$(${show(x)}, ${show(y)})$`).join('、');

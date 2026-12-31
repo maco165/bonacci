@@ -19,8 +19,12 @@ import ua from './ua';
 import uv from './uv';
 import fa from './fa';
 import fb from './fb';
+import up from './up';
+import ut from './ut';
+import fr from './fr';
+import fm from './fm';
 
-export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c, zero, uc, ub, uw, ua, uv, fa, fb };
-export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c, ...zero, ...uc, ...ub, ...uw, ...ua, ...uv, ...fa, ...fb };
+export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c, zero, uc, ub, uw, ua, uv, fa, fb, up, ut, fr, fm };
+export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c, ...zero, ...uc, ...ub, ...uw, ...ua, ...uv, ...fa, ...fb, ...up, ...ut, ...fr, ...fm };
 export type Source = { title: string; by: string; url: string };
 export type SourceId = keyof typeof SOURCES;

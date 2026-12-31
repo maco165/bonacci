@@ -358,6 +358,7 @@ footer p{max-width:52em}
 .ok{display:none;flex:none;color:light-dark(#067a5a,#4cc79f)}
 [data-done] .ok{display:inline-flex}
 .web .now .ok{color:#fff}
+.web li .ok .ic{color:inherit}
 .web h2 small{font-size:13px;margin-left:10px;color:light-dark(#067a5a,#4cc79f)}
 .web li .far{border-color:light-dark(#f0b5aa,#7a3f38)}
 .web li .need{border-color:var(--red2)}
@@ -370,7 +371,7 @@ footer p{max-width:52em}
 .web .parts,.parts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
 .parts li{display:grid;align-content:start;gap:2px;border:2px solid var(--line);border-radius:6px;padding:12px 14px}
 .parts .new{border-color:var(--red2)}
-.parts b{font-size:21px;line-height:1.4}
+.parts b{font-size:21px;line-height:1.4;word-break:auto-phrase;text-wrap:pretty}
 .parts li>span{font-size:15px;line-height:1.5}
 .parts li>a,.after a{display:inline-flex;align-items:center;justify-self:start;min-height:44px;padding:0;border:0;background:none;color:var(--blue2);font-size:14px;font-weight:700;text-decoration:underline}
 .parts li>a,.web .parts li>a{display:block;padding:11px 0;line-height:22px}
@@ -385,9 +386,13 @@ footer p{max-width:52em}
 @media(min-width:960px){ /* これより狭いと、4 列に並べた札の名前が、言葉の途中で折れる */
   .web section{display:grid;grid-template-columns:84px minmax(0,1fr)}
   .web section>h2{grid-row:1/9;margin-top:9px;padding-right:0} /* 4 字の言葉 (線形代数) が、途中で折れない幅にする */
-  .web-row{grid-column:2;display:grid;grid-template-columns:minmax(0,10fr) minmax(0,9fr) minmax(0,8fr) minmax(0,7fr);gap:10px 18px}
+  .web-row{grid-column:2;display:grid;grid-template-columns:minmax(0,10fr) minmax(0,9fr) minmax(168px,8fr) minmax(182px,7fr);gap:10px 18px} /* 168 と 182 は、8 字と 9 字の言葉 (最大ドローダウン・効率的フロンティア) が入る幅 */
   .web-row>ul{display:flex}
   .web-panel{grid-column:1/-1}
+}
+@media(min-width:960px) and (max-width:1279px){ /* 「できた」の印を札の角に置き、名前の幅を狭めない */
+  .web li a{position:relative}
+  .web li .ok{position:absolute;top:-9px;right:-9px;background:inherit;border-radius:50%}
 }
 
 /* 図の部品 (src/lib/svg.tsx・charts.tsx・shapes.tsx) */
@@ -474,6 +479,7 @@ a.unit:hover{border-color:var(--ink)}
 .whys{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px;max-width:820px}
 .whys li{position:relative;border-left:6px solid var(--blue2);padding:4px 0 4px 18px}
 .whys h3{font-size:22px;margin-bottom:4px}
+@media(min-width:840px){.title.band .in>p,.whys p{word-break:auto-phrase;text-wrap:pretty}} /* 最後の行が「す。」だけになるのを防ぐ。スマホでは、行が増えて図が下がるので付けない */
 .whys a::after{content:"";position:absolute;inset:0}
 .turn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin-top:34px}
 .turn a{display:grid;align-content:center;min-height:60px;padding:8px 16px;border:2px solid var(--line);border-radius:6px;font-weight:700;line-height:1.4;color:var(--ink);text-decoration:none}
