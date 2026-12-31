@@ -35,7 +35,7 @@ export default play({
     const bad = which === 1 && seen === STOP;
     const under = (v: number) => (color.has(v) ? NAMES[color.get(v)!] : v === 5 && !which && n === 5 ? '塗れない' : 'まだ');
     return (
-      <Svg h={226} label={`1 から 5 を、青と赤に塗り分ける証明。${range(1, 5).map((v) => `${v} は${under(v)}`).join('、')}。${lines.map(({ s }, i) => `${i + 1} 行目「${s}」は、${i >= seen ? 'まだ確かめていない' : bad && i === seen - 1 ? 'まちがい' : '正しい'}`).join('。')}`}>
+      <Svg h={226} label={`a + b = c の 3 つを、全部同じ色にはしない決まり (a と b は、同じ数でもよい)。1 から 5 までは、青と赤に塗り分けられないことの証明${which ? 'で、1 行だけまちがえたもの' : ''}。${range(1, 5).map((v) => `${v} は${under(v)}`).join('、')}。${lines.map(({ s }, i) => `${i + 1} 行目「${s}」は、${i >= seen ? 'まだ確かめていない' : bad && i === seen - 1 ? 'まちがい' : '正しい'}`).join('。')}`}>
         <Tx x={170} y={15} s="$a + b = c$ の 3 つを、全部同じ色にはしない" size={13} />
         <Tx x={170} y={32} s="($a$ と $b$ は、同じ数でもよい)" size={12} c="soft" />
         {range(1, 5).map((v) => <Ball key={v} x={50 + (v - 1) * 60} y={58} n={v} c={color.get(v)} under={under(v)} />)}
@@ -44,8 +44,8 @@ export default play({
           return (
             <g key={i}>
               {i === seen - 1 && <rect x="4" y={y - 17} width="332" height="24" rx="4" fill={C[wrong ? 'red' : 'blue']} fill-opacity="0.12" />}
-              {i < seen && <path d={wrong ? `M12 ${y - 10}l10 10m0-10l-10 10` : `M11 ${y - 5}l4 5l8-11`} fill="none" stroke={C[wrong ? 'red' : 'green']} stroke-width="3" />}
-              <Tx x={36} y={y} s={i + 1} size={13} c="soft" />
+              {i < seen && <path d={wrong ? `M26 ${y - 10}l10 10m0-10l-10 10` : `M25 ${y - 5}l4 5l8-11`} fill="none" stroke={C[wrong ? 'red' : 'green']} stroke-width="3" />}
+              <Tx x={14} y={y} s={i + 1} size={13} c="soft" />
               <Tx x={48} y={y} s={s} at="start" size={14} c={i < seen ? 'ink' : 'soft'} />
               {wrong && <Tx x={330} y={y} s="ここで止まる" at="end" size={13} bold c="red" />}
             </g>
