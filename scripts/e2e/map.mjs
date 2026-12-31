@@ -2,13 +2,28 @@
 import { readFile } from 'node:fs/promises';
 import { cut, piled, seen } from './looks.mjs';
 import { base, scene } from './stage.mjs';
-import { needsOf, nextOf, OPEN, UNIT } from './units.mjs';
+import { GRADES, needsOf, nextOf, OPEN, UNIT } from './units.mjs';
 
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('bonacci.v1')));
 const hash = (page) => decodeURI(new URL(page.url()).hash);
 const top = (page, id) => page.locator(`#${id}`).evaluate((e) => Math.round(e.getBoundingClientRect().top));
 /** その単元が開いて、画面を送り終わるまで待つ。送るのは描き直しの次のコマなので、すぐに測ると、まだ見えていないことがある */
 const opened = (page, id) => page.waitForFunction((to) => document.querySelector('.web .now')?.id === to && new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))), id);
+
+/** 2 行になった札のうち、言葉の途中で折れたもの。折れた所は / */
+const torn = () => [...document.querySelectorAll('.web-row>ul a>.ic+span')].map((name) => {
+  const [walk, spot] = [document.createTreeWalker(name, NodeFilter.SHOW_TEXT), document.createRange()];
+  let [text, top] = ['', Infinity];
+  while (walk.nextNode()) for (let i = 0; i < walk.currentNode.length; i++) {
+    spot.setStart(walk.currentNode, i);
+    spot.setEnd(walk.currentNode, i + 1);
+    const box = spot.getBoundingClientRect();
+    if (box.top > top + 8) text += '/';
+    if (box.width) top = box.top;
+    text += walk.currentNode.data[i];
+  }
+  return text;
+}).filter((text) => /[^のとをで、・ ]\//.test(text));
 
 for (const width of [320, 390, 1280]) {
   scene(`地図をたどる (幅 ${width})`, { fonts: true, keeps: false, still: true, viewport: { width, height: 700 } }, async (page, ok, open) => {
@@ -17,6 +32,7 @@ for (const width of [320, 390, 1280]) {
     const chip = (id) => page.locator(`.web #${id}`);
     const needs = needsOf(UNIT.get('area-triangle'));
     const nexts = nextOf('area-triangle').map((u) => u.id);
+    ok('札の名前が、言葉の途中で折れない', await page.evaluate(torn), []);
     ok('はじめは、最初の単元が開いている', [await page.locator('.web a[aria-expanded=true]').count(), await page.locator('.web .now').getAttribute('id')], [1, OPEN[0].id]);
     // 上の欄が閉じても、押した札は動かない
     await chip('area-triangle').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -86,6 +102,15 @@ scene('地図の途中の単元を、道の # で開く', { fonts: true, keeps: 
   ok('はじめの単元が見える', [hash(page), await page.evaluate(seen, '.web .now')], ['', true]);
 });
 
+scene('地図の札の名前を、いろいろな幅で見る', { fonts: true, still: true }, async (page, ok, open) => {
+  await open('themes/');
+  await page.evaluate(() => document.fonts.ready.then(() => 0));
+  for (const width of [667, 844, 959, 960, 1024, 1180, 1902]) {
+    await page.setViewportSize({ width, height: 700 });
+    ok(`幅 ${width}: 言葉の途中で折れない`, await page.evaluate(torn), []);
+  }
+});
+
 scene('地図の全部の単元を開く', { fonts: true, still: true, viewport: { width: 320, height: 568 } }, async (page, ok, open) => {
   await open('themes/');
   await page.evaluate(() => document.fonts.ready.then(() => 0));
@@ -123,9 +148,8 @@ scene('設定', {}, async (page, ok, open) => {
   ok('はじめの値', await page.locator('.settings [aria-pressed=true]').allInnerTexts(), ['決めない', '5 問', '端末に合わせる']);
 
   // 学年
-  const short = { e1: '小1', e2: '小2', e3: '小3', e4: '小4', e5: '小5', e6: '小6', j1: '中1', j2: '中2', j3: '中3', m1: '数I', ma: '数A', m2: '数II', mb: '数B', m3: '数III', mc: '数C' };
-  const grade = short[last.grade];
-  ok('開ける単元のある学年だけを選べる', await page.locator('.grades button').allInnerTexts(), ['決めない', ...Object.keys(short).filter((id) => OPEN.some((u) => u.grade === id)).map((id) => short[id])]);
+  const grade = GRADES.find((g) => g.id === last.grade).short;
+  ok('開ける単元のある学年だけを選べる', await page.locator('.grades button').allInnerTexts(), ['決めない', ...GRADES.filter((g) => OPEN.some((u) => u.grade === g.id)).map((g) => g.short)]);
   await press('学年', grade);
   ok('学年を選ぶ', [(await said()).endsWith('から開きます。'), (await saved(page)).grade], [true, last.grade]);
   await press('1 回の問題数', '10 問');

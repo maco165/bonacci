@@ -30,6 +30,8 @@ const rows = (grade: Unit['grade']) => {
   const depth = (u: Unit): number => Math.max(-1, ...needsOf(u).map((n) => UNIT.get(n)!).filter((n) => n.grade === grade).map(depth)) + 1;
   return Object.values(Object.groupBy(units, depth)) as Unit[][];
 };
+/** 名前が 2 行になるときは、「の」や「と」のあとで折る (phrase.ts は、ブラウザーに送らない) */
+const folds = (name: string) => name.replace(/[のとをで](?!、)|[、・]/g, '$&\u200b');
 const done = (grade: string, store: Store) => UNITS.filter((u) => u.grade === grade && isDone(store, u.id)).length;
 const ROWS = STEPS.map((step) => ({ ...step, rows: rows(step.id) }));
 
@@ -118,7 +120,7 @@ export default function UnitMap({ open }: { open: string[] }) {
       )}
       {ROWS.map((step) => (
         <section key={step.id} id={step.id}>
-          <h2>{step.name}{done(step.id, store) > 0 && <small>{done(step.id, store)} できた</small>}</h2>
+          <h2>{folds(step.name)}{done(step.id, store) > 0 && <small>{done(step.id, store)} できた</small>}</h2>
           {step.rows.map((units, i) => (
             <div key={i} class="web-row">
               {(Object.keys(FIELDS) as FieldId[]).map((field) => (
@@ -137,7 +139,7 @@ export default function UnitMap({ open }: { open: string[] }) {
                           go(u.id);
                         }}
                       >
-                        <FieldIcon field={u.field} /><span><T s={u.name} /></span><Done />
+                        <FieldIcon field={u.field} /><span><T s={folds(u.name)} /></span><Done />
                       </a>
                     </li>
                   ))}

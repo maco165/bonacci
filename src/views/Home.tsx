@@ -11,7 +11,8 @@ const grades = (pick: (id: string) => boolean) => GRADES.filter((g) => pick(g.id
 const COLUMNS: [string, [string, string | null][]][] = [
   ['数の始まり', units('o')],
   ['小学校の算数', grades((id) => id.startsWith('e'))],
-  ['中学・高校の数学', grades((id) => !id.startsWith('e'))],
+  ['中学・高校の数学', grades((id) => /^[jm]/.test(id))],
+  ['大学とお金の数学', grades((id) => /^[uf]/.test(id))],
   ['現在の研究', units('r')],
 ];
 
@@ -60,7 +61,7 @@ export function Home() {
       <section class="band map" id="map">
         <div class="in">
           <h2><Words text="数の始まりから、|現在の研究まで" /></h2>
-          <p class="sub">小学 1 年から高校までの単元を、線で結んだ地図があります。どれとどれがつながっているのかを、たどれます。</p>
+          <p class="sub">小学 1 年から大学までの単元と、お金の数学を、線で結んだ地図があります。どれとどれがつながっているのかを、たどれます。</p>
           <ol>
             {COLUMNS.map(([title, list]) => (
               <li key={title}>

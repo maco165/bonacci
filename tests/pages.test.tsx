@@ -6,7 +6,7 @@ import { STORIES } from '../src/content/stories';
 import { BONE, BONE_TOTAL, CLOCK, CLOCK_SECONDS, ERAS, since, SPANS } from '../src/content/tally';
 import { GRADES } from '../src/content/curriculum';
 import { DOCS, isOpen, OLDER, OPEN, titleOf, unitsOf } from '../src/content/open';
-import { UNITS } from '../src/content/units';
+import { UNITS, type Unit } from '../src/content/units';
 import { DRILLS } from '../src/islands';
 import { plain as words, typed } from '../src/lib/math';
 import { NOT_FOUND, PAGES } from '../src/pages';
@@ -175,6 +175,17 @@ describe('練習と読み物のつながり', () => {
     expect(mine.filter((u) => !isOpen(u.id)).map((u) => u.id)).toEqual([]);
     expect(mine.flatMap((u) => u.read).filter((id) => !DOCS.has(id) && !OLDER.includes(id))).toEqual([]);
     expect(/の (\d+) 単元/.exec(readFileSync('README.md', 'utf-8'))![1]).toBe(`${OPEN.length}`);
+  });
+  it('お金の数学と、売買を例にするページには、投資をすすめるものではないと書いてある。ほかのページには無い', () => {
+    const units = OPEN.filter((u) => u.grade.startsWith('f') || u.money);
+    const money = new Set(units.flatMap((u) => [`practice/${u.id}/`, ...u.read.map((id) => `readings/${id}/`)]));
+    const noted = Object.keys(html).filter((path) => plain(html[path]).includes('計算を学ぶためのページです。投資をすすめるものではありません。'));
+    expect(noted.sort()).toEqual([...money].sort());
+    // お金の数学のほかで印 (money) を付けるのは、例に売買や投資が出てくる単元だけ。毎回変わる問題の文はページに出ないので、書いたファイルを見る
+    const files = (u: Unit) => [`drills/${u.id}`, ...u.read.flatMap((id) => [`content/readings/${id}`, `plays/${id}`])].map((f) => `src/${f}.tsx`).filter((f) => existsSync(f));
+    const others = OPEN.filter((u) => !u.grade.startsWith('f'));
+    const talks = others.filter((u) => files(u).some((f) => /売買|投資|銘柄|株価/.test(readFileSync(f, 'utf-8'))));
+    expect(others.filter((u) => u.money).map((u) => u.id)).toEqual(talks.map((u) => u.id));
   });
   it('まだ開いていない単元と読み物には、ページも、リンクも無い', () => {
     const shut = UNITS.filter((u) => !isOpen(u.id) && !u.path);

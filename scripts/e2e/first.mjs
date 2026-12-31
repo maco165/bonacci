@@ -302,7 +302,7 @@ for (const width of [320, 390, 840, 1280]) {
 }
 
 scene('JavaScript が動かないとき', { javaScriptEnabled: false, viewport: { width: 320, height: 568 } }, async (page, ok) => {
-  for (const [to, words] of [['', ['数の始まり', 'イシャンゴの骨', '刻み目は全部で何本ありますか。']], ['themes/tally/', ['1 対 1 の対応', 'カントール', 'バビロニアの位取り']], ['themes/zero/', ['98 匹が通ったところです', 'ブラーマグプタ', '103 = 1 × 100 + 3']], ['numbers/', ['2, 3, 5, 7, 11', '12 = 2 × 2 × 3']], ['readings/fibonacci/', ['377 組']]]) {
+  for (const [to, words] of [['', ['数の始まり', 'イシャンゴの骨', '刻み目は全部で何本ありますか。']], ['themes/tally/', ['1 対 1 の対応', 'カントール', 'バビロニアの位取り']], ['themes/zero/', ['98 匹が通りました', 'ブラーマグプタ', '103 = 1 × 100 + 3']], ['numbers/', ['2, 3, 5, 7, 11', '12 = 2 × 2 × 3']], ['readings/fibonacci/', ['377 組']]]) {
     await page.goto(base + to);
     const text = await page.locator('main').innerText();
     ok(to || 'ホーム', [words.filter((w) => !text.includes(w)), await page.evaluate(cut)], [[], []]);
