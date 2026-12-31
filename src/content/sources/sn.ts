@@ -2,4 +2,5 @@
 export default {
   snCongruence: { title: 'Earliest Uses of Symbols of Number Theory', by: 'J. Miller、MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Miller/mathsym/nth/' },
   snPrimes: { title: 'Prime numbers', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/HistTopics/Prime_numbers/' },
+  snGroups: { title: 'The development of group theory', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/HistTopics/Development_group_theory/' },
 } as const;
