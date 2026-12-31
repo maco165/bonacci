@@ -10,21 +10,6 @@ const top = (page, id) => page.locator(`#${id}`).evaluate((e) => Math.round(e.ge
 /** その単元が開いて、画面を送り終わるまで待つ。送るのは描き直しの次のコマなので、すぐに測ると、まだ見えていないことがある */
 const opened = (page, id) => page.waitForFunction((to) => document.querySelector('.web .now')?.id === to && new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))), id);
 
-/** 2 行になった札のうち、言葉の途中で折れたもの。折れた所は / */
-const torn = () => [...document.querySelectorAll('.web-row>ul a>.ic+span')].map((name) => {
-  const [walk, spot] = [document.createTreeWalker(name, NodeFilter.SHOW_TEXT), document.createRange()];
-  let [text, top] = ['', Infinity];
-  while (walk.nextNode()) for (let i = 0; i < walk.currentNode.length; i++) {
-    spot.setStart(walk.currentNode, i);
-    spot.setEnd(walk.currentNode, i + 1);
-    const box = spot.getBoundingClientRect();
-    if (box.top > top + 8) text += '/';
-    if (box.width) top = box.top;
-    text += walk.currentNode.data[i];
-  }
-  return text;
-}).filter((text) => /[^のとをで、・– ]\//.test(text));
-
 for (const width of [320, 390, 1280]) {
   scene(`地図をたどる (幅 ${width})`, { fonts: true, keeps: false, still: true, viewport: { width, height: 700 } }, async (page, ok, open) => {
     await open('themes/');
@@ -32,7 +17,7 @@ for (const width of [320, 390, 1280]) {
     const chip = (id) => page.locator(`.web #${id}`);
     const needs = needsOf(UNIT.get('area-triangle'));
     const nexts = nextOf('area-triangle').map((u) => u.id);
-    ok('札の名前が、言葉の途中で折れない', await page.evaluate(torn), []);
+    ok('札の名前が、言葉の途中で折れない', await page.evaluate(() => look.torn('.web-row>ul a>.ic+span')), []);
     ok('はじめは、小学 1 年の最初の単元が開いている', [await page.locator('.web a[aria-expanded=true]').count(), await page.locator('.web .now').getAttribute('id'), UNIT.get(FIRST).grade], [1, FIRST, 'e1']);
     // 上の欄が閉じても、押した札は動かない
     await chip('area-triangle').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -109,7 +94,7 @@ scene('地図の札の名前を、いろいろな幅で見る', { fonts: true, s
     ok(`${marks}: 「できた」の数`, await page.locator('.web [data-done]').count(), marks === '印あり' ? OPEN.length : 0);
     for (const width of [667, 844, 959, 960, 1024, 1180, 1279, 1280, 1902]) {
       await page.setViewportSize({ width, height: 700 });
-      ok(`${marks}、幅 ${width}: 言葉の途中で折れない`, await page.evaluate(torn), []);
+      ok(`${marks}、幅 ${width}: 言葉の途中で折れない`, await page.evaluate(() => look.torn('.web-row>ul a>.ic+span')), []);
     }
     await page.evaluate((ids) => localStorage.setItem('bonacci.v1', JSON.stringify({ units: Object.fromEntries(ids.map((id) => [id, { best: 100, n: 1, at: '2026-12-31' }])) })), OPEN.map(({ id }) => id));
   }

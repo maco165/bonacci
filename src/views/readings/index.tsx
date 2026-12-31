@@ -30,7 +30,7 @@ export const Readings = () => (
     <script dangerouslySetInnerHTML={{ __html: AGAIN }} />
     <Title name="読み物">
       <p>「なぜそうなる？」に、図で答えます。どれも、練習の単元とつながっています。</p>
-      {LISTS.length > 1 && <nav class="tabs" aria-label="学校">{LISTS.map(({ school, at }) => <a key={at} href={`#${at}`}>{school}</a>)}</nav>}
+      {LISTS.length > 1 && <nav class="tabs many" aria-label="学校">{LISTS.map(({ school, at }) => <a key={at} href={`#${at}`}><T s={phrase(school)} /></a>)}</nav>}
     </Title>
     <section class="band">
       <ul class="in cards">
