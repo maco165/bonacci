@@ -23,5 +23,5 @@ export default play({
       fill={[{ f: () => TOP, g: () => -TOP, from: -WIDE[m - 1], to: WIDE[m - 1], c: 'green' }]} curves={[{ f: Math.sin, c: 'ink', dash: true }, { f: sum(m), c: 'blue' }]}
       label={`点線は $sin x$ のグラフ。実線は、項を ${m} つまで足した式のグラフ。$x$ が ${n(-WIDE[m - 1])} から ${n(WIDE[m - 1])} までの緑の帯の中では、2 つのずれが 0.1 より小さい`} />
   ),
-  say: ({ m }) => `実線は $y = ${TERMS.slice(0, m).join(' ')}$ です。${m === 1 ? '0 での接線です。' : ''}緑の帯は、点線の $sin x$ とのずれが 0.1 より小さい所で、**${n(-WIDE[m - 1])} から ${n(WIDE[m - 1])}** までです。`,
+  say: ({ m }) => `実線は $y = ${TERMS.slice(0, m).join(' ')}$ です。${m === 1 ? '0 での接線です。' : ''}**${n(-WIDE[m - 1])} から ${n(WIDE[m - 1])}** までの緑の帯では、点線の $sin x$ とのずれが 0.1 より小さくなります。`,
 });
