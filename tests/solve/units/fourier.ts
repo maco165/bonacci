@@ -15,15 +15,16 @@ const tidy = (v: number, what: string) => { must(Math.abs(v - Math.round(v)) < 1
 const nums = (s: string) => [...s.matchAll(/(約 )?(−?\d+(?:\.\d+)?)/g)].map(([, about, v]) => ({ v: Number(v.replace('−', '-')), about: !!about }));
 /** 説明の数が、本当の値か、「約」なら小数第 2 位までの値か */
 const says = ({ v, about }: { v: number; about: boolean }, real: number) => (about ? Math.abs(v - real) <= 0.005 + 1e-9 && !near(v, real, 1e-6) : near(v, real, 1e-6));
-/** いちばん高い所と低い所。240 等分してさがし、その前後を 3 つに分けてしぼる */
-const ends = (f: F) => [1, -1].map((s) => {
+/** いちばん高い所と低い所。parts 等分してさがし、その前後を 3 つに分けて、times 回しぼる */
+const ends = (f: F, parts = 240, times = 32) => [1, -1].map((s) => {
   let [at, best] = [0, s * f(0)];
-  for (let k = 1; k <= 240; k++) { const v = s * f((k * TURN) / 240); if (v > best) [at, best] = [k, v]; }
-  let [a, b] = [((at - 1) * TURN) / 240, ((at + 1) * TURN) / 240];
-  for (let k = 0; k < 32; k++) { const [p, q] = [a + (b - a) / 3, b - (b - a) / 3]; if (s * f(p) < s * f(q)) a = p; else b = q; }
+  for (let k = 1; k <= parts; k++) { const v = s * f((k * TURN) / parts); if (v > best) [at, best] = [k, v]; }
+  let [a, b] = [((at - 1) * TURN) / parts, ((at + 1) * TURN) / parts];
+  for (let k = 0; k < times; k++) { const [p, q] = [a + (b - a) / 3, b - (b - a) / 3]; if (s * f(p) < s * f(q)) a = p; else b = q; }
   return f((a + b) / 2);
 });
-const one = (g: Shown): F => { must(g.curves.length === 1, `曲線が 1 本ではない: ${g.label}`); return g.curves[0].f; };
+/** 図の、ただ 1 本の曲線。説明 (label) は、読むたびに式の変換をやり直すので、誤りのときだけ読む */
+const one = (g: Shown): F => { if (g.curves.length !== 1) throw new Error(`曲線が 1 本ではない: ${g.label}`); return g.curves[0].f; };
 
 export default [
   // 480 等分した高さを並べ、いちばん高い所を a、同じ形に戻るいちばん短い幅から n を出す。説明の山と谷の数も、並べた高さから数える
@@ -35,8 +36,9 @@ export default [
     const [a, n] = [Math.max(...high), 480 / back];
     const tops = high.filter((v, k) => v > high[(k + 479) % 480] && v > high[(k + 1) % 480]).length;
     const lows = high.filter((v, k) => v < high[(k + 479) % 480] && v < high[(k + 1) % 480]).length;
-    const said = /^0 から上がり始める波。いちばん高い所は (\d+)、いちばん低い所は −(\d+)。0 から 2π までに、山が (\d+) つ、谷が (\d+) つある$/.exec(fig.label)!.slice(1).map(Number);
-    must(near(said[0], a) && near(-said[1], Math.min(...high)) && said[2] === tops && said[3] === lows, `図と説明がちがう: ${a} ${tops} ${lows} ${fig.label}`);
+    const { label } = fig;
+    const said = /^0 から上がり始める波。いちばん高い所は (\d+)、いちばん低い所は −(\d+)。0 から 2π までに、山が (\d+) つ、谷が (\d+) つある$/.exec(label)!.slice(1).map(Number);
+    must(near(said[0], a) && near(-said[1], Math.min(...high)) && said[2] === tops && said[3] === lows, `図と説明がちがう: ${a} ${tops} ${lows} ${label}`);
     must(near(f(0), 0) && f(0.01) > 0 && fig.y[1] > a && fig.y[0] < -a && fig.yt.some(([v]: [number]) => near(v, a)), `図の目もりで、高さ ${a} が読めない`);
     must([0.3, 1.1, 2.9, 5.7].every((x) => near(f(x), fnOf(`${Math.round(a)} sin ${n}x`)(x))), `${Math.round(a)} sin ${n}x ではない`);
     return [Math.round(a), n];
@@ -46,14 +48,17 @@ export default [
     const f = fnOf(/^\$y = (.+)\$ のグラフは、どれ？$/.exec(raw)![1]);
     const at = Array.from({ length: 41 }, (_, k) => 0.05 + k * 0.152);
     const curves = figs.map(one);
+    const rows = curves.map((g) => at.map(g));
     figs.forEach((g, k) => {
-      const [, ...told] = /^0 から 2π までの波。高さは、x = π\/4 で (.+)、x = π\/2 で (.+)、x = 3π\/4 で (.+)$/.exec(g.label)!;
-      must(told.every((s, j) => says(nums(s)[0], curves[k](((j + 1) * Math.PI) / 4))), `図と説明がちがう: ${g.label}`);
-      const [top, low] = ends(curves[k]);
+      const { label } = g;
+      const [, ...told] = /^0 から 2π までの波。高さは、x = π\/4 で (.+)、x = π\/2 で (.+)、x = 3π\/4 で (.+)$/.exec(label)!;
+      must(told.every((s, j) => says(nums(s)[0], curves[k](((j + 1) * Math.PI) / 4))), `図と説明がちがう: ${label}`);
+      const [top, low] = ends(curves[k], 120, 12);
       must(top < g.y[1] && low > g.y[0], `図から波がはみ出す: ${top} ${low}`);
-      figs.slice(k + 1).forEach((_, j) => must(Math.max(...at.map((x) => Math.abs(curves[k](x) - curves[k + 1 + j](x)))) > 0.25, `図 ${k} と ${k + 1 + j} の見分けが付かない: ${raw}`));
+      figs.slice(k + 1).forEach((_, j) => must(Math.max(...rows[k].map((v, i) => Math.abs(v - rows[k + 1 + j][i]))) > 0.25, `図 ${k} と ${k + 1 + j} の見分けが付かない: ${raw}`));
     });
-    return only(curves.map((g) => at.every((x) => near(g(x), f(x), 1e-6))));
+    const real = at.map(f);
+    return only(rows.map((row) => row.every((v, i) => near(v, real[i], 1e-6))));
   },
   // 問いの式を数値で積分する。図の曲線と色も、別の積分で合うかを見る
   ({ raw, fig }) => {
@@ -69,9 +74,10 @@ export default [
       const here = parts.filter((p) => p.from <= x && x <= p.to);
       must(here.length === 2 && here.every((p) => near(p.f(x), p.c === 'blue' ? Math.max(g(x), 0) : Math.min(g(x), 0), 1e-9)), `色の付け方が、曲線とちがう: x = ${x} ${raw}`);
     }
-    const [, sign, top, low] = /。0 から 2π まで。(いつも 0 以上で|軸の上と下を行き来し)、いちばん高い所は (.+)、いちばん低い所は (.+)$/.exec(fig.label)!;
+    const { label } = fig;
+    const [, sign, top, low] = /。0 から 2π まで。(いつも 0 以上で|軸の上と下を行き来し)、いちばん高い所は (.+)、いちばん低い所は (.+)$/.exec(label)!;
     const [high, deep] = ends(g);
-    must(says(nums(top)[0], high) && says(nums(low)[0], deep) && (sign === 'いつも 0 以上で') === deep > -1e-9, `図と説明がちがう: ${high} ${deep} ${fig.label}`);
+    must(says(nums(top)[0], high) && says(nums(low)[0], deep) && (sign === 'いつも 0 以上で') === deep > -1e-9, `図と説明がちがう: ${high} ${deep} ${label}`);
     must(fig.y[1] > high && fig.y[0] < deep, `図から波がはみ出す: ${high} ${deep}`);
     return tidy(got, raw);
   },
@@ -85,18 +91,19 @@ export default [
   // 平均の高さと、sin x から sin 9x までの大きさを、段で分けて積分し、問いの x で本当に足す
   ({ raw, fig }) => {
     const at = { π: Math.PI, '2π': TURN }[/^図の波を、\$c \+ b_1 sin x \+ b_2 sin 2x \+ b_3 sin 3x \+ …\$ と表します。\$c\$ は、平均の高さです。段のある \$x = (2?π)\$ では、この和はいくつ？$/.exec(raw)![1]]!;
-    const [high, low, again] = nums(/^段のある波。0 から π までは高さ (.+)、π から 2π までは高さ (.+)、2π から 3π までは高さ (.+)。これをくり返す$/.exec(fig.label)!.slice(1).join(' ')).map(({ v }) => v);
+    const { label } = fig;
+    const [high, low, again] = nums(/^段のある波。0 から π までは高さ (.+)、π から 2π までは高さ (.+)、2π から 3π までは高さ (.+)。これをくり返す$/.exec(label)!.slice(1).join(' ')).map(({ v }) => v);
     const lines = fig.curves as { f: F; from: number; to: number }[];
-    must(lines.length === 3 && again === high && [high, low, high].every((v, k) => near(lines[k].from, k * Math.PI) && near(lines[k].to, (k + 1) * Math.PI) && [0.1, 0.5, 0.9].every((s) => near(lines[k].f((k + s) * Math.PI), v))), `図の段が、説明とちがう: ${fig.label}`);
-    must([high, low].every((v) => v > fig.y[0] && v < fig.y[1] && (v === 0 || fig.yt.some(([t, s]: [number, string]) => t === v && s === String(v).replace('-', '−')))), `図の目もりで、段の高さが読めない: ${fig.label}`);
+    must(lines.length === 3 && again === high && [high, low, high].every((v, k) => near(lines[k].from, k * Math.PI) && near(lines[k].to, (k + 1) * Math.PI) && [0.1, 0.5, 0.9].every((s) => near(lines[k].f((k + s) * Math.PI), v))), `図の段が、説明とちがう: ${label}`);
+    must([high, low].every((v) => v > fig.y[0] && v < fig.y[1] && (v === 0 || fig.yt.some(([t, s]: [number, string]) => t === v && s === String(v).replace('-', '−')))), `図の目もりで、段の高さが読めない: ${label}`);
     must(high !== low && fig.xt.some(([t]: [number]) => near(t, at)), `x = ${at} に段が無い`);
     const over = (w: F) => area((x) => high * w(x), 0, Math.PI) + area((x) => low * w(x), Math.PI, TURN);
     const c = over(() => 1) / TURN;
     const b = Array.from({ length: 9 }, (_, k) => over((x) => Math.sin((k + 1) * x)) / Math.PI);
     const sum = (x: number) => b.reduce((s, v, k) => s + v * Math.sin((k + 1) * x), c);
     // sin だけで書ける波か (cos の大きさは 0 か)。平らな所の真ん中では、和が段の高さに近いか
-    must([1, 2, 3, 4].every((n) => Math.abs(over((x) => Math.cos(n * x))) < 1e-9), `sin だけでは書けない波: ${fig.label}`);
-    must(Math.abs(sum(Math.PI / 2) - high) < 0.05 * (high - low) && Math.abs(sum(1.5 * Math.PI) - low) < 0.05 * (high - low), `和が、もとの波に近くない: ${sum(Math.PI / 2)} ${fig.label}`);
+    must([1, 2, 3, 4].every((n) => Math.abs(over((x) => Math.cos(n * x))) < 1e-9), `sin だけでは書けない波: ${label}`);
+    must(Math.abs(sum(Math.PI / 2) - high) < 0.05 * (high - low) && Math.abs(sum(1.5 * Math.PI) - low) < 0.05 * (high - low), `和が、もとの波に近くない: ${sum(Math.PI / 2)} ${label}`);
     return Math.round(sum(at) * 1e9) / 1e9;
   },
 ] satisfies Solve[];
