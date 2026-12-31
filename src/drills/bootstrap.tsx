@@ -126,13 +126,18 @@ export default [
     const [name, at] = r.pick(SHAPES);
     const [size, [ratio, times]] = [r.pick([20, 25]), r.pick<[string, number]>([['半分', 4], ['半分', 4], [' 3 分の 1 ', 9]])];
     for (;;) {
-      const dots: P2[] = [];
-      while (dots.length < size) {
-        const p: P2 = [r.int(5, 95) / 10, r.int(5, 95) / 10];
-        if (dots.every(([x, y]) => Math.hypot(x - p[0], y - p[1]) > 0.9) && near(at, p) > 0.45) dots.push(p);
-      }
-      const hit = dots.filter((p) => inside(at, p)).length;
+      // 中に入る数は、どこにでも同じ起きやすさで落ちる点で決める。図では、中と外の数を変えずに、ふちやほかの点から離して置く (近い点を捨てるだけだと、中の点が多くなり、面積を大きく見積もる)
+      const hit = range(1, size).filter(() => inside(at, [r.int(1, 100) / 10 - 0.05, r.int(1, 100) / 10 - 0.05])).length;
       if (hit < 4 || hit > size - 3) continue;
+      const left = [size - hit, hit];
+      const dots: P2[] = [];
+      for (let k = 0; k < 500 && dots.length < size; k++) {
+        const p: P2 = [r.int(5, 95) / 10, r.int(5, 95) / 10];
+        if (dots.some(([x, y]) => Math.hypot(x - p[0], y - p[1]) <= 0.9)) continue;
+        const side = Number(inside(at, p));
+        if (left[side] && near(at, p) > 0.45) { dots.push(p); left[side]--; }
+      }
+      if (dots.length < size) continue;
       const area = tidy((100 * hit) / size);
       return num(`1 辺 10 cm の正方形の中に、無作為に ${size} 個の点を打ちました。青い図形の面積は、およそ何 cm²？ また、見積もりの誤差を約${ratio}にするには、点を全部で何個打つ？`, [area, size * times], `青い図形の中の点は、${size} 個のうち ${hit} 個です。$100 × ${hit} ÷ ${size} = ${area}$ なので、約 ${area} cm² です。誤差は、点の数の平方根に反比例します。${ratio.trimStart()}にするには ${times} 倍の、$${size} × ${times} = ${size * times}$ 個を打ちます。`, {
         parts: [['面積は約', 'cm²'], ['点は', '個']], fig: <Shots name={name} at={at} dots={dots} hit={hit} />,
