@@ -361,6 +361,10 @@ export type PlaneProps = {
   /** 条件に合う所を塗る */
   region?: (x: number, y: number) => boolean;
   polys?: { at: P2[]; c?: Color }[];
+  /** 2 行 2 列の行列で動かしたます目 */
+  warp?: [P2, P2];
+  /** 等高線。f の値が、at のどれかになる所を線で結ぶ。name は、高さ z の字を置く所 */
+  levels?: { f: (x: number, y: number) => number; at: number[]; name?: (z: number) => P2; c?: Color };
   /** 読み上げの説明。グラフの形を言葉で書く */
   label: string;
 };
@@ -408,8 +412,69 @@ function trace(pts: P2[], x: P2, y: P2, X: (v: number) => number, Y: (v: number)
   return d;
 }
 
+/** 行列を掛けた先 */
+const moved = ([[a, b], [c, d]]: [P2, P2], [p, q]: P2): P2 => [a * p + b * q, c * p + d * q];
+/** 動かしたあとで図の範囲を埋める、もとのます目の範囲。つぶれる行列では戻せないので、図の範囲のまま */
+function source([[a, b], [c, d]]: [P2, P2], x: P2, y: P2): P2[] {
+  const det = a * d - b * c;
+  if (Math.abs(det) < 1e-9) return [x, y];
+  const corners = x.flatMap((u) => y.map((v) => [(d * u - b * v) / det, (a * v - c * u) / det]));
+  // つぶれる手前では線が増えすぎるので、30 本ずつまでにする
+  return [0, 1].map((i): P2 => { const all = corners.map((p) => p[i]); return [Math.max(Math.min(...all), -30), Math.min(Math.max(...all), 30)]; });
+}
+/** 線分のうち、範囲の中にある部分。通らなければ null */
+function within([a, b]: [P2, P2], x: P2, y: P2): [P2, P2] | null {
+  const d = [b[0] - a[0], b[1] - a[1]];
+  const at = (t: number): P2 => [a[0] + d[0] * t, a[1] + d[1] * t];
+  let [from, to] = [0, 1];
+  for (const [step, room] of [[-d[0], a[0] - x[0]], [d[0], x[1] - a[0]], [-d[1], a[1] - y[0]], [d[1], y[1] - a[1]]]) {
+    if (step < 0) from = Math.max(from, room / step);
+    else if (step > 0) to = Math.min(to, room / step);
+    else if (room < 0) return null;
+  }
+  return from < to ? [at(from), at(to)] : null;
+}
+/** f の値が z になる所を結んだ線。範囲を n × n のますに分け、ますの辺で z をまたぐ点をつなぐ */
+export function contour(f: (x: number, y: number) => number, z: number, x: P2, y: P2, n: number): P2[][] {
+  const [px, py] = [x, y].map(([a, b]) => range(0, n).map((k) => a + ((b - a) * k) / n));
+  const v = px.map((a) => py.map((b) => f(a, b) - z));
+  const next = new Map<string, string[]>();
+  const spot = new Map<string, P2>();
+  /** 辺の上で z をまたぐ点。またがなければ空 */
+  const cross = (i: number, j: number, di: number, dj: number): string[] => {
+    const [p, q] = [v[i][j], v[i + di][j + dj]];
+    if (p >= 0 === q >= 0) return [];
+    const key = `${i} ${j} ${di}`;
+    const t = p / (p - q);
+    spot.set(key, [px[i] + (px[i + di] - px[i]) * t, py[j] + (py[j + dj] - py[j]) * t]);
+    return [key];
+  };
+  const link = (a: string, b: string) => { next.set(a, [...(next.get(a) ?? []), b]); next.set(b, [...(next.get(b) ?? []), a]); };
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const [low, right, high, left] = [cross(i, j, 1, 0), cross(i + 1, j, 0, 1), cross(i, j + 1, 1, 0), cross(i, j, 0, 1)];
+    const all = [...low, ...right, ...high, ...left];
+    if (all.length === 2) link(all[0], all[1]);
+    if (all.length < 4) continue;
+    // 4 辺ともまたぐのは、峠の所。まん中の高さで、どちらにつなぐかを決める
+    const same = f((px[i] + px[i + 1]) / 2, (py[j] + py[j + 1]) / 2) - z >= 0 === v[i][j] >= 0;
+    link(all[0], all[same ? 1 : 3]);
+    link(all[2], all[same ? 3 : 1]);
+  }
+  const walk = (at: string) => {
+    const line = [spot.get(at)!];
+    for (let to = next.get(at)!.pop(); to; to = next.get(at)!.pop()) {
+      next.set(to, next.get(to)!.filter((k) => k !== at));
+      line.push(spot.get(to)!);
+      at = to;
+    }
+    return line;
+  };
+  // 端で切れる線を先に、輪になる線をあとに
+  return [1, 2].flatMap((ends) => [...next.keys()].flatMap((k) => (next.get(k)!.length === ends ? [walk(k)] : [])));
+}
+
 export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
-  const { x, y, curves = [], points = [], segs = [], fill = [], polys = [], region, names = ['$x$', '$y$'] } = g;
+  const { x, y, curves = [], points = [], segs = [], fill = [], polys = [], region, warp, levels, names = ['$x$', '$y$'] } = g;
   const { W, H, X, Y } = plane(g, small);
   const [gx, gy] = Array.isArray(g.grid) ? g.grid : [g.grid ?? 1, g.grid ?? 1];
   const [xs, ys] = ticksOf(g);
@@ -439,6 +504,15 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
         ok.forEach((v, k) => { if (v) { if (k && ok[k - 1]) runs[runs.length - 1][1] = k + 1; else runs.push([k, k + 1]); } });
         return runs.map(([p, q]) => <rect key={`${i}-${p}`} x={X(a)} y={Y(y[0] + ((y[1] - y[0]) * q) / n)} width={r1(X(b) - X(a) + 0.300)} height={r1(((Y(y[0]) - Y(y[1])) * (q - p)) / n)} />);
       })}</g>}
+      {warp && [1, 0].map((axis) => {
+        // 1: もとの x 軸と y 軸が動いた線。0: ほかの線
+        const [p, q] = source(warp, x, y);
+        const across = range(Math.ceil(p[0]), p[1]).map((k): [P2, P2] => [[k, q[0]], [k, q[1]]]);
+        const along = range(Math.ceil(q[0]), q[1]).map((k): [P2, P2] => [[p[0], k], [p[1], k]]);
+        const kept = [...across.filter(([[k]]) => (k === 0) === !!axis), ...along.filter(([[, k]]) => (k === 0) === !!axis)].map(([a, b]) => within([moved(warp, a), moved(warp, b)], x, y));
+        return <path key={axis} d={kept.map((s) => s && `M${s.map(([a, b]) => `${X(a)} ${Y(b)}`).join('L')}`).filter(Boolean).join('')} fill="none" stroke={C.blue} stroke-width={axis ? 2 : 1.200} opacity={axis ? 0.8 : 0.45} />;
+      })}
+      {levels?.at.map((z) => <path key={z} d={contour(levels.f, z, x, y, small ? 30 : 60).map((line) => `M${line.map(([a, b]) => `${X(a)} ${Y(b)}`).join('L')}`).join('')} fill="none" stroke={C[levels.c ?? 'blue']} stroke-width={small ? 2 : 1.500} stroke-linejoin="round" />)}
       {polys.map((p, i) => <path key={i} d={`M${p.at.map(([a, b]) => `${X(a)} ${Y(b)}`).join('L')}z`} fill={C[p.c ?? 'blue']} fill-opacity="0.2" stroke={C[p.c ?? 'blue']} stroke-width="2" stroke-linejoin="round" />)}
       {fill.map(({ f, g: low = () => 0, from, to, c = 'blue' }, i) => {
         const xs = range(0, 60).map((k) => from + ((to - from) * k) / 60);
@@ -470,6 +544,7 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
       {ys.map(([v, s]) => <Tx key={v} x={X(ox) - 6} y={Y(v) + 4.500} s={s} at="end" size={size} halo />)}
       {x[0] <= 0 && y[0] <= 0 && <Tx x={X(0) + (right ? 5 : -5)} y={Y(0) + (up ? -5 : size + 1)} s={g.zero ? '0' : '$O$'} at={right ? 'start' : 'end'} size={size} halo />}
       <Tx x={X(x[1]) + 6} y={Y(oy) - 8} s={names[0]} at="end" size={size + 1} halo /><Tx x={X(ox) + 7} y={Y(y[1]) + 1} s={names[1]} at="start" size={size + 1} halo />
+      {levels?.name && levels.at.map((z) => { const [a, b] = levels.name!(z); return <Tx key={z} x={X(a)} y={Y(b) + 4.500} s={num(z)} size={12.500} halo />; })}
       {segs.map((s, i) => {
         const [a, b] = [[X(s.a[0]), Y(s.a[1])], [X(s.b[0]), Y(s.b[1])]];
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
