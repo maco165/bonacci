@@ -8,6 +8,7 @@ export default {
   rcRsa129: { title: 'RSA-576 Factored', by: 'MathWorld、2003 年 12 月 5 日', url: 'https://mathworld.wolfram.com/news/2003-12-05/rsa/' },
   rcRsa250: { title: 'Factorization of RSA-250', by: 'Fabrice Boudot ほか 5 人、2020 年 2 月 28 日', url: 'https://caramba.loria.fr/rsa250.txt' },
   rcRsa260: { title: 'Factoring RSA-260', by: 'Cognition、2026 年 9 月 9 日', url: 'https://cognition.com/blog/factoring-rsa-260' },
+  rcRsa270: { title: 'RSA-896', by: 'Stephen A. Weis、2026 年 9 月', url: 'https://saweis.net/posts/rsa-896.html' },
   rcShor: { title: 'Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer', by: 'Peter W. Shor、arXiv', url: 'https://arxiv.org/abs/quant-ph/9508027' },
   rcNist: { title: 'NIST Releases First 3 Finalized Post-Quantum Encryption Standards', by: 'アメリカ国立標準技術研究所 (NIST)、2024 年 8 月 13 日', url: 'https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards' },
   rcSchur: { title: 'Schur Number Five', by: 'Marijn J. H. Heule、arXiv、2017 年', url: 'https://arxiv.org/abs/1711.08076' },
