@@ -128,10 +128,10 @@ export default [
   },
   // 穴の数と、頂点 − 辺 + 面 の値
   (r) => {
-    const rule = 'ボールの表面では、頂点 − 辺 + 面 が 2 です。立体に穴が 1 つ増えるごとに、2 ずつ減ります。';
+    const rule = 'ボールの表面では、頂点 − 辺 + 面 が 2 です。立体に穴が 1 つ増えるごとに、2 ずつ減ります。面は、どれも穴の無い 1 枚で数えます。';
     if (r.pick([true, false])) {
       const holes = r.int(2, 9);
-      return num(`${rule}穴が ${holes} つの浮き輪の表面では、いくつ？`, 2 - 2 * holes, `2 から、2 ずつ ${holes} 回減ります。$2 − 2 × ${holes} = −${2 * holes - 2}$ です。`, { neg: true });
+      return num(`${rule}穴が ${holes} つの浮き輪の表面では、頂点 − 辺 + 面 はいくつ？`, 2 - 2 * holes, `2 から、2 ずつ ${holes} 回減ります。$2 − 2 × ${holes} = −${2 * holes - 2}$ です。`, { neg: true });
     }
     // 四角い額ぶちを holes 個つないだ形。more 本の線で、面をさらに分ける
     const [holes, more] = [r.int(1, 4), r.int(0, 9)];
@@ -145,6 +145,6 @@ export default [
     const [base, right] = r.shuffle(THINGS[holes]);
     const rest = r.shuffle(THINGS.flatMap((names, count) => (count === holes ? [] : names.map((s) => [s, count] as const)))).slice(0, 3);
     const dent = [base, right, ...rest.map(([s]) => s)].some((s) => /カップ|コップ|皿|なべ/.test(s));
-    return pick(`切ったり貼ったりせず、のばし縮みだけで移せる形を、同じ形とみなします。${base}と、同じ形とみなせるのは？`, [right, ...rest.map(([s]) => s)], `通りぬける穴を数えます。${base}も、${right}も ${holes} です。ほかは、${rest.map(([s, count]) => `${s}が ${count}`).join('、')} です。${dent ? 'くぼみは、穴ではありません。' : ''}`);
+    return pick(`切ったり貼ったりせず、のばし縮みだけで移せる形を、同じ形とみなします。${base}と、同じ形とみなせるのは？`, [right, ...rest.map(([s]) => s)], `通りぬける穴の数がちがえば、移せません。ここにある物は、数が同じなら移せます。${base}も、${right}も ${holes} です。ほかは、${rest.map(([s, count]) => `${s}が ${count}`).join('、')} です。${dent ? 'くぼみは、穴ではありません。' : ''}`);
   },
 ] satisfies Drill;
