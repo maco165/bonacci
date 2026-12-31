@@ -1,5 +1,5 @@
 // 式と、文の中の印。文はどこでも、ただの文字列で書く
-//   $…$      式。{a|b} 分数、^ 右上、_ 右下、√ 根号、~a ベクトル、¯x 上の線、[1 0; 0 1] 行列、¦a¦ 分数の中の絶対値
+//   $…$      式。{a|b} 分数、^ 右上、_ 右下、√ 根号、~a ベクトル、¯x 上の線、[1 0; 0 1] 行列 (1 行なら [1 0;])、¦a¦ 分数の中の絶対値
 //            ^ _ √ ~ ¯ の相手は、続く数字か 1 文字。長いときは { } で囲む。1{1|4} は帯分数
 //   **…**    強める
 //   [[単元]] / [[単元|文字]]  その単元の練習へのリンク。[[r:読み物|文字]] は読み物へ
@@ -19,8 +19,8 @@ export type Node =
   | { t: 'script'; up?: Node[]; down?: Node[] }
   | { t: 'matrix'; rows: Node[][][] };
 
-const FUNCS = ['sin', 'cos', 'tan', 'log', 'lim', 'max', 'min'];
-const GREEK = /[αβγδθλμσφω]/;
+const FUNCS = ['sin', 'cos', 'tan', 'log', 'lim', 'max', 'min', 'det'];
+const GREEK = /[αβγδεθλμσφω]/;
 const ends: Record<string, string> = { '(': ')', '{': '}', '[': ']' };
 
 /** s[i] のかっこに合う、閉じかっこの位置 */
@@ -83,7 +83,7 @@ export function parse(s: string): Node[] {
     } else if (c === '(' || (c === '[' && s.slice(i, closing(s, i)).includes(';'))) {
       const end = closing(s, i);
       const inner = s.slice(i + 1, end);
-      if (c === '[') out.push({ t: 'matrix', rows: inner.split(';').map((row) => split(row.trim().replace(/ +/g, ' '), ' ').map(parse)) });
+      if (c === '[') out.push({ t: 'matrix', rows: inner.split(';').map((row) => row.trim().replace(/ +/g, ' ')).filter(Boolean).map((row) => split(row, ' ').map(parse)) });
       else out.push({ t: 'paren', a: parse(inner), open: c, close: ')' });
       i = end + 1;
     } else if (/[A-Za-z]/.test(c)) {
@@ -124,13 +124,14 @@ function hold(parts: ComponentChildren[]): ComponentChildren[] {
   return out;
 }
 
-function draw(nodes: Node[]): ComponentChildren[] {
+/** list は、, で区切った並びの中。成分の途中で折ると、(2 − b, 2 と −a − b の 2 行が、別の数に見えるので、, のあとでだけ折る */
+function draw(nodes: Node[], list = false): ComponentChildren[] {
   return nodes.map((n, i) => {
     switch (n.t) {
       case 'text': {
         // 演算の記号の前後 (空白) でだけ、行を折ってよい。lim や sin と、その相手の間では折らない
         const after = nodes[i - 1]?.t === 'fn' || (nodes[i - 1]?.t === 'script' && nodes[i - 2]?.t === 'fn');
-        return n.s.split(' ').flatMap((part, k) => [k ? (after && k === 1 ? '\u00a0' : ' ') : null, part && <span key={`${i}-${k}`}>{part}</span>]);
+        return n.s.split(' ').flatMap((part, k, all) => [k ? ((after && k === 1) || (list && !all[k - 1].endsWith(',')) ? '\u00a0' : ' ') : null, part && <span key={`${i}-${k}`}>{part}</span>]);
       }
       case 'var': return <i key={i}>{n.s}</i>;
       case 'fn': return <span key={i} class="fn">{n.s}</span>;
@@ -147,7 +148,8 @@ function draw(nodes: Node[]): ComponentChildren[] {
       case 'paren': {
         const big = tall(n.a) ? 'big' : undefined;
         const long = flat(n.a).length > 20; // 長いかっこの中は、記号の前後で折ってよい。折らないと、せまい画面からはみ出す
-        const all = [<span key="open" class={big}>{n.open}</span>, ...draw(n.a), <span key="close" class={big}>{n.close}</span>];
+        const list = n.a.some((x) => x.t === 'text' && x.s.includes(','));
+        const all = [<span key="open" class={big}>{n.open}</span>, ...draw(n.a, long && list), <span key="close" class={big}>{n.close}</span>];
         return <span key={i} class={`pa${big ? ' pr' : ''}${long ? ' long' : ''}`}>{long ? hold(all) : all}</span>;
       }
       case 'script':
@@ -188,7 +190,7 @@ const say = (nodes: Node[]): string =>
           const down = !n.down || fn === 'log' ? '' : ` ${say(n.down)}${fn === 'lim' ? ' のとき' : ''}`;
           return `${down}${n.up ? ` の ${say(n.up)} 乗` : ''} `;
         }
-        case 'matrix': return `行列 ${n.rows.map((row) => row.map(say).join(' ')).join('、')}`;
+        case 'matrix': return `行列 ${n.rows.map((row) => row.map(say).join('、')).join('、次の行 ')}`;
       }
     })
     .join('')
@@ -216,7 +218,8 @@ const flat = (nodes: Node[], over = false): string => {
         case 'bar': { const s = go(n.a); return !over ? s : s.length > 1 ? `\\overline{${s}}` : `${s}\u0304`; }
         case 'paren': return n.open + go(n.a) + n.close;
         case 'script': return (n.down ? tiny(go(n.down), DOWN, '_') : '') + (n.up ? tiny(go(n.up), UP, '^') : '');
-        case 'matrix': return `(${n.rows.map((row) => row.map(go).join(' ')).join('; ')})`;
+        // 横に並ぶ成分は空白で分けるので、2 − λ のような成分は ( ) で囲む
+        case 'matrix': return `(${n.rows.map((row) => row.map((cell) => (row.length > 1 && wraps(cell) ? `(${go(cell)})` : go(cell))).join(' ')).join('; ')})`;
       }
     })
     .join('');
@@ -236,6 +239,9 @@ export function M({ s }: { s: string }) {
 /** 文を描く。数と単位の間 (「16 時」「8 kg」「何 %」) と、( ) の中では折らない。折ってよい所の印 (phrase.ts が見出しに入れる) は、<wbr> にする */
 const soft = (s: string): ComponentChildren[] => s.replace(/(\d) (?=[a-zぁ-ヿ一-鿿])|何 (?=[%A-Za-z])/g, (m) => m.replace(' ', '\u00a0')).replaceAll('( )', '(\u00a0)').split('\u200b').flatMap((part, i) => (i ? [<wbr />, part] : [part]));
 
+/** 「、」や「。」のすぐ後ろが「−」や「|」(絶対値は ¦ と書く) だと、文字の決まりで行が折れず、続けて書いた式が画面からはみ出す。折ってよい所の印を入れる */
+const loose = (s: string) => s.replace(/([、。」』])(?=[$*]*[−+±|¦])/g, '$1\u200b');
+
 const MARK = /\$([^$]+)\$|\*\*(.+?)\*\*|\[\[(r:)?([\w-]+)(?:\|([^\]]+))?\]\]|\[\^(\w+)\]/g;
 /** 単元と読み物の名前と、ページの道 (まだ無ければ null)。src/content/open.ts が入れる (ここから一覧を読むと、動く部品まで重くなる) */
 export const names = {
@@ -245,7 +251,8 @@ export const names = {
 };
 
 /** 印のある文を描く */
-export function T({ s }: { s: string }): ComponentChildren {
+export function T({ s: raw }: { s: string }): ComponentChildren {
+  const s = loose(raw);
   const out: ComponentChildren[] = [];
   let at = 0;
   for (const m of s.matchAll(MARK)) {

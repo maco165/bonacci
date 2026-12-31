@@ -3,6 +3,8 @@ import { loadDefaultJapaneseParser } from 'budoux';
 
 const parser = loadDefaultJapaneseParser();
 const MARKS = /\$[^$]+\$|\*\*.+?\*\*|\[\[.+?\]\]/g;
+/** 途中で切られることのある言葉。この中では折らず、言葉の頭で折る */
+const WHOLE = /(?:ま)?ちが[いえ]|確からしさ|さいころ|(?<=[をで])さが[しす]|はさむ|のびる|しくみ|でこぼこ|がい数|さかのぼ|入れかわ|こみぐあい|結ばない|結び目|切り上げ|切り開|成り立|言い伝え|(?:\d+|いく)つ分|\d+か[所月]/g;
 
 /** 文節の間に、折ってよい印 (U+200B。T が <wbr> にする) を入れる。「1 つ」のような文節の中の空白では、折らない */
 export function phrase(s: string): string {
@@ -11,7 +13,13 @@ export function phrase(s: string): string {
   const ends = new Set<number>();
   let at = 0;
   // 式は、数 1 つと同じに読む
-  for (const part of parser.parse(text.replaceAll(' ', '').replaceAll('\uE000', '1'))) ends.add((at += part.length));
+  const bare = text.replaceAll(' ', '').replaceAll('\uE000', '1');
+  for (const part of parser.parse(bare)) ends.add((at += part.length));
+  for (const { 0: word, index } of bare.matchAll(WHOLE)) {
+    const cuts = [...ends].filter((k) => k > index && k < index + word.length);
+    for (const k of cuts) ends.delete(k);
+    if (cuts.length) ends.add(index);
+  }
   let [out, seen] = ['', 0];
   for (let i = 0; i < text.length; i++) {
     if (text[i] === ' ') out += ends.has(seen) || '×÷+−='.includes(text[i + 1]) ? ' ' : '\u00a0';

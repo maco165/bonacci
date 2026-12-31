@@ -1,15 +1,16 @@
 // 単元の練習が、いつも出せる形になっているか。答えの正しさは tests/solve/ で、別の計算と比べる。
 // 学校ごとにファイルを分けて、並べて走らせる (e・j・m・u・f の .test.tsx)
+import type { VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { describe, expect, it } from 'vitest';
 import '../../src/content/open';
 import { UNIT } from '../../src/content/units';
 import DrillPart from '../../src/islands/Drill';
-import type { Curve } from '../../src/lib/charts';
+import { Plane, type Curve, type P2, type PlaneProps } from '../../src/lib/charts';
 import { answer, gcd, graphsOf, isGraph, judge, makeSet, rand, type Drill, type Q } from '../../src/lib/drill';
 import { plain, T } from '../../src/lib/math';
 import { num } from '../../src/lib/svg';
-import { broken, wrong } from '../marks';
+import { broken, messy, told, wrong } from '../marks';
 import { GRAPHS } from './graphs';
 
 const files = import.meta.glob<{ default: Drill }>('../../src/drills/*.tsx', { eager: true });
@@ -29,6 +30,17 @@ const meets = (c: Curve, x: number, y: number) => {
   return Array.from({ length: 401 }, (_, i) => c.p(from + ((to - from) * i) / 400)).some(([a, b]) => Math.hypot(a - x, b - y) < 0.3);
 };
 
+/** 中にある座標平面の図 */
+const planes = (v: unknown): PlaneProps[] => {
+  if (Array.isArray(v)) return v.flatMap(planes);
+  if (!v || typeof v !== 'object' || !('props' in v)) return [];
+  const { type, props } = v as VNode<{ children?: unknown }>;
+  return type === Plane ? [props as unknown as PlaneProps] : planes(props.children);
+};
+/** 図の範囲から、はみ出した点。点・線分の端・多角形の角を見る */
+const outside = ({ x, y, points = [], segs = [], polys = [] }: PlaneProps) => [...points.map((p) => p.at), ...segs.flatMap(({ a, b }) => [a, b]), ...polys.flatMap((p) => p.at)]
+  .filter((at: P2) => [x, y].some(([low, high], i) => at[i] < low - 1e-6 || at[i] > high + 1e-6));
+
 function check(q: Q, draw: boolean) {
   expect([q.ask, q.why].flatMap(broken)).toEqual([]);
   expect(wrong(q.why), q.ask).toEqual([]);
@@ -36,12 +48,19 @@ function check(q: Q, draw: boolean) {
   if (q.t === 'num') for (const v of q.ans) expect(plain(q.why), `${plain(q.ask)}: わけに、答えの ${v} が無い`).toContain(num(v));
   if (q.t === 'frac') expect(plain(q.why), `${plain(q.ask)}: わけに、答えの分数が無い`).toContain(`${Math.abs(q.ans[0])}/${q.ans[1]}`);
   expect(odd([q.ask, q.why, ...(q.t === 'pick' ? q.opts : []), answer(q)].map((v) => (draw ? show(v) : plain(v))).join(' '))).toBeNull();
-  if (draw && q.fig) expect(odd(renderToString(q.fig)), q.ask).toBeNull();
+  expect(messy(`${answer(q)} ${(q.fig?.props as { label?: string } | undefined)?.label ?? ''}`), q.ask).toBeNull();
+  if (draw && q.fig) {
+    const html = renderToString(q.fig);
+    expect([odd(html), messy(told(html))], q.ask).toEqual([null, null]);
+  }
+  for (const g of planes([q.fig, q.t === 'look' && q.opts])) expect(outside(g), `${q.ask}: 図 (${g.x}、${g.y}) からはみ出す点`).toEqual([]);
   expect(plain(q.ask).length, q.ask).toBeLessThanOrEqual(130);
   expect(plain(q.why).length, q.why).toBeLessThanOrEqual(170);
   expect(q.ask).toMatch(/[？。]$/);
   if (q.t === 'num') {
-    expect(q.parts?.length ?? 1, q.ask).toBe(q.ans.length);
+    // 行列の欄は、スマホの幅に入る 3 列まで。3 列だと欄が細いので、小数は端が隠れる
+    if (q.grid) expect([q.grid[0] * q.grid[1], q.grid[1] < 3 || (q.grid[1] === 3 && q.ans.every(Number.isInteger)), q.neg, q.parts, q.unit], q.ask).toEqual([q.ans.length, true, true, undefined, undefined]);
+    else expect(q.parts?.length ?? 1, q.ask).toBe(q.ans.length);
     for (const v of q.ans) expect(Math.abs(v * 1e4 - Math.round(v * 1e4)), `${q.ask} → ${v} は、けたが多くて打てない`).toBeLessThan(1e-5);
     if (!q.neg) expect(Math.min(...q.ans), `${q.ask}: 負の数が答えなら neg を付ける`).toBeGreaterThanOrEqual(0);
     expect(judge(q, q.ans.map((v) => String(+v.toFixed(6))))).toBe(true);
@@ -58,8 +77,9 @@ function check(q: Q, draw: boolean) {
   } else if (q.t === 'look') {
     expect(q.opts.length).toBeGreaterThanOrEqual(2);
     if (draw) {
-      const drawn = q.opts.map((o) => renderToString(o).replace(/ aria-label="[^"]*"/g, ''));
-      expect(odd(drawn.join('')), q.ask).toBeNull();
+      const html = q.opts.map((o) => renderToString(o));
+      const drawn = html.map((s) => s.replace(/ aria-label="[^"]*"/g, ''));
+      expect([odd(drawn.join('')), messy(told(html.join('')))], q.ask).toEqual([null, null]);
       expect(new Set(drawn).size, `${q.ask}: 同じ図の選択肢`).toBe(drawn.length);
     }
   } else if (q.t === 'plot') {

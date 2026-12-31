@@ -56,7 +56,7 @@ test('どの単元も、数の始まりから道がつながっている', () =>
   expect(roots).toEqual(['tally', 'shapes-around']);
   // 行き止まりは、学年の終わりか、読み物で終わるものだけ
   const ends = UNITS.filter((u) => u.grade !== 'r' && !nextOf(u.id).length);
-  for (const u of ends) expect(['o', 'e3', 'e4', 'e6', 'j3', 'm1', 'ma', 'm2', 'mb', 'm3', 'mc', 'e2', 'e5', 'uc', 'fa', 'fb', 'fd'], u.id).toContain(u.grade);
+  for (const u of ends) expect(['o', 'e3', 'e4', 'e6', 'j3', 'm1', 'ma', 'm2', 'mb', 'm3', 'mc', 'e2', 'e5', 'uc', 'ub', 'ua', 'fa', 'fb', 'fd'], u.id).toContain(u.grade);
 });
 
 test('例の部品には、題も説明もある', () => {

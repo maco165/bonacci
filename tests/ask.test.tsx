@@ -4,7 +4,7 @@ import { OPEN } from '../src/content/open';
 import { DRILLS } from '../src/islands';
 import { wordsOf } from '../src/islands/Quiz';
 import { asked, figure, links, prompt, told } from '../src/lib/ask';
-import { answer, makeSet, seedOf, spots, type Got, type Q } from '../src/lib/drill';
+import { answer, cells, makeSet, seedOf, spots, type Got, type Q } from '../src/lib/drill';
 import { typed } from '../src/lib/math';
 import { SETS, type SetId } from '../src/lib/quiz';
 import { UNIT } from '../src/content/units';
@@ -49,14 +49,18 @@ describe.each(OPEN.map((u) => [u.id, u] as const))('%s', (id, unit) => {
 });
 
 it('どこの単元かを、学校に合わせて言う', () => {
-  expect(['area-triangle', 'negative', 'logarithm', 'clt', 'kelly'].map((id) => fromOf(UNIT.get(id)!))).toEqual([
-    '小学 5 年の算数「三角形と四角形の面積」', '中学 1 年の数学「正の数と負の数」', '高校の数学 II「対数関数」', '大学の確率と統計「大数の法則と中心極限定理」', 'お金の数学「ケリー基準」',
+  expect(['area-triangle', 'negative', 'logarithm', 'clt', 'gradient', 'kelly'].map((id) => fromOf(UNIT.get(id)!))).toEqual([
+    '小学 5 年の算数「三角形と四角形の面積」', '中学 1 年の数学「正の数と負の数」', '高校の数学 II「対数関数」', '大学の確率と統計「大数の法則と中心極限定理」', '大学の微分積分「勾配降下法」', 'お金の数学「ケリー基準」',
   ]);
 });
 it('表は 1 行ずつ、並べた図は名前を前に出して書く', () => {
   const find = (id: string, test: (q: Q) => boolean) => makeSet(DRILLS[`./drills/${id}.tsx`].default, 1, 60).find(test)!;
   expect(figure(find('tables-graphs', (q) => /生まれた季節の表/.test(q.ask)).fig)).toMatch(/^表\n季節 \| 春 \| 夏 \| 秋 \| 冬\n人数( \| \d+){4}$/);
   expect(figure(find('time-span', (q) => /左の時刻から/.test(q.ask)).fig)).toMatch(/^始まり: 時計。短い針は .+\n終わり: 時計。短い針は .+$/);
+});
+it('行列で答える問題は、答えの大きさを言う', () => {
+  const formOf = (rows: number[][]) => asked('', cells('', rows, '')).form;
+  expect([formOf([[2, 1], [0, 1]]), formOf([[3], [1]])]).toEqual(['答えの形: 2 行 2 列の行列', '答えの形: 数を縦に 2 つ並べたベクトル']);
 });
 it('リンクを開くと、同じ文が入っている', () => {
   const text = '問題: x² + 1 = 5 & y は？ #1\n「a⃗・b⃗」+ 50%';

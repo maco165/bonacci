@@ -10,7 +10,8 @@ type Base = {
   /** 答えのあとに出す説明。どう計算するかを 1〜2 文で */
   why: string;
 };
-export type Num = Base & { t: 'num'; ans: number[]; unit?: string; parts?: [string, string?][]; neg?: boolean };
+/** grid は、答えが行列のときの [行の数, 列の数]。ans は、左上から右へ、行の順に並べる */
+export type Num = Base & { t: 'num'; ans: number[]; unit?: string; parts?: [string, string?][]; neg?: boolean; grid?: [number, number] };
 export type Frac = Base & { t: 'frac'; ans: [number, number]; neg?: boolean };
 export type Pick = Base & { t: 'pick'; opts: string[]; ans: number };
 export type Look = Base & { t: 'look'; opts: VNode[]; ans: number };
@@ -27,6 +28,8 @@ export type Drill = Maker[];
 type More = { fig?: VNode };
 /** 数で答える。ans を配列にすると欄が増え、parts に [前の字, 後ろの字] を書く。負の数もありえる問題には neg を付ける */
 export const num = (ask: string, ans: number | number[], why: string, more: More & { unit?: string; parts?: [string, string?][]; neg?: boolean } = {}): Num => ({ t: 'num', ask, ans: [ans].flat(), why, ...more });
+/** 行列で答える。行ごとに成分を並べる。cells('…', [[2, 1], [0, 1]], '…')。1 列にすると、縦に並べたベクトルになる */
+export const cells = (ask: string, rows: number[][], why: string, more: More = {}): Num => ({ t: 'num', ask, ans: rows.flat(), grid: [rows.length, rows[0].length], neg: true, why, ...more });
 /** 分数で答える。約分した [分子, 分母] を書く */
 export const frac = (ask: string, ans: [number, number], why: string, more: More & { neg?: boolean } = {}): Frac => ({ t: 'frac', ask, ans, why, ...more });
 /** 言葉や式から選ぶ。先頭が正解。並びは毎回変わる。順番に意味があるとき (はい・いいえ など) は keep に正解の番号を書く */
@@ -108,6 +111,11 @@ export const surd = (n: number, k = 1) => {
   return rest === 1 ? show(out) : `${co(out)}√${rest}`;
 };
 
+/** 式の中の行列。行ごとに成分を並べる。mat([[2, -1], [0, 1]]) は [2 −1; 0 1]。空白の入る式は { } で囲む。1 行だけなら [2 −1;] */
+export const mat = (rows: (number | string)[][]) => `[${rows.map((row) => row.map((v) => (typeof v === 'number' ? show(v) : / /.test(v) ? `{${v}}` : v)).join(' ')).join('; ')}${rows.length === 1 ? ';' : ''}]`;
+/** 式の中の、縦に並べたベクトル。col(3, -1) は [3; −1] */
+export const col = (...vs: (number | string)[]) => mat(vs.map((v) => [v]));
+
 const GRAPHS: unknown[] = [Band, Bars, Boxes, DotPlot, Hist, Lines, NumLine, Pareto, Pics, Pie, Plane, Scatter];
 /** グラフを読む・選ぶ・かく問題か */
 export const isGraph = (q: Q) => q.t === 'plot' || q.t === 'rods' || (!!q.fig && GRAPHS.includes(q.fig.type)) || (q.t === 'look' && GRAPHS.includes(q.opts[0].type));
@@ -180,6 +188,8 @@ export const spots = (q: Plot) => {
   const all = range(Math.ceil(q.x[0]), q.x[1]).flatMap((x) => range(Math.ceil(q.y[0]), q.y[1]).filter((y) => q.on(x, y)).map((y): P2 => [x, y]));
   return all.length === q.need ? dots(all) : undefined;
 };
+/** 行列で答える問題の、答えの大きさ */
+export const sizeOf = ([rows, cols]: [number, number]) => (cols === 1 ? `数を縦に ${rows} つ並べたベクトル` : `${rows} 行 ${cols} 列の行列`);
 /** 数に単位を付ける */
 const sized = (v: number, unit?: string) => `${show(v)}${unit ? `${unit === '%' ? '' : ' '}${unit}` : ''}`;
 /** 図から選ぶ問題の、選択肢の印 */
@@ -190,6 +200,8 @@ export type Got = number[] | P2[];
 export const written = (q: Hidden, got: Got): string => {
   if (q.t === 'plot') return dots(got as P2[]);
   const v = got as number[];
+  const cols = q.t === 'num' && q.grid?.[1];
+  if (cols) return `$${mat(range(0, v.length - 1, cols).map((i) => v.slice(i, i + cols)))}$`;
   return q.t === 'num' ? (q.parts ? joined(q.parts, v) : sized(v[0], q.unit))
     : q.t === 'frac' ? `$${v[0] < 0 ? '−' : ''}{${show(Math.abs(v[0]))}|${show(v[1])}}$`
     : q.t === 'pick' ? q.opts[v[0]]

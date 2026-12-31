@@ -2,7 +2,12 @@
 import { SOURCES } from '../src/content/sources';
 import { parse, type Node } from '../src/lib/math';
 
-/** 式と印を取りのぞいたあとに残ってはいけない字と、行き先の無い出典 */
+/** 計算の誤差がそのまま出た長い小数 (48.00000000000001 など) と、1e-7 の形の数 (式の中では「1 e -7」に分かれる。2e^{−2x} は正しい式なので、離れた − は見ない)。前後の文も返す。「…」で終わる 0.142857142857… は、わざと書いたもの */
+export const messy = (s: string): string | null => { const m = /\d\.\d{10,}(?![\d…])|\d\s*e\s*-\s*\d|\de[−+]\d/.exec(s); return m && s.slice(Math.max(m.index - 40, 0), m.index + 40); };
+/** 描いた HTML のうち、目か耳に届く文だけ */
+export const told = (html: string): string => [...html.matchAll(/ aria-label="([^"]*)"/g)].map((m) => m[1]).join(' ') + html.replace(/<[^>]*>/g, ' ');
+
+/** 式と印を取りのぞいたあとに残ってはいけない字と、行き先の無い出典、長すぎる小数 */
 export function broken(s: string): string[] {
   const out: string[] = [];
   if ((s.match(/\$/g) ?? []).length % 2) out.push(`$ が奇数: ${s}`);
@@ -10,6 +15,8 @@ export function broken(s: string): string[] {
   for (const [, id] of rest.matchAll(/\[\^(\w+)\]/g)) if (!(id in SOURCES)) out.push(`無い出典 ${id}: ${s}`);
   const left = /\*\*|\[\[|\]\]|[{}|_^]|--|—|[!！]/.exec(rest.replace(/\[\^\w+\]/g, ''));
   if (left) out.push(`${left[0]} が残っている: ${s}`);
+  const digits = messy(s);
+  if (digits) out.push(`けたの多すぎる数: ${digits}`);
   const name = /足し算|引き算|掛け算|割り算/.exec(s);
   if (name) out.push(`${name[0]} は、「たし算・ひき算・かけ算・わり算」の形で書く: ${s}`);
   return out;
@@ -48,16 +55,79 @@ const value = (js: string): number => {
   const safe = js.replace(/(^|[(*/+=\-\s])-(?=\s*[\d(M][^+\-*/=]*\*\*)/g, '$1-1*');
   try { return Function(`return (${safe})`)() as number; } catch { return NaN; }
 };
+type Grid = number[][];
+const one = (g: Grid) => g.length === 1 && g[0].length === 1;
+const times = (a: Grid, b: Grid): Grid => (one(a) ? b.map((row) => row.map((v) => v * a[0][0])) : one(b) ? times(b, a)
+  : a[0].length !== b.length ? [[NaN]] : a.map((row) => b[0].map((_, k) => row.reduce((s, v, j) => s + v * b[j][k], 0))));
+const plus = (a: Grid, b: Grid): Grid => (a.length !== b.length || a[0].length !== b[0].length ? [[NaN]] : a.map((row, i) => row.map((v, j) => v + b[i][j])));
+/** 行列を 2 回・3 回と掛けたものと、2 行 2 列の逆行列。ほかの指数は NaN */
+const power = (g: Grid, n: number): Grid => {
+  if (one(g)) return [[g[0][0] ** n]];
+  if (Number.isInteger(n) && n > 0) return Array.from({ length: n }, () => g).reduce(times);
+  if (n !== -1 || g.length !== 2 || g[0].length !== 2) return [[NaN]];
+  const [[a, b], [c, d]] = g;
+  return times([[1 / (a * d - b * c)]], [[d, -b], [-c, a]]);
+};
+/** 数だけの行列の式を計算して、等号で分けた順に返す。数は 1 行 1 列の行列とみなす。文字や、知らない記号があれば null */
+function grids(nodes: Node[]): Grid[] | null {
+  const sides: { by: number; all: Grid[] }[][] = [[{ by: 1, all: [] }]];
+  let det = false;
+  const put = (g: Grid) => {
+    sides.at(-1)!.at(-1)!.all.push(!det ? g : g.length === 2 && g[0].length === 2 ? [[g[0][0] * g[1][1] - g[0][1] * g[1][0]]] : [[NaN]]);
+    det = false;
+  };
+  for (const n of nodes) {
+    if (n.t === 'text') {
+      for (const mark of n.s.match(/[\d.]+|\S/g) ?? []) {
+        const terms = sides.at(-1)!;
+        if (/\d/.test(mark)) put([[Number(mark)]]);
+        else if (mark === '=') sides.push([{ by: 1, all: [] }]);
+        else if (mark === '+' || mark === '−') {
+          const by = mark === '+' ? 1 : -1;
+          if (terms.at(-1)!.all.length) terms.push({ by, all: [] });
+          else terms.at(-1)!.by *= by;
+        } else if (mark !== '×' && mark !== '·') return null;
+      }
+    } else if (n.t === 'fn' && n.s === 'det') det = true;
+    else if (n.t === 'matrix') {
+      const cells = n.rows.map((row) => row.map(code));
+      if (cells.flat().some((js) => js === null || js.includes('='))) return null;
+      put(cells.map((row) => row.map((js) => value(js!))));
+    } else if (n.t === 'paren' || n.t === 'group') {
+      const inner = grids(n.a);
+      if (inner?.length !== 1) return null;
+      put(inner[0]);
+    } else if (n.t === 'script' && n.up && !n.down) {
+      const [js, all] = [code(n.up), sides.at(-1)!.at(-1)!.all];
+      if (js === null || !all.length) return null;
+      all.push(power(all.pop()!, value(js)));
+    } else {
+      const js = code([n]);
+      if (js === null) return null;
+      put([[value(js)]]);
+    }
+  }
+  return sides.map((terms) => terms.map(({ by, all }) => (all.length ? all.reduce(times, [[by]]) : [[NaN]])).reduce(plus));
+}
 /** 式のすぐ後ろで、「は、まちがいです」「ではありません」と言っているか */
 const denied = /^[^。$]{0,20}?(まちが|誤り|ではな|ではあり|にならな|になりませ|とはならな|とはなりませ|できな|できませ|成り立たな|成り立ちませ|おかし)/;
 /** 「8 × 4 ÷ 2 = 16」のような式の、等号の両側が合わないもの。すぐ後ろで、まちがいだと言っている式は見ない */
 export function wrong(s: string): string[] {
   return [...s.matchAll(/\$([^$]+)\$/g)].flatMap(({ 0: all, 1: math, index }) => {
     if (denied.test(s.slice(index + all.length))) return [];
-    const js = code(parse(math));
-    if (!js?.includes('=')) return [];
-    const sides = js.split('=').map((side) => (side.trim() ? value(side) : NaN));
+    const nodes = parse(math);
+    const js = code(nodes);
+    const sides = js === null ? (math.includes(';') ? grids(nodes) : null) : js.split('=').map((side): Grid => [[side.trim() ? value(side) : NaN]]);
+    if (!sides || sides.length < 2) return [];
     // 計算できない書き方は、まちがいではなく書き直しの印として返す
-    return sides.some((v) => !Number.isFinite(v)) ? [`計算できない式: ${math}`] : sides.some((v) => Math.abs(v - sides[0]) > 1e-6 * Math.max(1, Math.abs(v))) ? [`合わない式: ${math} (${sides.join(' と ')})`] : [];
+    if (sides.flat(2).some((v) => !Number.isFinite(v))) return [`計算できない式: ${math}`];
+    const [first, ...rest] = sides;
+    const same = (g: Grid) => g.length === first.length && g.every((row, i) => row.length === first[i].length && row.every((v, j) => Math.abs(v - first[i][j]) <= 1e-6 * Math.max(1, Math.abs(v))));
+    return rest.every(same) ? [] : [`合わない式: ${math} (${sides.map((g) => g.map((row) => row.join(' ')).join('; ')).join(' と ')})`];
   });
 }
+/** 「= …」で始まる途中の式を、前の行の式の続きにして返す。1 行ずつ見ると、左辺が無くて確かめられない */
+export const chained = (lines: string[]): string[] => lines.reduce<string[]>((out, s) => {
+  const before = out.at(-1)?.match(/^\$([^$]+)\$$/)?.[1];
+  return [...out, before && s.startsWith('$= ') ? `$${before} ${s.slice(1)}` : s];
+}, []);

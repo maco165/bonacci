@@ -314,6 +314,7 @@ footer p{max-width:52em}
 .m .fn{padding-inline:.12em}
 .m sup,.m sub{font-size:.7em;line-height:0;vertical-align:baseline;position:relative}
 .m sup{top:-.52em}
+.m sup:has(.fr){top:0;vertical-align:.52em} /* top では、行の高さに数えられず、肩の分数が上の行に重なる */
 .m sub{top:.26em}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;line-height:1.2;margin-inline:.12em}
 .fr>span{padding:0 .22em}
@@ -383,7 +384,7 @@ footer p{max-width:52em}
 @media(min-width:840px){.steps-nav{top:54px}.web section{scroll-margin-top:120px}}
 @media(min-width:960px){ /* これより狭いと、4 列に並べた札の名前が、言葉の途中で折れる */
   .web section{display:grid;grid-template-columns:84px minmax(0,1fr)}
-  .web section>h2{grid-row:1/9;margin-top:9px}
+  .web section>h2{grid-row:1/9;margin-top:9px;padding-right:0} /* 4 字の言葉 (線形代数) が、途中で折れない幅にする */
   .web-row{grid-column:2;display:grid;grid-template-columns:minmax(0,10fr) minmax(0,9fr) minmax(0,8fr) minmax(0,7fr);gap:10px 18px}
   .web-row>ul{display:flex}
   .web-panel{grid-column:1/-1}
@@ -419,6 +420,8 @@ footer p{max-width:52em}
 .q .field input{width:6.2em}
 .q form:has(.part~.part) .field input{width:4.6em}
 .minus{padding:0;width:48px;font-size:20px;border-color:var(--soft)}
+.cells{display:inline-grid;grid-template-columns:repeat(var(--n),minmax(0,3.6em));gap:6px;padding:5px 9px;border:solid;border-width:0 2px;border-radius:14px}
+.q .cells input{width:100%;padding-inline:4px;text-align:center}
 .over{display:inline-grid;gap:5px;justify-items:center}
 .over i{width:100%;height:3px;background:var(--ink)}
 .opts.short{display:flex;flex-wrap:wrap} /* 2 つずつ。長い式や数は 1 つずつ */

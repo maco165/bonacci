@@ -260,24 +260,72 @@ if (signed) {
   });
 }
 
+const boxed = find((q) => q.grid?.[1] > 1);
+if (boxed) {
+  scene('行列の欄', { viewport: { width: 320, height: 568 } }, async (page, ok, open) => {
+    const q = await reach(page, open, boxed);
+    const [fields, sign] = [page.locator('.cells input'), page.locator('.cells + .minus')];
+    const values = () => fields.evaluateAll((all) => all.map((e) => e.value));
+    const spots = await fields.evaluateAll((all) => all.map((e) => { const { x, y } = e.getBoundingClientRect(); return [e.ariaLabel, x, y]; }));
+    const [xs, ys] = [1, 2].map((k) => [...new Set(spots.map((s) => s[k]))].sort((a, b) => a - b));
+    ok('名前の行と列が、並んでいる所と合う', spots.map(([name]) => name), spots.map(([, x, y]) => `${ys.indexOf(y) + 1} 行 ${xs.indexOf(x) + 1} 列`));
+    const [none, end] = [q.ans.map(() => ''), q.ans.length - 1];
+    await sign.click();
+    ok('打つ前の ± は、左上の欄に付く', await values(), none.with(0, '−'));
+    await sign.click();
+    await fields.nth(end).fill('3');
+    await sign.click();
+    ok('打ったあとの ± は、その欄だけに付く', await values(), none.with(end, '−3'));
+    ok('± を押しても、打っていた欄に戻る', await fields.nth(end).evaluate((e) => e === document.activeElement));
+    await fields.first().fill('5');
+    for (let i = 1; i <= end; i++) await fields.nth(i).focus();
+    await sign.press('Enter');
+    ok('Tab で ± まで行くと、通った欄ではなく、打った欄に付く', await values(), none.with(0, '−5').with(end, '−3'));
+    await fields.nth(1).focus();
+    await sign.click();
+    ok('スマホの「次へ」で移った欄から ± を押すと、その欄に付く', await values(), none.with(0, '−5').with(1, '−').with(end, '−3'));
+    for (const i of [0, 1, end]) await fields.nth(i).fill(i === end ? '3' : '');
+    await page.getByRole('button', { name: '答える', exact: true }).click();
+    ok('空の欄があれば、まちがいにせずに言う', await page.locator('.res').innerText(), '欄を全部うめてください。');
+    for (const [i, v] of q.ans.entries()) await fields.nth(i).fill(String(i === end ? v + 1 : v));
+    await page.getByRole('button', { name: '答える', exact: true }).click();
+    ok('1 つでもちがえば、まちがい', (await page.locator('.res b').first().innerText()).startsWith('答えは'));
+  });
+}
+
+/** 部品が動き出す前の、練習のページを開く。返す関数を呼ぶと、動き出す */
+const early = async (page, id) => {
+  let arrive;
+  const late = new Promise((done) => (arrive = done));
+  await page.route('**/assets/*.js', (route) => late.then(() => route.continue()));
+  await page.goto(`${base}practice/${id}/`, { waitUntil: 'commit' });
+  return async () => { arrive(); await page.waitForFunction(ready); };
+};
+const first = OPEN.find(({ id }) => setOf(id)[0].grid);
+if (first) {
+  scene('動き出す前に、行列の欄へ打ったとき', {}, async (page, ok) => {
+    const start = await early(page, first.id);
+    const field = page.locator('.cells input').nth(1);
+    await field.fill('5');
+    await start();
+    await page.locator('.cells + .minus').click();
+    ok('± は、打っていた欄に付く', await page.locator('.cells input').evaluateAll((all) => all.map((e) => e.value)), setOf(first.id)[0].ans.map((_, i) => (i === 1 ? '−5' : '')));
+  });
+}
 const typed = OPEN.find(({ id }) => { const [q] = setOf(id); return q.t === 'num' && !q.parts; });
 if (typed) {
   scene('動き出す前に答え始めたとき', {}, async (page, ok) => {
     const { id } = typed;
-    let arrive;
-    const late = new Promise((done) => (arrive = done));
     // 解いたことのある単元は、開くたびに数が変わる
     await page.addInitScript((unit) => localStorage.setItem('bonacci.v1', JSON.stringify({ units: { [unit]: { best: 60, n: 1, at: '2026-12-30' } } })), id);
-    await page.route('**/assets/*.js', (route) => late.then(() => route.continue()));
-    await page.goto(`${base}practice/${id}/`, { waitUntil: 'commit' });
+    const start = await early(page, id);
     const ask = () => page.locator('.q h2').innerText();
     const field = page.locator('.q input').first();
     await field.fill('123');
     const was = await ask();
     await field.press('Enter');
     ok('Enter を押しても、ページは開き直らない', [page.url(), await field.inputValue()], [`${base}practice/${id}/`, '123']);
-    arrive();
-    await page.waitForFunction(ready);
+    await start();
     await page.getByRole('button', { name: '答える', exact: true }).click();
     await page.locator('.go-next').waitFor();
     ok('打っていた問題のまま、答え合わせをする', [await ask(), await field.inputValue()], [was, '123']);
