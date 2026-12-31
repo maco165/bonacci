@@ -40,7 +40,7 @@ export default play({
         {range(85, 110, 5).map((v) => <g key={v}><path d={`M${AXIS - 4} ${Y(v)}h8`} stroke={C.ink} /><Tx x={AXIS - 9} y={Y(v) + 4.5} s={v} at="end" size={12.5} c={v === 100 ? 'ink' : 'soft'} /></g>)}
         <path d={`M${AXIS} ${Y(100)}H334`} stroke={C.ink} stroke-dasharray="4 3" />
         <path d={`M${AXIS + 3} ${Y(p)}l14-8v16z`} fill={C.red} />
-        <Tx x={AXIS + 22} y={Y(p) + (Math.abs(p - 100) < 1.5 ? -8 : 6)} s={num(p)} at="start" size={18} c="red" bold halo />
+        <Tx x={AXIS + 22} y={Y(p) + (Math.abs(p - 100) >= 1.5 ? 6 : p < 100 ? 14 : -8)} s={num(p)} at="start" size={18} c="red" bold halo />
       </Svg>
     );
   },
