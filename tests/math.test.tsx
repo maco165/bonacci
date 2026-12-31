@@ -56,6 +56,9 @@ test('読み上げの文は、形が無くても伝わる', () => {
   expect(spoken('$A = [2 1; 0 1]$')).toBe('A = 行列 2、1、次の行 0、1');
   expect(spoken('$[{2 − λ} 1; 1 {2 − λ}]$')).toBe('行列 2 − λ、1、次の行 1、2 − λ');
   expect(spoken('$det A$ と ${∂f|∂x}$')).toBe('det A と ∂x 分の ∂f');
+  expect(spoken('$100 ≡ 2 (mod 7)$')).toBe('100 合同 2 (モッド 7)');
+  expect(plain('$100 ≡ 2 (mod 7)$')).toBe('100 ≡ 2 (mod 7)');
+  expect(html('$100 ≡ 2 (mod 7)$')).toMatch(/<span class="vh">100 合同 2 \(モッド 7\)<\/span>.*<span class="fn">mod<\/span>\u00a0<span>7<\/span>/);
   // 形のない式には、読み上げの文を足さない
   expect(html('$8 + 5 = 13$')).not.toContain('vh');
   expect(html('${3|4}$')).toContain('<span class="vh">4 分の 3</span><span aria-hidden="true">');
