@@ -12,7 +12,7 @@ export default play({
     const q: P2 = [x, (x + 5) / 3];
     return (
       <Plane x={[-2.4, 6.4]} y={[-0.8, 4]} num={1}
-        curves={[{ f: (v) => (v + 5) / 3, c: 'soft', dash: true }, { f: (v) => v / 3, c: 'soft', dash: true }]}
+        curves={[{ f: (v) => (v + 5) / 3, c: 'soft', dash: true }, { f: (v) => v / 3, c: 'soft', dash: true, from: 0 }]}
         polys={[{ at: [[0, 0], [3, 1], [3 + q[0], 1 + q[1]], q], c: 'gold' }]}
         segs={[...HEIGHT, { a: [5.75, 2.55], b: [5.75, 2.55], name: '高さ' }, { a: [0, 0], b: [3, 1], c: 'blue', arrow: true }, { a: [0, 0], b: q, c: 'red', arrow: true }]}
         label={`原点から、青い矢印が $(3, 1)$ へ、赤い矢印が $(${rat(2 * x, 2)}, ${rat(2 * x + 10, 6)})$ へ伸び、この 2 本を 2 辺とする平行四辺形が塗ってある。赤い矢印の先は、青い矢印と平行な点線の上にある`} />
