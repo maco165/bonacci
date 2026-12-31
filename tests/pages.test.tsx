@@ -192,9 +192,9 @@ describe('練習と読み物のつながり', () => {
     for (const id of DOCS.keys()) if (!unitsOf(id).some((u) => isOpen(u.id))) expect(`readings/${id}/` in html, id).toBe(false);
   });
   it('練習の一覧に、開ける単元が全部ある。グラフの一覧は、グラフの問題のある単元だけ', () => {
-    const units = (path: string) => [...linksOf(path)].flatMap((to) => /^practice\/([\w-]+)\/$/.exec(to)?.[1] ?? []).filter((id) => UNITS.some((u) => u.id === id));
-    expect(units('practice/')).toEqual(OPEN.map((u) => u.id));
-    expect(units('practice/graphs/')).toEqual(OPEN.filter(hasGraph).map((u) => u.id));
+    const units = (path: string) => [...html[path].matchAll(/<details.*?<\/details>/gs)].flatMap(([list]) => [...list.matchAll(/<a href="([^"]+)"[^>]*data-unit="([\w-]+)"/g)].map((m) => [m[2], new URL(m[1], `https://x/${path}`).pathname.slice(1)]));
+    expect(units('practice/')).toEqual(UNITS.filter((u) => isOpen(u.id) || u.path).map((u) => [u.id, u.quiz ?? `practice/${u.id}/`]));
+    expect(units('practice/graphs/').map(([id]) => id)).toEqual(OPEN.filter(hasGraph).map((u) => u.id));
   });
   it('地図に、全部の単元がある。開くのは、ページのあるものだけ', () => {
     const map = html['themes/'];

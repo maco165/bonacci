@@ -23,9 +23,8 @@ export const MoneyNote = ({ unit }: { unit: Unit }) => (unit.money || gradeOf(un
 export const hasGraph = (u: Unit) => graphsOf(DRILLS[`./drills/${u.id}.tsx`].default).length > 0;
 
 /** 単元への入り口。まだ無い単元は、字だけにする */
-export const UnitLink = ({ unit, children, hash = '' }: { unit: Unit; children?: ComponentChildren; hash?: string }) => {
+export const UnitLink = ({ unit, children, hash = '', to = pathOf(unit) }: { unit: Unit; children?: ComponentChildren; hash?: string; to?: string | null }) => {
   const body = <><FieldIcon field={unit.field} /><span><T s={unit.name} /></span>{children}<Done /></>;
-  const to = pathOf(unit);
   return to ? <A to={to + hash} class="unit" data-unit={unit.id}>{body}</A> : <span class="unit soon">{body}</span>;
 };
 
