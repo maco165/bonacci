@@ -9,7 +9,8 @@ const mix = (w: number, a: P2, b: P2, rho = 0): P2 => {
 };
 const one = (v: number) => tidy(Math.round(v * 10) / 10);
 /** 点の座標。揺れは小数第 1 位まで */
-const at = ([x, y]: P2) => `(${Math.abs(one(x) - x) < 1e-9 ? '' : '約 '}${one(x)}, ${n(y)})`;
+const swing = (x: number) => `${Math.abs(one(x) - x) < 1e-9 ? '' : '約 '}${one(x)}`;
+const at = ([x, y]: P2) => `(${swing(x)}, ${n(y)})`;
 const marks = (vs: number[]) => vs.map((v): [number, string] => [v, `${v}`]);
 /** 割合を掛けた揺れの、2 乗の和が、きれいな平方になる組。[A の割合, A の揺れ, B の揺れ] (%) */
 const CLEAN = [20, 30, 40, 60, 70, 80].flatMap((w) => range(5, 40, 5).flatMap((a) => range(5, 50, 5).map((b) => [w, a, b]))).filter(([w, a, b]) => a !== b && [(w * a) / 100, ((100 - w) * b) / 100, mix(w, [a, 0], [b, 0])[0]].every((v) => Number.isInteger(tidy(v))));
@@ -54,15 +55,17 @@ export default [
     return num(`図は、A と B を混ぜるときの、揺れ (横) と収益率の平均 (縦) の例です。点の横の字は、A の割合です。平均は A だけなら ${ma}%、B だけなら ${mb}% です。揺れがいちばん小さい点の、A の割合と平均は？`, [best, mean],
       `いちばん左の点が、揺れのいちばん小さい混ぜ方で、A の割合は ${best}% です。平均は割合どおりなので、$${best / 100} × ${ma} + ${tidy(1 - best / 100)} × ${mb} = ${mean}$ で、${mean}% です。`, {
         parts: [['A の割合', '%'], ['平均', '%']],
-        fig: <Plane {...frame(2 * s, low + up)} xt={marks([s, 2 * s])} curves={[{ p: (t) => mix(t, a, b), t: [0, 100], c: 'blue' }]} points={shares.map((w) => ({ at: mix(w, a, b), name: `${w}%`, c: 'ink' as const, d: side(w) }))} label={`A の割合ごとの揺れは、${shares.map((w) => `${w}% で ${at(mix(w, a, b)).slice(1).split(',')[0]}`).join('、')}。${ma < mb ? '下' : '上'}の端が A だけ、${ma < mb ? '上' : '下'}の端が B だけの点`} />,
+        fig: <Plane {...frame(2 * s, low + up)} xt={marks([s, 2 * s])} curves={[{ p: (t) => mix(t, a, b), t: [0, 100], c: 'blue' }]} points={shares.map((w) => ({ at: mix(w, a, b), name: `${w}%`, c: 'ink' as const, d: side(w) }))} label={`A の割合ごとの揺れは、${shares.map((w) => `${w}% で${swing(mix(w, a, b)[0]).replace(/^(?!約)/, ' ')}`).join('、')}。${ma < mb ? '下' : '上'}の端が A だけ、${ma < mb ? '上' : '下'}の端が B だけの点`} />,
       });
   },
   // 下の側は選ばれない
   (r) => {
-    const s = r.pick([10, 15, 20]);
-    const [k, best, lows, highs] = r.pick([[1, 50, [70, 75, 80], [10, 20, 25, 30]], [2, 80, [90], [20, 30, 40, 50]]] as [number, number, number[], number[]][]);
-    const [low, up] = [r.int(k === 1 ? 3 : 1, 5), r.pick([5, 6, 8])];
-    const [a, b]: P2[] = [[s, low], [k * s, low + up]];
+    const even = r.pick([true, false]); // A と B の揺れが同じか
+    const [sa, sb] = r.pick(even ? [[10, 10], [15, 15], [20, 20]] : [[15, 20], [30, 40]]);
+    // いちばん左の A の割合、P の割合 (下の側、上の側)、平均の差。P は、いちばん左の点と見分けが付くだけはなす
+    const [best, lows, highs, gaps] = even ? [50, [70, 75, 80], [10, 20, 25, 30], [5, 6, 8]] : [64, [84, 90], [20, 30, 40], [5, 10]];
+    const [low, up] = [r.int(even ? 3 : 2, 5), r.pick(gaps)];
+    const [a, b]: P2[] = [[sa, low], [sb, low + up]];
     const under = r.pick([true, false]);
     const w = r.pick(under ? lows : highs);
     const [spot, tip] = [mix(w, a, b), mix(best, a, b)];
@@ -71,7 +74,7 @@ export default [
     return pick('図は、A と B を混ぜるときの、揺れ (横) と収益率の平均 (縦) の例です。点 P から割合を変えて、揺れを大きくせずに、平均を上げられる？', under ? opts : [opts[1], opts[0], ...opts.slice(2)],
       under ? `P は、いちばん左の点より下にあります。真上に、揺れが同じで、平均が ${twin[1]}% の点があります。P の平均は ${spot[1]}% です。下の側の点は、どれもこうなので、平均の高いほうを選ぶなら、選ばれません。`
         : 'P は、いちばん左の点より上にあります。真上に、曲線の点はありません。平均を上げるには、曲線を右上へ進み、揺れを大きくすることになります。このような上の側を、効率的フロンティアといいます。', {
-        fig: <Plane {...frame(k * s, low + up)} xt={marks([...new Set([s, k * s])])} curves={[{ p: (t) => mix(t, a, b), t: [0, 100], c: 'blue' }]} points={[{ at: a, name: 'A', c: 'ink', d: [8, 6] }, { at: b, name: 'B', c: 'ink', d: [8, -4] }, { at: spot, name: 'P', d: under ? [-8, 5] : [-7, -5] }]} label={`A だけの点は ${at(a)}、B だけの点は ${at(b)}。曲線は左へふくらみ、いちばん左は ${at(tip)}。点 P は ${at(spot)}`} />,
+        fig: <Plane {...frame(sb, low + up)} xt={marks([...new Set([sa, sb])])} curves={[{ p: (t) => mix(t, a, b), t: [0, 100], c: 'blue' }]} points={[{ at: a, name: 'A', c: 'ink', d: [8, 6] }, { at: b, name: 'B', c: 'ink', d: [8, -4] }, { at: spot, name: 'P', d: under ? [-8, 5] : [-7, -5] }]} label={`A だけの点は ${at(a)}、B だけの点は ${at(b)}。曲線は左へふくらみ、いちばん左は ${at(tip)}。点 P は ${at(spot)}`} />,
       });
   },
   // 相関を変えると、曲線は左右に動く
@@ -88,7 +91,7 @@ export default [
       (w) => [2 * mix(w, a, b, 1)[0] - base(w)[0], base(w)[1]], // 右へふくらませた、まちがいの曲線
     ];
     const draw = (p: (w: number) => P2) => <Plane small zero x={[0, sb * 1.15]} y={[0, (ma + up) * 1.25]} h={130} grid={[sb / 4, 2]} xt={marks([sa, sb])} yt={marks([ma, ma + up])} names={['', '']} curves={[{ p: base, t: [0, 100], c: 'soft', dash: true }, { p, t: [0, 100], c: 'blue' }]} points={[{ at: a, c: 'ink' }, { at: b, c: 'ink' }]} label={`${at(a)} と ${at(b)} を結ぶ線。A が 50% の所は、点線では ${at([base(50)[0], one(base(50)[1])])}、青い線では ${at([p(50)[0], one(p(50)[1])])}`} />;
-    return look(`点線は、相関 0 の A と B を混ぜるときの、揺れ (横) と収益率の平均 (縦) です。A と B の揺れと平均は同じで、相関が ${n(rho)} のときの曲線 (青) は？`, curves.map(draw),
+    return look(`点線は、相関 0 の A と B を混ぜるときの、揺れ (横) と収益率の平均 (縦) です。A と B の揺れと平均は変えずに、相関を ${n(rho)} にしたときの曲線 (青) は？`, curves.map(draw),
       rho < 0 ? '相関が小さいほど、揺れが打ち消し合うので、曲線は点線より左へふくらみます。平均は割合だけで決まるので、同じ割合の点は、同じ高さのまま左へ動きます。両端の、A だけと B だけの点は動きません。'
         : rho < 1 ? '相関が大きいほど、打ち消し合いが弱くなるので、曲線は点線より右へ寄ります。それでも、相関が 1 より小さいので、A と B を結ぶまっすぐな線よりは左です。同じ割合の点の高さは、変わりません。'
           : '相関が 1 だと、打ち消し合いがありません。揺れも平均も割合どおりになるので、A と B を結ぶまっすぐな線です。相関が 1 より小さければ、曲線はこの線より左へふくらみます。');
