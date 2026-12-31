@@ -22,8 +22,12 @@ function Art({ id }: { id: string }) {
   return <span class="art">{[false, true].map((dark) => <img key={`${dark}`} class={dark ? 'night' : 'day'} src={href(fileOf(id, dark))} alt="" loading="lazy" />)}</span>;
 }
 
+/** 読めなかった絵を、1 秒おいて 1 度だけ取り直す。置き場所 (GitHub Pages) が、ごくまれに 503 を返すため。絵より前に置く */
+const AGAIN = `addEventListener('error',({target:e})=>{if(e.tagName=='IMG'&&!('again'in e.dataset)){e.dataset.again='';setTimeout(()=>e.src=e.src,1e3)}},true)`;
+
 export const Readings = () => (
   <>
+    <script dangerouslySetInnerHTML={{ __html: AGAIN }} />
     <Title name="読み物">
       <p>「なぜそうなる？」に、図で答えます。どれも、練習の単元とつながっています。</p>
       {LISTS.length > 1 && <nav class="tabs" aria-label="学校">{LISTS.map(({ school, at }) => <a key={at} href={`#${at}`}>{school}</a>)}</nav>}
