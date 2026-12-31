@@ -5,7 +5,7 @@ import { needsOf, nextOf, UNIT, UNITS } from '../src/content/units';
 import { GRAPHS } from './drills/graphs';
 import { broken } from './marks';
 
-const drills = UNITS.filter((u) => u.grade !== 'o' && u.grade !== 'r');
+const drills = UNITS.filter((u) => !u.path);
 /** 学習指導要領のある、小・中・高の単元 */
 const school = drills.filter((u) => /^[ejm]/.test(u.grade));
 
@@ -20,7 +20,7 @@ test('学習指導要領の内容の項目は、全部どれかの単元に入�
     const short = GRADES.find((g) => g.id === u.grade)!.short;
     expect(u.code.some((c) => c.startsWith(short)), u.id).toBe(true);
   }
-  // 大学とお金の数学は、要領の外
+  // ほかの段は、要領の外
   for (const u of drills) if (!school.includes(u)) expect(u.code, u.id).toEqual([]);
 });
 

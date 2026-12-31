@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { cut, piled, seen } from './looks.mjs';
 import { base, scene } from './stage.mjs';
-import { GRADES, needsOf, nextOf, OPEN, UNIT } from './units.mjs';
+import { FIRST, GRADES, needsOf, nextOf, OPEN, SCHOOLS, UNIT } from './units.mjs';
 
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('bonacci.v1')));
 const hash = (page) => decodeURI(new URL(page.url()).hash);
@@ -33,7 +33,7 @@ for (const width of [320, 390, 1280]) {
     const needs = needsOf(UNIT.get('area-triangle'));
     const nexts = nextOf('area-triangle').map((u) => u.id);
     ok('札の名前が、言葉の途中で折れない', await page.evaluate(torn), []);
-    ok('はじめは、最初の単元が開いている', [await page.locator('.web a[aria-expanded=true]').count(), await page.locator('.web .now').getAttribute('id')], [1, OPEN[0].id]);
+    ok('はじめは、小学 1 年の最初の単元が開いている', [await page.locator('.web a[aria-expanded=true]').count(), await page.locator('.web .now').getAttribute('id'), UNIT.get(FIRST).grade], [1, FIRST, 'e1']);
     // 上の欄が閉じても、押した札は動かない
     await chip('area-triangle').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const before = await top(page, 'area-triangle');
@@ -68,7 +68,7 @@ for (const width of [320, 390, 1280]) {
     await opened(page, 'area');
     ok('ブラウザーの「戻る」でも戻れる', [hash(page), await page.evaluate(seen, '.web .now')], ['#area', true]);
     // まだ公開していない単元と、ページのある単元
-    const shut = await page.evaluate(() => [...document.querySelectorAll('.web [data-unit]')].find((a) => a.getAttribute('href').startsWith('#') && a.closest('section').id !== 'r')?.id);
+    const shut = await page.evaluate(() => [...document.querySelectorAll('.web [data-unit]')].find((a) => a.getAttribute('href').startsWith('#'))?.id);
     if (shut) {
       await chip(shut).focus();
       await page.keyboard.press('Enter');
@@ -99,7 +99,7 @@ scene('地図の途中の単元を、道の # で開く', { fonts: true, keeps: 
   await page.locator('.web #percent').click();
   await opened(page, 'percent');
   await page.goBack();
-  await opened(page, OPEN[0].id);
+  await opened(page, FIRST);
   ok('はじめの単元が見える', [hash(page), await page.evaluate(seen, '.web .now')], ['', true]);
 });
 
@@ -154,7 +154,7 @@ scene('設定', {}, async (page, ok, open) => {
 
   // 学年
   const grade = GRADES.find((g) => g.id === last.grade).short;
-  ok('開ける単元のある学年だけを選べる', await page.locator('.grades button').allInnerTexts(), ['決めない', ...GRADES.filter((g) => OPEN.some((u) => u.grade === g.id)).map((g) => g.short)]);
+  ok('開ける単元のある学年だけを選べる', await page.locator('.grades button').allInnerTexts(), ['決めない', ...SCHOOLS.flatMap(([school]) => GRADES.filter((g) => g.school === school && OPEN.some((u) => u.grade === g.id))).map((g) => g.short)]);
   await press('学年', grade);
   ok('学年を選ぶ', [(await said()).endsWith('から開きます。'), (await saved(page)).grade], [true, last.grade]);
   await press('1 回の問題数', '10 問');

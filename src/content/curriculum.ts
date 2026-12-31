@@ -1,6 +1,7 @@
-// 学年と領域と、学習指導要領の内容の項目。いま使われている要領 (小・中は 2017 年、高校は 2018 年の告示) に合わせる。
-// 高校の先は、このサイトで分けた段。並びは使う順で、前の段の単元だけを使う
+// 段 (学年) と領域と、学習指導要領の内容の項目。いま使われている要領 (小・中は 2017 年、高校は 2018 年の告示) に合わせる。
+// 小・中・高のほかは、このサイトで分けた段。並びは使う順で、前の段の単元だけを使う
 export const GRADES = [
+  { id: 'o', short: '始まり', name: '数の始まり', school: '始まりと研究' },
   { id: 'e1', short: '小1', name: '小学 1 年', school: '小学校' },
   { id: 'e2', short: '小2', name: '小学 2 年', school: '小学校' },
   { id: 'e3', short: '小3', name: '小学 3 年', school: '小学校' },
@@ -24,10 +25,13 @@ export const GRADES = [
   { id: 'fb', short: '値動き', name: '値動きと危険', school: 'お金の数学' },
   { id: 'fc', short: '値段', name: '値段の決まり方', school: 'お金の数学' },
   { id: 'fd', short: '成績', name: '運と実力', school: 'お金の数学' },
+  { id: 'r', short: '研究', name: '現在の研究', school: '始まりと研究' },
 ] as const;
 export type GradeId = (typeof GRADES)[number]['id'];
+/** 学年を選んでいない人が、始める段 */
+export const START: GradeId = 'e1';
 /** [学校, 一覧の中の場所の名前] */
-export const SCHOOLS = [['小学校', 'elementary'], ['中学校', 'junior'], ['高校', 'high'], ['大学', 'university'], ['お金の数学', 'money']] as const;
+export const SCHOOLS = [['小学校', 'elementary'], ['中学校', 'junior'], ['高校', 'high'], ['大学', 'university'], ['お金の数学', 'money'], ['始まりと研究', 'origins']] as const;
 
 /** 領域。小・中・高で名前の変わる領域を、続けて読めるように 4 つにまとめた (まとめ方は、このサイトのもの) */
 export const FIELDS = {

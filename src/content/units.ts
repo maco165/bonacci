@@ -5,8 +5,7 @@ import type { FieldId, GradeId } from './curriculum';
 export type Part = [text: string, note: string, from?: string];
 export type Unit = {
   id: string;
-  /** o は「数の始まり」、r は「現在の研究」 */
-  grade: GradeId | 'o' | 'r';
+  grade: GradeId;
   field: FieldId;
   name: string;
   ask: string;
@@ -17,7 +16,7 @@ export type Unit = {
   ex: Part[];
   /** 例には出ないが、先に分かっていると楽な単元 */
   more?: string[];
-  /** 練習の代わりに開くページ (o と r だけ)。無ければ、これから作るもの */
+  /** 練習の代わりに開くページ。単元の形にそろえる前からある、テーマと読み物のページだけに付ける */
   path?: string;
   /** お金の数学ではないが、例に売買や投資が出てくる。ページの終わりに「投資をすすめるものではない」の一言を付ける */
   money?: true;

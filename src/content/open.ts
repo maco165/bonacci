@@ -15,7 +15,7 @@ export const OPEN: Unit[] = UNITS.filter((u) => DRILLS[`./drills/${u.id}.tsx`] &
 export const READS = [...DOCS.keys()].filter((id) => OPEN.some((u) => u.read.includes(id)));
 const hasReading = (id: string) => READS.includes(id) || OLDER.includes(id);
 export const isOpen = (id: string) => OPEN.some((u) => u.id === id);
-/** 単元を押したときの行き先。練習か、「数の始まり」と「現在の研究」のページ。まだ無ければ null */
+/** 単元を押したときの行き先。練習か、path のページ。まだ無ければ null */
 export const pathOf = (u: Unit): string | null => {
   const reading = u.path && /^readings\/(.+)\/$/.exec(u.path)?.[1];
   if (reading && !hasReading(reading)) return null;

@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { FILES, SOURCES, type Source } from '../src/content/sources';
 import { STORIES } from '../src/content/stories';
 import { BONE, BONE_TOTAL, CLOCK, CLOCK_SECONDS, ERAS, since, SPANS } from '../src/content/tally';
-import { GRADES } from '../src/content/curriculum';
 import { DOCS, isOpen, OLDER, OPEN, titleOf, unitsOf } from '../src/content/open';
 import { UNITS, type Unit } from '../src/content/units';
 import { DRILLS } from '../src/islands';
@@ -170,8 +169,8 @@ describe('練習と読み物のつながり', () => {
   it('読み物には、対応する練習が 1 つはある', () => {
     for (const id of DOCS.keys()) expect(unitsOf(id).some((u) => `./drills/${u.id}.tsx` in DRILLS), `${id}: 対応する練習のファイルが無い`).toBe(true);
   });
-  it('学校の単元が全部開いていて、README の数と合う', () => {
-    const mine = UNITS.filter((u) => GRADES.some((g) => g.id === u.grade));
+  it('単元が全部開いていて、README の数と合う', () => {
+    const mine = UNITS.filter((u) => !u.path);
     expect(mine.filter((u) => !isOpen(u.id)).map((u) => u.id)).toEqual([]);
     expect(mine.flatMap((u) => u.read).filter((id) => !DOCS.has(id) && !OLDER.includes(id))).toEqual([]);
     expect(/の (\d+) 単元/.exec(readFileSync('README.md', 'utf-8'))![1]).toBe(`${OPEN.length}`);
