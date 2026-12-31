@@ -33,7 +33,7 @@ export default [
   (r) => {
     const [a, b, c, d] = [r.signed(6), r.signed(6), r.signed(5), r.signed(3)];
     if (r.pick([true, true, false])) return num(`$f(0) = ${n(a)}$、$f′(0) = ${n(b)}$、$f″(0) = ${n(2 * c)}$ です。$a + bx + cx^2$ も、0 で同じ 3 つの値になるようにします。$a$、$b$、$c$ は？`, [a, b, c], `$a + bx + cx^2$ の 0 での値は $a$、微分した値は $b$、2 回微分した値は $2c$ です。だから、$a = ${n(a)}$、$b = ${n(b)}$、$c = ${n(2 * c)} ÷ 2 = ${n(c)}$ です。`, { neg: true, parts: [['$a =$'], ['$b =$'], ['$c =$']] });
-    return num(`$f(x)$ の 0 での値は、2 回微分すると ${n(2 * c)}、3 回微分すると ${n(6 * d)} です。$a + bx + cx^2 + dx^3$ も同じ値になるようにします。$c$ と $d$ は？`, [c, d], `$cx^2$ を 2 回微分すると $2c$、$dx^3$ を 3 回微分すると $6d$ です。だから、$c = ${n(2 * c)} ÷ 2 = ${n(c)}$、$d = ${n(6 * d)} ÷ 6 = ${n(d)}$ です。`, { neg: true, parts: [['$c =$'], ['$d =$']] });
+    return num(`$f(x)$ を 2 回微分すると 0 での値は ${n(2 * c)}、3 回微分すると ${n(6 * d)} です。$a + bx + cx^2 + dx^3$ も同じ値になるようにします。$c$ と $d$ は？`, [c, d], `$cx^2$ を 2 回微分すると $2c$、$dx^3$ を 3 回微分すると $6d$ です。だから、$c = ${n(2 * c)} ÷ 2 = ${n(c)}$、$d = ${n(6 * d)} ÷ 6 = ${n(d)}$ です。`, { neg: true, parts: [['$c =$'], ['$d =$']] });
   },
   // x² の項まで使って、近い値を出す
   (r) => {
@@ -46,10 +46,11 @@ export default [
   (r) => {
     const [w, m] = r.pick(CUTS);
     const at = w === EXP ? 2 : 3; // 4 つの選択肢の高さが、どれもちがう所
-    const draw = (k: number) => (
-      <Plane small x={w === EXP ? [-3.2, 2.4] : [-4.2, 4.2]} y={w === EXP ? [-2.4, 7.4] : w === SIN ? [-3.2, 3.2] : [-3.8, 2.2]} h={124} grid={0} xt={[[at, n(at)]]} yt={[[1, '1']]}
-        curves={[{ f: w.f, c: 'soft', dash: true }, { f: sum(w, k), c: 'blue' }]} label={`点線は $${w.name}$。実線は、0 の近くで点線に重なり、高さは $x = ${n(-at)}$ で${about(sum(w, k)(-at))}、$x = ${at}$ で${about(sum(w, k)(at))}`} />
-    );
+    const draw = (k: number) => {
+      const flat = w === EXP && k === 1; // y = 1 だけは接線ではなく、0 で点線と交わる。右の端は、軸の字 x の手前で止める
+      return <Plane small x={w === EXP ? [-3.2, 2.4] : [-4.2, 4.2]} y={w === EXP ? [-2.4, 7.4] : w === SIN ? [-3.2, 3.2] : [-3.8, 2.2]} h={124} grid={0} xt={[[at, n(at)]]} yt={[[1, '1']]}
+        curves={[{ f: w.f, c: 'soft', dash: true }, { f: sum(w, k), to: flat ? 2.1 : undefined, c: 'blue' }]} label={`点線は $${w.name}$。実線は、${flat ? '$x = 0$ で点線と交わり' : '0 の近くで点線に重なり'}、高さは $x = ${n(-at)}$ で${about(sum(w, k)(-at))}、$x = ${at}$ で${about(sum(w, k)(at))}`} />;
+    };
     const last = w.s[m - 1].replace('+ ', '').replace('− ', '−');
     const goes = m === 1 ? '$y = x$ は直線で、0 での接線です。' : `いちばん高い次数の項は $${last}$ です。0 から離れるとこの項が効いて、${w === EXP ? '左' : '右'}の端では${w.t(w === EXP ? -at : at, m - 1) > 0 ? '上' : '下'}へ離れます。`;
     return look(`$${w.name}$ を、$y = ${w.s.slice(0, m).join(' ')}$ でまねます。このグラフは？ 点線は $${w.name}$ です。`, [m, ...[1, 2, 3, 4].filter((k) => k !== m)].map(draw), `${goes}$x = ${n(at)}$ を入れると、高さは${about(sum(w, m)(at))} です。`);
@@ -63,7 +64,7 @@ export default [
     const from = off.findIndex((_, i) => off.slice(i).every((v) => v < 0.1)) + 1;
     const top = Math.max(real, ...all);
     const target = w !== EXP ? `${w.name.slice(0, 3)} ${n(x)}` : x === 1 ? 'e' : `e^{${n(x)}}`;
-    return num(`図の点は、$${w.s.slice(0, 3).join(' ')} ${w === EXP ? '+' : '−'} …$ の $x$ に ${n(x)} を入れて、項を 1 つずつ足した値です。点線は $${target}$ です。ずれが 0.1 より小さくなるのは、項がいくつから？`, from, `項 ${from - 1} つの値 ${n(all[from - 2])} は、$${target}$ の約 ${n(real)} と ${n(off[from - 2])} ちがいます。項 ${from} つなら ${n(all[from - 1])} で、ずれは ${n(off[from - 1])} です。項を増やすほど、ずれは 0 に近づきます。`, {
+    return num(`図の点は、$${w.s.slice(0, 3).join(' ')} ${w === EXP ? '+' : '−'} …$ の $x$ に ${n(x)} を入れて、項を 1 つずつ足した値です。点線は $${target}$ です。ずれが 0.1 より小さくなるのは、項がいくつから？`, from, `項 ${from - 1} つの値 ${n(all[from - 2])} は、$${target}$ の約 ${n(real)} と、${n(off[from - 2])} ちがいます。項 ${from} つなら ${n(all[from - 1])} で、ずれは ${n(off[from - 1])} です。項を増やすほど、ずれは 0 に近づきます。`, {
       unit: 'つ', fig: <Plane x={[0, 6.2]} y={[0, top * 1.18]} h={170} grid={0} xt={range(1, 5).map((k) => [k, n(k)])} yt={[[real, n(real)]]} names={['項の数', '']} segs={[{ a: [0, real], b: [5.6, real], dash: true, c: 'soft' }]}
         points={all.map((v, i) => ({ at: [i + 1, v], name: n(v), c: 'blue', d: [0, v < real ? 10 : -10] }))} label={`横は項の数、たては足した値。項 1 つから順に ${all.map((v) => n(v)).join('、')}。点線は $${target}$ の高さ、約 ${n(real)}`} />,
     });
