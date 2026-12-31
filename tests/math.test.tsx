@@ -78,6 +78,9 @@ test('長い式は、記号の前後の空白でだけ折れる', () => {
   // 長いかっこは、中で折ってよい。かっこの記号だけを、行の終わりや頭に残さない
   expect(html('$(12 × 3 + 25 × 4 + 38 × 3) ÷ 10$')).toMatch(/<span class="pa long"><span><span>\(<\/span><span>12<\/span><\/span> .+ <span><span>3<\/span><span>\)<\/span><\/span><\/span> /);
   expect(html('$(x + 10)(x + 20) + (x + 30)(x + 40)$')).not.toContain('long');
+  // 数の並びは、, のあとでだけ折れる
+  const lines = (s: string) => html(s).replace(/<[^>]+>/g, '').split(' ').map((x) => x.replaceAll('\u00a0', ' '));
+  expect(lines('$(2 − b, 2 − a − b, 8 − 2a − b)$')).toEqual(['(2 − b,', '2 − a − b,', '8 − 2a − b)']);
 });
 
 test('かっこの対応と、分数の入ったかっこ', () => {
