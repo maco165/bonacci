@@ -27,7 +27,7 @@ function color(name: string, dark: boolean): string {
 }
 
 const GAP = 24;
-/** 読み物の絵 1 枚 */
+/** 読み物の絵 1 枚。画像の中ではサイトの書体を使えず、端末の書体で字の幅が変わる。端の字が切れないように、まわりを少し空ける */
 export function art(id: string, dark: boolean): string {
   const play = PLAYS[`./plays/${id}.tsx`]?.default;
   if (!play) throw new Error(`絵のもとになる動く図が無い: src/plays/${id}.tsx`);
@@ -37,7 +37,7 @@ export function art(id: string, dark: boolean): string {
   const inside = parts.map(([, wide, , shapes]) => { const x = w + GAP; w = x + Number(wide); return x ? `<g transform="translate(${x})">${shapes}</g>` : shapes; }).join('');
   const h = Math.max(...parts.map(([, , tall]) => Number(tall)));
   const style = FONT + MARKS.filter(([mark]) => inside.includes(mark)).map(([, text]) => text).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(box ?? [0, 0, w, h]).join(' ')}"><style>${style}</style>${inside}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${(box ?? [-8, -4, w + 16, h + 8]).join(' ')}"><style>${style}</style>${inside}</svg>`
     .replace(/<path d(?: [^>]*)?><\/path>/g, '') // 何も描かない線。HTML では書けるが、画像のファイルでは全体が読めなくなる
     .replace(/var\((--[\w-]+)\)/g, (_, name) => color(name, dark));
 }

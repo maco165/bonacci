@@ -46,7 +46,7 @@ scene('読み物の一覧の絵の大きさ', { viewport: { width: 1280, height:
     // 札の形 (16:10) に収めたときの、中身の大きさと、真ん中からのずれ
     const [wide, tall] = [w * Math.max(1, (h / w) * 1.6), h * Math.max(1, w / h / 1.6)];
     const near = [left, top, right, bottom].map(Math.round);
-    ok(`${file} が切れていない (中身 ${near}、絵 ${w}×${h})`, left > -4 && top > -4 && right < w + 4 && bottom < h + 4);
+    ok(`${file} が切れていない (中身 ${near}、絵 ${w}×${h})`, left > -1 && top > -1 && right < w + 1 && bottom < h + 1);
     ok(`${file} が小さすぎず、片寄らない。src/content/arts.ts の box で、中身 (${near}) のまわりを切り取る`, Math.max((right - left) / wide, (bottom - top) / tall) >= 0.55 && Math.abs((left + right - w) / 2 / wide) <= 0.15 && Math.abs((top + bottom - h) / 2 / tall) <= 0.15);
   }
 });

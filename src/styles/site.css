@@ -500,7 +500,7 @@ a.unit:hover{border-color:var(--ink)}
 .tiles a{display:block;font-weight:700;font-size:15px;line-height:1.45;color:var(--ink)}
 .tiles a::after{content:"";position:absolute;inset:0}
 .tiles small{display:block;margin-top:2px;line-height:1.5;color:var(--soft)}
-.art{display:block;aspect-ratio:16/10;margin-bottom:8px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.art{display:block;aspect-ratio:16/10;margin-bottom:8px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:6px}
 .art img{display:block;width:100%;height:100%;object-fit:contain}
 .art .night,:root[data-theme=dark] .art .day{display:none}
 :root[data-theme=dark] .art .night{display:block}
