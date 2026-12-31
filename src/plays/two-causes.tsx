@@ -17,6 +17,8 @@ const fit = (cut: number) => {
 };
 /** 小数第 2 位まで。割り切れなければ「約」を付ける */
 const near = (v: number) => { const s = Math.round(v * 100) / 100; return `${Math.abs(s - v) < 1e-9 ? '' : '約 '}${num(s)}`; };
+/** 文の途中に置く形。「約」が付かないときは、数の前を 1 つあける */
+const within = (v: number) => near(v).replace(/^(?!約)/, ' ');
 
 export default play({
   sliders: [{ key: 'cut', name: '休日の 2 点から引く数', min: 0, max: 30, start: 0, unit: '個' }],
@@ -48,8 +50,8 @@ export default play({
   },
   say: ({ cut }) => {
     const { slope, loss } = fit(cut);
-    if (!cut) return `4 点をまとめると、直線の傾きは${near(slope)} です。点線は平日の 2 点を延ばした線で、傾きは 2 です。`;
+    if (!cut) return `4 点をまとめると、直線の傾きは${within(slope)} です。点線は平日の 2 点を延ばした線で、傾きは 2 です。`;
     if (cut === 20) return '休日の 2 点から 20 個ずつ引くと、4 点が、傾き 2 の直線に並びます。ずれの 2 乗の和は **0** です。休日の分は、20 個です。';
-    return `休日の 2 点から ${cut} 個ずつ引くと、直線の傾きは${near(slope)}、ずれの 2 乗の和は${near(loss)} です。${cut < 20 ? 'まだ、休日の分が残っています。' : '引きすぎて、休日の点が点線より下にあります。'}`;
+    return `休日の 2 点から ${cut} 個ずつ引くと、直線の傾きは${within(slope)}、ずれの 2 乗の和は${within(loss)} です。${cut < 20 ? 'まだ、休日の分が残っています。' : '引きすぎて、休日の点が点線より下にあります。'}`;
   },
 });
