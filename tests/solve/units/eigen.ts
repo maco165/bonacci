@@ -11,19 +11,22 @@ const times = (m: Grid, v: number[]) => {
   const rate = to[k] / v[k];
   return v.every((c, i) => near(to[i], rate * c)) ? rate : null;
 };
-/** A − λE が、単位の正方形をどんな面積の図形に動かすか。角の座標から出す (裏返しなら負) */
-const folded = (m: Grid) => (λ: number) => polygon([[0, 0], [1, 0], [1, 1], [0, 1]].map((p) => moved(m.map((row, i) => row.map((v, j) => v - (i === j ? λ : 0))), p)));
+/** A − λE が、単位の正方形をどんな面積の図形に動かすか。行き先の 4 つの角の座標から出す (裏返しなら負) */
+const folded = (m: Grid) => (λ: number) => {
+  const [a, b] = [[m[0][0] - λ, m[1][0]], [m[0][1], m[1][1] - λ]]; // (1, 0) と (0, 1) の行き先
+  return polygon([[0, 0], a, [a[0] + b[0], a[1] + b[1]], b]);
+};
 /** 固有値。λ を細かく動かして、面積の符号が変わる所を全部さがす */
 const values = (m: Grid) => {
   const area = folded(m);
   // 端を半端な数にする。答えが刻みの点に乗ると、crossings は 2 回数える
   const all = crossings(area, -30.013, 30.017);
-  // 重なった固有値では、面積は 0 に触れるだけで、符号は変わらない。負になる所がはっきりあれば、固有値は 2 つに分かれている
-  must(all.length === 2 && all[1] - all[0] > 0.9 && area(lowest(area, -30.013, 30.017)) < -0.2, `固有値が、2 つに分かれていない: ${JSON.stringify(m)} ${all}`);
+  // 重なった固有値では、面積は 0 に触れるだけで、符号は変わらない。2 つのあいだで、はっきり負になれば、固有値は 2 つに分かれている
+  must(all.length === 2 && all[1] - all[0] > 0.9 && area((all[0] + all[1]) / 2) < -0.2, `固有値が、2 つに分かれていない: ${JSON.stringify(m)} ${all}`);
   // 見つけた λ には、本当に λ 倍になる矢印がある
   for (const λ of all) {
     const gap = (t: number) => { const v = [Math.cos(t), Math.sin(t)]; const to = moved(m, v); return Math.hypot(to[0] - λ * v[0], to[1] - λ * v[1]); };
-    must(gap(lowest(gap, -0.1, Math.PI)) < 1e-6, `${λ} 倍になる矢印が無い: ${JSON.stringify(m)}`);
+    must(gap(lowest(gap, -0.1, Math.PI, 200)) < 1e-6, `${λ} 倍になる矢印が無い: ${JSON.stringify(m)}`);
   }
   return all;
 };
