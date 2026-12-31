@@ -4,4 +4,5 @@ export default {
   saRaphson: { title: 'Joseph Raphson', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Raphson/' },
   saEuler: { title: 'Leonhard Euler', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Euler/' },
   saFourier: { title: 'Joseph Fourier', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Fourier/' },
+  saPca: { title: 'Principal component analysis: a review and recent developments', by: 'イアン・ジョリフ、ジョルジェ・カディマ、2016 年、Philosophical Transactions of the Royal Society A', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4792409/' },
 } as const;
