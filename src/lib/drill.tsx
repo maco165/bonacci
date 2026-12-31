@@ -111,8 +111,8 @@ export const surd = (n: number, k = 1) => {
   return rest === 1 ? show(out) : `${co(out)}√${rest}`;
 };
 
-/** 式の中の行列。行ごとに成分を並べる。mat([[2, -1], [0, 1]]) は [2 −1; 0 1]。空白の入る式は { } で囲む */
-export const mat = (rows: (number | string)[][]) => `[${rows.map((row) => row.map((v) => (typeof v === 'number' ? show(v) : / /.test(v) ? `{${v}}` : v)).join(' ')).join('; ')}]`;
+/** 式の中の行列。行ごとに成分を並べる。mat([[2, -1], [0, 1]]) は [2 −1; 0 1]。空白の入る式は { } で囲む。1 行だけなら [2 −1;] */
+export const mat = (rows: (number | string)[][]) => `[${rows.map((row) => row.map((v) => (typeof v === 'number' ? show(v) : / /.test(v) ? `{${v}}` : v)).join(' ')).join('; ')}${rows.length === 1 ? ';' : ''}]`;
 /** 式の中の、縦に並べたベクトル。col(3, -1) は [3; −1] */
 export const col = (...vs: (number | string)[]) => mat(vs.map((v) => [v]));
 

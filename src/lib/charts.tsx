@@ -414,15 +414,14 @@ function trace(pts: P2[], x: P2, y: P2, X: (v: number) => number, Y: (v: number)
 
 /** 行列を掛けた先 */
 const moved = ([[a, b], [c, d]]: [P2, P2], [p, q]: P2): P2 => [a * p + b * q, c * p + d * q];
-/** 動かしたあとで図の範囲を埋める、もとのます目の範囲。つぶれる行列では戻せないので、図の範囲のまま */
+/** 動かしたあとで図の範囲を埋める、もとのます目の範囲。つぶれる手前では線が増えすぎるので、原点から 30 本ずつまでにする */
 function source([[a, b], [c, d]]: [P2, P2], x: P2, y: P2): P2[] {
   const det = a * d - b * c;
-  if (Math.abs(det) < 1e-9) return [x, y];
+  if (Math.abs(det) < 1e-9) return [[-30, 30], [-30, 30]]; // つぶれると、もとの範囲には戻せない
   const corners = x.flatMap((u) => y.map((v) => [(d * u - b * v) / det, (a * v - c * u) / det]));
-  // つぶれる手前では線が増えすぎるので、30 本ずつまでにする
   return [0, 1].map((i): P2 => { const all = corners.map((p) => p[i]); return [Math.max(Math.min(...all), -30), Math.min(Math.max(...all), 30)]; });
 }
-/** 線分のうち、範囲の中にある部分。通らなければ null */
+/** 線分のうち、範囲の中にある部分。通らないか、つぶれて 1 点になっていれば null */
 function within([a, b]: [P2, P2], x: P2, y: P2): [P2, P2] | null {
   const d = [b[0] - a[0], b[1] - a[1]];
   const at = (t: number): P2 => [a[0] + d[0] * t, a[1] + d[1] * t];
@@ -432,7 +431,7 @@ function within([a, b]: [P2, P2], x: P2, y: P2): [P2, P2] | null {
     else if (step > 0) to = Math.min(to, room / step);
     else if (room < 0) return null;
   }
-  return from < to ? [at(from), at(to)] : null;
+  return from < to && (d[0] || d[1]) ? [at(from), at(to)] : null;
 }
 /** f の値が z になる所を結んだ線。範囲を n × n のますに分け、ますの辺で z をまたぐ点をつなぐ */
 export function contour(f: (x: number, y: number) => number, z: number, x: P2, y: P2, n: number): P2[][] {
