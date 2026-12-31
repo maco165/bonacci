@@ -29,7 +29,7 @@ export default [
     const [x, rate] = [r.signed(10, [1, -1]), r.pick([0.1, 0.2, 0.3])];
     const next = tidy(x - rate * 2 * x);
     const last = tidy(next - rate * 2 * next);
-    return num(`$f = x^2$ の値を小さくします。$x = ${n(x)}$ から、下がる向きへ、傾きの大きさの ${rate} 倍ずつ、2 歩進みます。それぞれの $x$ は？`, [next, last], `傾きは $2x$ です。1 歩目は ${step(x, rate, 2 * x)}。そこでの傾きは ${n(2 * next)} なので、2 歩目は ${step(next, rate, 2 * next)}。坂がゆるくなった分、進む幅も小さくなります。`, { neg: true, parts: [['1 歩目'], ['2 歩目']] });
+    return num(`$f = x^2$ の値を小さくします。$x = ${n(x)}$ から、下がる向きへ、その場の傾きの大きさの ${rate} 倍ずつ、2 歩進みます。それぞれの $x$ は？`, [next, last], `傾きは $2x$ なので、1 歩目は ${step(x, rate, 2 * x)} です。そこでの傾きは ${n(2 * next)} なので、2 歩目は ${step(next, rate, 2 * next)} です。坂がゆるくなった分、進む幅も小さくなります。`, { neg: true, parts: [['1 歩目'], ['2 歩目']] });
   },
   // 谷が 2 つのグラフで、着く谷を読む
   (r) => {
@@ -59,7 +59,7 @@ export default [
     const spot = (z: number, t: number): P2 => [Math.sqrt(z / a) * Math.cos(t), Math.sqrt(z / b) * Math.sin(t)];
     const room = (t: number) => Math.min(...rings.map((z) => { const [x, y] = spot(z, t); return Math.min(Math.abs(x), Math.abs(y), WIDE - Math.abs(x), TALL - Math.abs(y), Math.hypot(x - p[0], y - p[1])); }));
     const turn = range(0, 6.2, 0.05).reduce((best, t) => (room(t) > room(best) ? t : best));
-    return num(`青い線は、高さ $f = ${co(a)}x^2 + ${co(b)}y^2$ の等高線です。点 P から、勾配と逆の向きへ、勾配の ${rate} 倍だけ進むと、着く点は？`, to, `勾配は $(${2 * a}x, ${2 * b}y)$ で、点 $P${at(p)}$ では $${at(g)}$ です。逆の向きなので、${rate} 倍を引きます。${step(p[0], rate, g[0])}、${step(p[1], rate, g[1])}。高さは ${own} から ${n(tidy(f(...to)))} に下がります。`, {
+    return num(`青い線は、高さ $f = ${co(a)}x^2 + ${co(b)}y^2$ の等高線です。点 P から、勾配と逆の向きへ、勾配の ${rate} 倍だけ進むと、着く点は？`, to, `勾配は $(${2 * a}x, ${2 * b}y)$ で、点 $P${at(p)}$ では $${at(g)}$ なので、その逆へ進みます。${rate} 倍を引くと、${step(p[0], rate, g[0])}、${step(p[1], rate, g[1])} です。高さは ${own} から ${n(tidy(f(...to)))} に下がります。`, {
       neg: true, parts: [['$x =$'], ['$y =$']],
       fig: <Plane x={[-WIDE, WIDE]} y={[-TALL, TALL]} num={1} levels={{ f, at: rings, name: (z) => spot(z, turn), c: 'blue' }} points={[{ at: p, name: 'P', d: [p[0] > 0 ? 8 : -8, p[1] > 0 ? -8 : 8] }]}
         label={`高さ $f = ${co(a)}x^2 + ${co(b)}y^2$ の等高線が 3 本あり、高さは内がわから順に ${rings.join(', ')}。点 $P${at(p)}$ は、高さ ${own} の線の上にある`} />,
@@ -79,7 +79,7 @@ export default [
       );
     };
     const times = tidy(1 - 2 * rate);
-    return look(`$f = x^2$ の値を小さくします。$x = ${n(from)}$ から、下がる向きへ、傾きの大きさの ${rate} 倍ずつ進みます。進んだ回数と $x$ のグラフは？`, [rate, ...four.filter((v) => v !== rate)].map(draw), `傾きは $2x$ なので、1 歩で $x$ は $x − ${rate} × 2x${times ? ` = ${n(times)}x` : ' = 0'}$ になります。${times > 0 ? '同じがわから、少しずつ谷底の 0 に近づきます。' : times === 0 ? '1 歩でちょうど谷底の 0 に着き、そこで止まります。' : `1 歩ごとに谷底の 0 をとびこえ、${times > -1 ? '左右に揺れながら近づきます' : '谷底から離れていきます'}。`}`);
+    return look(`$f = x^2$ の値を小さくします。$x = ${n(from)}$ から、下がる向きへ、その場の傾きの大きさの ${rate} 倍ずつ進みます。進んだ回数と $x$ のグラフは？`, [rate, ...four.filter((v) => v !== rate)].map(draw), `傾きは $2x$ なので、1 歩で $x$ は $x − ${rate} × 2x${times ? ` = ${n(times)}x` : ' = 0'}$ になります。${times > 0 ? '同じがわから、少しずつ谷底の 0 に近づきます。' : times === 0 ? '1 歩でちょうど谷底の 0 に着き、そこで止まります。' : `1 歩ごとに谷底の 0 をとびこえ、${times > -1 ? '左右に揺れながら近づきます' : '谷底から離れていきます'}。`}`);
   },
   // 点に合わせる直線の傾きを、1 歩直す
   (r) => {
