@@ -66,7 +66,7 @@ export default play({
     const widths = parts.map(([s]) => Math.max(40, r1(wide(s, form) + 18)));
     const left = widths.map((_, i) => 12 + widths.slice(0, i).reduce((all, w) => all + w + gap, 0));
     return (
-      <Svg h={226} label={`${n} 個の丸と、${['日本語', '英語', 'フランスで使う言い方'][lang]}の ${word}。言葉を分けると、${parts.map(([s, v]) => `${s} は ${v}`).join('、')}。${inside ? `青い枠は ${size} 個のまとまりで、${inside / size} つ` : '青い枠は無い'}。枠に入れない赤い丸は ${n - inside} 個`}>
+      <Svg h={226} label={`${n} 個の丸と、${['日本語', '英語', 'フランスで使う言い方'][lang]}の ${word}。言葉を分けると、${parts.map(([s, v]) => `${s} は ${v}`).join('、')}。${inside ? `青い枠は ${size} 個のまとまりで、${inside / size} つ` : '青い枠は無い'}。枠の外の赤い丸は ${n - inside} 個`}>
         <Tx x={12} y={27} s={n} at="start" size={25} bold />
         <Tx x={54} y={27} s={word} at="start" size={lang ? 21 : 25} bold />
         {parts.map(([s, v, role], i) => (
@@ -80,7 +80,7 @@ export default play({
         {range(0, inside / size - 1).map((k) => <rect key={k} x={at(k * size)[0] - 8} y={at(k * size)[1] - 8.5} width={size === 20 ? 316 : 151} height="17" rx="8.500" fill={C.blue} fill-opacity="0.14" stroke={C.blue} stroke-width="1.500" />)}
         {range(0, 99).map((i) => <circle key={i} cx={at(i)[0]} cy={at(i)[1]} r={i < n ? 4.5 : 1.5} fill={C[i < inside ? 'blue' : i < n ? 'red' : 'soft']} fill-opacity={i < n ? 1 : 0.5} />)}
         <Tx x={12} y={218} s={`青い枠 = ${size} のまとまり`} at="start" size={12.500} bold c="blue" />
-        <Tx x={328} y={218} s="赤い丸 = 枠に入れない数" at="end" size={12.500} bold c="red" />
+        <Tx x={328} y={218} s="赤い丸 = 枠の外の数" at="end" size={12.500} bold c="red" />
       </Svg>
     );
   },
@@ -100,7 +100,7 @@ export default play({
     }
     const head = `フランスで使う言い方では、${n} は ${word}。`;
     if (n < 17) return `${head}1 から 16 までは、1 つずつちがう名前です。`;
-    if (parts.length === 1) return `${head}20、30、40、50、60 にも、1 つずつちがう名前があります。`;
+    if (parts.length === 1) return `${head}20、30、40、50、60 は、それぞれ 1 語で言います。`;
     return `${head}${parts.map(([s, v]) => `${s} は ${v}`).join('、')}。${calc}`;
   },
 });

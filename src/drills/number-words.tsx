@@ -37,7 +37,7 @@ export default [
     const ten = r.pick([true, false]);
     const words = [a * 100 + b * 10, a * 100 + b, b * 100 + a, 100 + a * 10 + b].map(kanji);
     const [right, wrong] = ten ? [words[0], words[1]] : [words[1], words[0]];
-    return pick(`$${a} × 100 + ${b}${ten ? ' × 10' : ''}$ の答えを、言葉で言うと？`, [right, wrong, words[2], words[3]], `100 が ${a} つなので、百の前に付けて「${kanji(a * 100)}」です。${ten ? `10 が ${b} つなので、十の前に付けて「${kanji(b * 10)}」です。合わせて` : `${b} は足すので、その後ろに付けて`}「${right}」です。`);
+    return pick(`$${a} × 100 + ${b}${ten ? ' × 10' : ''}$ の答えを、言葉で言うと？`, [right, wrong, words[2], words[3]], `100 が ${a} つなので、${kanji(a)}を百の前に付けて「${kanji(a * 100)}」です。${ten ? `10 が ${b} つなので、${kanji(b)}を十の前に付けて「${kanji(b * 10)}」です。合わせて` : `${b} は足すので、その後ろに付けて`}「${right}」です。`);
   },
   // フランス語の 70 台・80 台・90 台
   (r) => {
@@ -65,7 +65,7 @@ export default [
     if (r.int(0, 1)) {
       const [name, size] = r.pick([...UNITS.slice(0, 3), ['十', 10] as [string, number]]);
       const top = size - 1;
-      return num(`一から${kanji(top)}までと、${size} を表す「${name}」だけで、数を言います。「三${name}二」は $3 × ${size} + 2$ です。${name}は 1 回だけ使い、その前と後ろに 1 つずつ付けます。言える、いちばん大きい数は？`, top * size + top, `前も後ろも、いちばん大きい${kanji(top)}にします。「${kanji(top)}${name}${kanji(top)}」で、$${top} × ${size} + ${top} = ${top * size + top}$ です。`);
+      return num(`一から${kanji(top)}までと、${size} を表す「${name}」だけで、数を言います。「三${name}二」は $3 × ${size} + 2$ です。${name}は 1 回だけ使い、その前と後ろに 1 つずつ付けます (同じ数でもよい)。言える、いちばん大きい数は？`, top * size + top, `前も後ろも、いちばん大きい${kanji(top)}にします。「${kanji(top)}${name}${kanji(top)}」で、$${top} × ${size} + ${top} = ${top * size + top}$ です。`);
     }
     const all = r.pick([r.int(20, 99), r.int(200, 999)]);
     const names = all > 99 ? 11 : 10;
