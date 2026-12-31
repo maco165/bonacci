@@ -26,7 +26,7 @@ export default play({
   draw: ({ e }) => {
     const [n, more] = [10 ** e, 10 ** (e + 1)];
     return (
-      <Svg h={222} label={`人数を ${big(n, '人')}から 10 倍の ${big(more, '人')}にしたときの、多くてかかる回数。${WAYS.map(({ name, count, grow }) => `${name}なら ${big(count(n), '回')}から ${big(count(more), '回')}で、${grow(count(n), count(more))}`).join('。')}。横の目もりは、1 つ進むごとに 10 倍`}>
+      <Svg h={222} label={`人数を ${big(n, '人')}から 10 倍の ${big(more, '人')}にしたときの、いちばん多くかかるときの回数。${WAYS.map(({ name, count, grow }) => `${name}なら ${big(count(n), '回')}から ${big(count(more), '回')}で、${grow(count(n), count(more))}`).join('。')}。横の目もりは、1 つ進むごとに 10 倍`}>
         <Tx x={LEFT} y={17} s={`${big(n, '人')} → ${big(more, '人')}`} at="start" size={15} bold />
         {range(0, 12).map((k) => <path key={k} d={`M${LEFT + k * STEP} 28V${FLOOR}`} stroke={C.line} stroke-width={k % 3 ? 0.8 : 1.5} />)}
         {WAYS.map(({ name, c, count, grow }, i) => {
@@ -43,13 +43,13 @@ export default play({
         })}
         <path d={`M${LEFT} 28V${FLOOR}H${LEFT + 12 * STEP}`} fill="none" stroke={C.ink} stroke-width="1.5" />
         {['1', '1000', '100 万', '10 億', '1 兆'].map((s, k) => <Tx key={s} x={LEFT + k * 3 * STEP} y={FLOOR + 16} s={s} size={12} c="soft" />)}
-        <Tx x={334} y={FLOOR + 32} s="回数。右へ 1 目もり進むと 10 倍" at="end" size={12} c="soft" />
+        <Tx x={334} y={FLOOR + 32} s="いちばん多くかかるときの回数。右へ 1 目もりで 10 倍" at="end" size={12} c="soft" />
       </Svg>
     );
   },
   say: ({ e }) => {
     const [n, more] = [10 ** e, 10 ** (e + 1)];
     const [half, , pairs] = WAYS.map(({ count }) => [count(n), count(more)]);
-    return `人数が 10 倍になると、先頭から順に見る回数は 10 倍、全員どうしを比べる回数は **${times(pairs[0], pairs[1])}** です。半分ずつなら、${half[0]} 回が ${half[1]} 回になるだけです。`;
+    return `人数が 10 倍になると、先頭から順に見る回数は 10 倍、全員どうしを比べる回数は **${times(pairs[0], pairs[1])}** です。名前の順の名簿を半分ずつにしぼるなら、多くて ${half[0]} 回が、${half[1]} 回になるだけです。`;
   },
 });
