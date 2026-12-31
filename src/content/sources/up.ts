@@ -4,4 +4,5 @@ export default {
   upBort: { title: 'Ladislaus Bortkiewicz', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Bortkiewicz/' },
   upHorse: { title: 'Prussian Horse-Kick Data', by: 'Random (確率と統計の公開の教材)', url: 'https://www.randomservices.org/random/data/HorseKicks.html' },
   upPearson: { title: 'Karl Pearson', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Pearson/' },
+  upSimpson: { title: "Simpson's Paradox", by: 'Stanford Encyclopedia of Philosophy', url: 'https://plato.stanford.edu/entries/paradox-simpson/' },
 } as const;
