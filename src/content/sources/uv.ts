@@ -1,2 +1,4 @@
 // 大学の微分積分のうち、2 つの変数の読み物の出典 (偏微分・勾配降下法・ラグランジュの未定乗数法・重積分)
-export default {} as const;
+export default {
+  uvGaussian: { title: 'The Gaussian Integral', by: 'K. Conrad、コネチカット大学', url: 'https://kconrad.math.uconn.edu/blurbs/analysis/gaussianintegral.pdf' },
+} as const;
