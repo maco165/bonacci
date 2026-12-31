@@ -53,7 +53,7 @@ export default play({
         <circle cx={X(ex)} cy={Y(ey)} r="5.5" fill={C.ink} stroke={C.face} stroke-width="2" />
         <Tx x={338} y={196} s={`$θ = ${ANGLES[k]}$${at ? ` ≒ ${at.toFixed(2)}` : ''}`} at="end" size={14} halo />
         <Tx x={338} y={214} s={`${m} 項の和`} at="end" size={14} halo />
-        <Tx x={338} y={233} s={place(path[m])} at="end" size={16} bold halo />
+        <Tx x={338} y={232} s={place(path[m])} at="end" size={14} bold halo />
       </Svg>
     );
   },
