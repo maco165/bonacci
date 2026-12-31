@@ -31,6 +31,8 @@ const VIEWS = [
 /** 1 万からは「万」で書く。後ろに「まで」などを続ける */
 const said = (v: number) => (v >= 10000 ? `${v / 10000} 万` : `${v} `);
 const RATE = '$x ÷ log_e x$';
+/** 見積もりの書き方。100 より小さいときは 3 けたで書く。見えている数で割っても、一言の「約何倍」と合うように */
+const rough = (v: number) => (v < 100 ? +v.toPrecision(3) : Math.round(v));
 
 const [LEFT, TOP, W, H] = [46, 38, 284, 168];
 const BASE = TOP + H;
@@ -47,7 +49,7 @@ export default play({
     // log_e x は x = 1 で 0 になるので、線は 2 から描く
     const line = range(0, 120).map((k) => 2 + ((to - 2) * k) / 120).map((x) => `${X(x)} ${Y(x / Math.log(x))}`).join('L');
     return (
-      <Svg h={230} label={`x 以下の素数の個数を、x が ${to} の所まで描いた階段のグラフ。${to} までに ${seen.length} 個。${mode ? `いちばん長く平らなのは、${a} から ${b} まで` : `重ねた線は x ÷ log_e x で、${to} の所で約 ${Math.round(guess)}`}`}>
+      <Svg h={230} label={`x 以下の素数の個数を、x が ${to} の所まで描いた階段のグラフ。${to} までに ${seen.length} 個。${mode ? `いちばん長く平らなのは、${a} から ${b} まで` : `重ねた線は x ÷ log_e x で、${to} の所で約 ${rough(guess)}`}`}>
         {xs.map((v) => <path key={v} d={`M${X(v)} ${TOP}V${BASE}`} stroke={C.line} />)}
         {ys.map((v) => <path key={v} d={`M${LEFT} ${Y(v)}H${LEFT + W}`} stroke={C.line} />)}
         <path d={`M${LEFT} ${TOP}V${BASE}H${LEFT + W}`} fill="none" stroke={C.ink} stroke-width="1.300" />
@@ -59,7 +61,7 @@ export default play({
           </>
         ) : <path d={`M${line}`} fill="none" stroke={C.green} stroke-width="3" />}
         <Tx x={10} y={22} s={`${said(to)}までに ${seen.length} 個`} at="start" size={18} bold c="blue" />
-        <Tx x={330} y={22} s={mode ? `${a} から ${b} まで` : `見積もり 約 ${Math.round(guess)} 個`} at="end" size={14} bold c={mode ? 'red' : 'green'} />
+        <Tx x={330} y={22} s={mode ? `${a} から ${b} まで` : `見積もり 約 ${rough(guess)} 個`} at="end" size={14} bold c={mode ? 'red' : 'green'} />
         {xs.map((v) => <Tx key={v} x={v === to ? X(v) + 4 : X(v)} y={BASE + 16} s={said(v).trim()} at={v === to ? 'end' : 'middle'} size={13} />)}
         {ys.map((v) => <Tx key={v} x={LEFT - 6} y={Y(v) + 4.5} s={said(v).trim()} at="end" size={13} />)}
         <Tx x={LEFT} y={BASE + 16} s="0" size={13} />

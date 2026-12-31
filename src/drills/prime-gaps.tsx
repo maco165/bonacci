@@ -40,7 +40,7 @@ export default [
     const [was, next] = [PRIMES[k], PRIMES[k + 1]];
     const to = r.int(was + 1, next - 1);
     const between = range(to + 1, next - 1);
-    return num(`$x$ 以下の素数の個数のグラフを、$x = ${to}$ まで描きました。次に 1 段上がるのは、$x$ がいくつのとき？`, next, `段が上がるのは、素数の所です。${between.length ? `${between.map((v) => `${v} は ${divisor(v)}`).join('、')} で割り切れます。` : ''}${next} は 2, 3, 5, 7 のどれでも割り切れないので、素数です。`, { fig: stairs(to) });
+    return num(`$x$ 以下の素数の個数のグラフを、$x = ${to}$ まで描きました。次に 1 段上がるのは、$x$ がいくつのとき？`, next, `段が上がるのは、素数の所です。${between.length ? `${between.map((v) => `${v} は ${divisor(v)}`).join('、')} で割り切れます。` : ''}${next} は $11 × 11 = 121$ より小さく、2, 3, 5, 7 のどれでも割り切れないので、素数です。`, { fig: stairs(to) });
   },
   // 10 ごとの個数を棒にする
   (r) => {
@@ -76,7 +76,7 @@ export default [
     }
     if (kind === 1) {
       const [to, many] = r.pick(TWINS);
-      return pick(`${to} 以下の素数の中に、差が 2 の組が ${many} 組あることを、${tail}`, [`差が 2 の素数の組は、${many} 組以上ある`, `差が 2 の素数の組は、ちょうど ${many} 組ある`, '差が 2 の素数の組は、無限にある', `${to} より先に、差が 2 の素数の組は無い`], `${to} までに ${many} 組あるので、全部では ${many} 組以上です。${to} より先に、あるのか、無いのかは、この計算だけでは言えません。`);
+      return pick(`${to} 以下の素数の中に、差が 2 の組が ${many} 組あることを、${tail}`, [`差が 2 の素数の組は、全部で ${many} 組以上ある`, `差が 2 の素数の組は、全部でちょうど ${many} 組ある`, '差が 2 の素数の組は、無限にある', `${to} より先に、差が 2 の素数の組は無い`], `${to} までに ${many} 組あるので、全部では ${many} 組以上です。${to} より先に、あるのか、無いのかは、この計算だけでは言えません。`);
     }
     if (kind === 2) {
       const to = r.pick([10, 20, 50, 100]);
