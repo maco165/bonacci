@@ -2,4 +2,5 @@
 export default {
   saHeron: { title: 'Heron of Alexandria', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Heron/' },
   saRaphson: { title: 'Joseph Raphson', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Raphson/' },
+  saEuler: { title: 'Leonhard Euler', by: 'MacTutor、セント・アンドルーズ大学', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Euler/' },
 } as const;
