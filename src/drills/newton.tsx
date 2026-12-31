@@ -60,7 +60,7 @@ export default [
     const root = `√${a > 9 ? `{${a}}` : a}`;
     const small = (v: number) => (+v.toPrecision(2)).toFixed(9).replace(/0+$/, '');
     const right = small((off * off) / (2 * Math.sqrt(a)));
-    return pick(`ニュートン法で $${root}$ に近づけています。いまの値のずれは ${off} です。次の値のずれは、約いくつ？`, [right, small(off / (2 * Math.sqrt(a))), small(off / 2), small(off / 10)], `次のずれは、いまのずれの 2 乗を $2x$ で割った数です。$x$ は約 ${round(Math.sqrt(a), 2)} なので、$${off}^2 ÷ (2 × ${round(Math.sqrt(a), 2)}) ≒ ${right}$ です。半分や 10 分の 1 より、ずっと小さくなります。`);
+    return pick(`ニュートン法で $${root}$ に近づけています。いまの値のずれは ${off} です。次の値のずれは、約いくつ？`, [right, small(off / (2 * Math.sqrt(a))), small(off / 2), small(off ** 3)], `次のずれは、いまのずれの 2 乗を、いまの値 $x$ の 2 倍で割った数です。$x$ は約 ${round(Math.sqrt(a), 2)} なので、$${off}^2 ÷ (2 × ${round(Math.sqrt(a), 2)}) ≒ ${right}$ です。半分や 10 分の 1 より、ずっと小さくなります。`);
   },
   // 接線が水平だと、次の値が決まらない
   (r) => {

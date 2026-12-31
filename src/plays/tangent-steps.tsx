@@ -15,15 +15,17 @@ const brief = (v: number) => (Number.isInteger(v * 2) ? String(v) : `${cut(v).sl
 /** 1 回目の図の何倍に拡大したか */
 const ZOOM = ['', '約 7 倍', '約 240 倍', '約 28 万倍'];
 
-const [ZERO, WIDE, AXIS, TALL] = [96, 166, 94, 62]; // √2 の横の場所、√2 からいまの値までの幅、軸の高さ、いまの点の高さ
+const [ZERO, WIDE, AXIS, TALL] = [96, 166, 94, 62]; // √2 の横の場所、√2 からいまの値までの幅、軸の高さ、1 回目の点の高さ
 const X = (s: number) => r1(ZERO + s * WIDE);
 const Y = (v: number) => r1(AXIS - v * TALL);
-/** 1 回ぶんの図。√2 を 0、いまの値を 1 に置く。いまの点の高さも 1 にそろえる */
+/** 1 回ぶんの図。√2 を 0、いまの値を 1 に置く。たても横と同じ倍率で大きくするので、高さは、1 回目の点を 1 とした数になる */
 const VIEWS = range(1, 4).map((k) => {
   const e = XS[k - 1] - ROOT;
-  const [curve, slope] = [(s: number) => (s * (2 * ROOT + e * s)) / (2 * ROOT + e), (2 * ROOT + 2 * e) / (2 * ROOT + e)];
-  const line = (s: number) => 1 + (s - 1) * slope;
-  return { curve: `M${range(-0.34, 1.22, 0.039).map((s) => `${X(s)} ${Y(curve(s))}`).join('L')}`, line: `M${X(1 - 1.34 / slope)} ${Y(-0.34)}L${X(1.22)} ${Y(line(1.22))}`, next: X((XS[k] - ROOT) / e) };
+  const first = ROOT + XS[0];
+  const [curve, slope] = [(s: number) => (s * (2 * ROOT + e * s)) / first, (2 * ROOT + 2 * e) / first];
+  const line = (s: number) => curve(1) + (s - 1) * slope;
+  const left = Math.max(-0.34, 1 - (curve(1) + 0.34) / slope); // 赤い線の左の端。青い線より左か、下へは出さない
+  return { curve: `M${range(-0.34, 1.22, 0.039).map((s) => `${X(s)} ${Y(curve(s))}`).join('L')}`, line: `M${X(left)} ${Y(line(left))}L${X(1.22)} ${Y(line(1.22))}`, now: Y(curve(1)), next: X((XS[k] - ROOT) / e) };
 });
 const ROW = (i: number) => 137 + i * 17.5; // 数を並べる行。0 は √2
 const COL = (i: number) => r1(i < 2 ? 64 + i * 8.5 : 81 + (i - 2) * 12); // けたの横の場所。小数点の前後だけ詰める
@@ -31,17 +33,17 @@ const COL = (i: number) => r1(i < 2 ? 64 + i * 8.5 : 81 + (i - 2) * 12); // け�
 export default play({
   sliders: [{ key: 'k', name: '回数', min: 1, max: 4, start: 1, unit: '回' }],
   draw: ({ k }) => {
-    const { curve, line, next } = VIEWS[k - 1];
+    const { curve, line, now, next } = VIEWS[k - 1];
     const digits = (v: number, y: number, same: number, bold?: boolean) => [...cut(v), '…'].map((c, i) => <Tx key={i} x={COL(i)} y={y} s={c} size={16} bold={bold || i <= same} c={bold ? 'ink' : same && i <= same ? 'blue' : 'soft'} />);
     return (
       <Svg h={232} label={`$y = x^2 − 2$ の曲線と、$x = ${brief(XS[k - 1])}$ での接線${ZOOM[k - 1] && `。1 回目の図を${ZOOM[k - 1]}に拡大した図`}。接線が $x$ 軸を切る ${brief(XS[k])} が、次の値。下には、√2 の ${GOAL}… と、はじめからの値を並べている。合うけたの数は、${SAME.slice(0, k + 1).join('、')}`}>
         <Tx x={8} y={17} s={ZOOM[k - 1] ? `${k} 回目 (${ZOOM[k - 1]}に拡大)` : `${k} 回目`} at="start" size={14} bold />
         <path d={`M8 ${AXIS}H332`} stroke={C.ink} stroke-width="1.5" />
-        <path d={`M${X(1)} ${AXIS}V${Y(1)}`} stroke={C.soft} stroke-width="1.6" stroke-dasharray="4 4" />
+        <path d={`M${X(1)} ${AXIS}V${now}`} stroke={C.soft} stroke-width="1.6" stroke-dasharray="4 4" />
         <path d={curve} fill="none" stroke={C.blue} stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
         <path d={line} stroke={C.red} stroke-width="2.2" />
         <circle cx={X(0)} cy={AXIS} r="5.5" fill={C.blue} />
-        <circle cx={X(1)} cy={Y(1)} r="5" fill={C.ink} />
+        <circle cx={X(1)} cy={now} r="5" fill={C.ink} />
         <circle cx={next} cy={AXIS} r="4" fill={C.red} />
         <Tx x={X(0) - 9} y={AXIS - 9} s="$√2$" at="end" size={15} bold c="blue" />
         <Tx x={r1(next + 8)} y={AXIS + 18} s={`次 ${brief(XS[k])}`} at="start" size={14} bold c="red" />
