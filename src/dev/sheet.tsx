@@ -1,6 +1,7 @@
 // 単元の問題・動く図・読み物を 1 枚に並べる (npm run look -- <単元>)。サイトには出さない
 import { renderToString } from 'preact-render-to-string';
 import type { ComponentChildren } from 'preact';
+import { art } from '../art';
 import { DOCS, titleOf } from '../content/open';
 import { UNIT } from '../content/units';
 import { DRILLS, PLAYS } from '../islands';
@@ -31,6 +32,7 @@ export function sheet(id: string) {
     <div class="sheet">
       {drill.flatMap((make, i) => [1, 2, 3].map((seed) => <Card key={`${i}-${seed}`} name={`${id} ${i + 1} 番目`}><Question q={make(rand(seed * 97 + i))} /></Card>))}
       {play && states.map((v, i) => <Card key={i} name={`動く図 ${JSON.stringify(v)}`}><div class="play"><div class="fig">{play.draw(v)}</div><p class="say"><T s={play.say(v)} /></p></div></Card>)}
+      {play && <Card name="一覧の絵 (スマホでの大きさ)"><div>{[false, true].map((dark) => <img key={`${dark}`} src={`data:image/svg+xml,${encodeURIComponent(art(reading, dark))}`} width="168" height="105" style={{ objectFit: 'contain', background: 'var(--card)', colorScheme: dark ? 'dark' : 'light', border: '1px solid var(--line)' }} />)}</div></Card>}
       {doc && <Card name={`読み物 ${reading}`}><h1><T s={titleOf(reading)} /></h1><p><T s={doc.lead} /></p><div class="prose"><Blocks body={doc.body} /></div></Card>}
     </div>,
   );

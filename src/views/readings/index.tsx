@@ -44,7 +44,7 @@ export const Readings = () => (
         <div class="in">
           <h2>{school}</h2>
           <ul class="tiles">
-            {list.map((id) => <li key={id}><Art id={id} /><A to={`readings/${id}/`}><T s={phrase(titleOf(id))} /></A><small>{gradeOf(unitsOf(id)[0])!.short}・<T s={unitsOf(id)[0].name} /></small></li>)}
+            {list.map((id) => <li key={id}><Art id={id} /><A to={`readings/${id}/`}><T s={phrase(titleOf(id))} /></A><small>{gradeOf(unitsOf(id)[0])!.short}・<T s={phrase(unitsOf(id)[0].name)} /></small></li>)}
           </ul>
         </div>
       </section>

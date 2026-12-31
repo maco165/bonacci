@@ -46,5 +46,9 @@ export default defineConfig({
       preserveEntrySignatures: 'exports-only',
     },
   },
-  test: { include: ['tests/**/*.test.{ts,tsx}'], testTimeout: 30_000 }, // 全部の数を試すテストが、混んだ機械で時間切れにならない長さ
+  test: {
+    include: ['tests/**/*.test.{ts,tsx}'],
+    testTimeout: 30_000, // 全部の数を試すテストが、混んだ機械で時間切れにならない長さ
+    css: { include: /\.css\?raw$/ }, // 文字として読む CSS (src/art.ts) を、空にしない
+  },
 });
