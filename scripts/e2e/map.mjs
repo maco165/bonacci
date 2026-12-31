@@ -67,14 +67,13 @@ for (const width of [320, 390, 1280]) {
     await page.goBack();
     await opened(page, 'area');
     ok('ブラウザーの「戻る」でも戻れる', [hash(page), await page.evaluate(seen, '.web .now')], ['#area', true]);
-    // まだ公開していない単元と、ページのある単元
+    // キーボードでも開ける。まだ公開していない単元があれば、それを開いて「これから」と分かることも見る
     const shut = await page.evaluate(() => [...document.querySelectorAll('.web [data-unit]')].find((a) => a.getAttribute('href').startsWith('#'))?.id);
-    if (shut) {
-      await chip(shut).focus();
-      await page.keyboard.press('Enter');
-      await opened(page, shut);
-      ok('まだの単元は、キーボードで開いて「これから」と分かる', [await page.locator('.web-panel .soon').count(), await page.locator('.web-panel .acts a').count()], [1, 0]);
-    }
+    const typed = shut ?? 'percent';
+    await chip(typed).focus();
+    await page.keyboard.press('Enter');
+    await opened(page, typed);
+    ok('キーボードで開くと、行き先か「これから」が出る', [await page.locator('.web-panel .soon').count(), (await page.locator('.web-panel .acts a').count()) > 0], shut ? [1, false] : [0, true]);
     await chip('area-triangle').click();
     await page.locator('.web-panel').getByRole('link', { name: '練習する' }).click();
     ok('練習へ行ける', new URL(page.url()).pathname, '/bonacci/practice/area-triangle/');
