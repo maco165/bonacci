@@ -58,7 +58,7 @@ export default [
     const end = 5 * Math.ceil((a - 100) / 4.1); // 横軸の名前が、線と 0 の交わる所に掛からない広さ
     const [bottom, top] = [Math.floor(f(far)(end) / 10) * 10, Math.ceil(b / 10) * 10 - 95];
     const by = (13 * (top - bottom + 5)) / 200; // 線の名前と、線のあいだ
-    const tick = top - bottom + 5 < 100 ? 10 : 20; // 0 のすぐ下の目もりの字が、原点の字に隠れない間隔
+    const tick = top - bottom + 5 < 90 ? 10 : 20; // 0 のすぐ下の目もりの字が、原点の字に隠れない間隔
     const at = end * 0.06;
     const mark = (name: string, y: number) => ({ a: [at, y] as [number, number], b: [at, y] as [number, number], name });
     const tell = (name: string) => `${name} は 0% で${told(f(name)(0))}、${i ? `${i}% で${told(f(name)(i))}、` : ''}${name === near ? `${a - 100}%` : `約 ${irr}%`} で 0`;
