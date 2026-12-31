@@ -27,10 +27,16 @@ export default [
     must(near(at, y(num(temp), day === '休日' ? 1 : 0)) && at > 0, raw);
     return at;
   },
-  // 3 行をぴったり通る係数を、ずれの 2 乗の和から出す。ほかが同じ 2 行の差から出した係数とも比べる
+  // 画面に出る表の字から数を取り、3 行をぴったり通る係数を、ずれの 2 乗の和から出す。ほかが同じ 2 行の差から出した係数とも比べる
   ({ ask, fig }) => {
     must(/^表は、y = ax₁ \+ bx₂ \+ c がぴったり成り立つように作った、(3 つの部屋の例です。x₁ は広さ \(m²\)、x₂ は駅まで歩く時間 \(分\)、y は家賃 \(千円\) |3 日分の例です。x₁ は気温、x₂ は休日なら 1、平日なら 0、y は売れた数)です。a と b は？$/.test(ask), ask);
-    const rows = fig.rows as number[][];
+    const shop = ask.includes('3 日分');
+    must((fig.head as string[]).join() === (shop ? ',気温,曜日,売れた数' : ',広さ,駅まで,家賃'), `表の見出し ${fig.head}`);
+    const rows = (fig.rows as string[][]).map((row, i) => {
+      const cells = (shop ? /^(\d) 日目,(\d+) 度,(平日|休日),(\d+) 個$/ : /^部屋 (\d),(\d+) m²,(\d+) 分,(\d+) 千円$/).exec(row.join());
+      must(!!cells && Number(cells[1]) === i + 1, `表の ${i + 1} 行目 ${row}`);
+      return [Number(cells![2]), shop ? Number(cells![3] === '休日') : Number(cells![3]), Number(cells![4])];
+    });
     const [c, a, b] = weights(rows.map((r) => r[2]), rows.map((r) => r[0]), rows.map((r) => r[1]));
     must(rows.length === 3 && rows.every(([p, q, v]) => near(a * p + b * q + c, v)), `${JSON.stringify(rows)} の 3 行を通らない`);
     const pair = (same: number, other: number) => {

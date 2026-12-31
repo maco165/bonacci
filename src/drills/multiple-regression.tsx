@@ -4,9 +4,9 @@ import { Tab } from '../lib/shapes';
 import { range, tidy } from '../lib/svg';
 
 /** 1 日目から 3 日目。[気温, 休日なら 1, 売れた数] */
-const Days = ({ rows }: { rows: number[][] }) => <Tab head={['', '気温', '曜日', '売れた数']} rows={rows.map(([t, rest, y], i) => [`${i + 1} 日目`, `${t} 度`, rest ? '休日' : '平日', `${y} 個`])} label="3 日分の、気温と曜日と売れた数" />;
+const days = (rows: number[][]) => <Tab head={['', '気温', '曜日', '売れた数']} rows={rows.map(([t, rest, y], i) => [`${i + 1} 日目`, `${t} 度`, rest ? '休日' : '平日', `${y} 個`])} label="3 日分の、気温と曜日と売れた数" />;
 /** 3 つの部屋。[広さ, 駅まで歩く時間, 家賃] */
-const Rooms = ({ rows }: { rows: number[][] }) => <Tab head={['', '広さ', '駅まで', '家賃']} rows={rows.map(([w, m, y], i) => [`部屋 ${i + 1}`, `${w} m²`, `${m} 分`, `${y} 千円`])} label="3 つの部屋の、広さと駅まで歩く時間と家賃" />;
+const rooms = (rows: number[][]) => <Tab head={['', '広さ', '駅まで', '家賃']} rows={rows.map(([w, m, y], i) => [`部屋 ${i + 1}`, `${w} m²`, `${m} 分`, `${y} 千円`])} label="3 つの部屋の、広さと駅まで歩く時間と家賃" />;
 const at = ([x, y]: P2) => `(${n(x)}, ${n(y)})`;
 /** 点を全部まとめた回帰直線の傾き */
 const slope = (ps: P2[]) => {
@@ -42,7 +42,7 @@ export default [
     return num(`表は、$y = ax_1 + bx_2 + c$ がぴったり成り立つように作った、3 ${shop ? '日分' : 'つの部屋'}の例です。${shop ? '$x_1$ は気温、$x_2$ は休日なら 1、平日なら 0、$y$ は売れた数です。' : '$x_1$ は広さ (m²)、$x_2$ は駅まで歩く時間 (分)、$y$ は家賃 (千円) です。'}$a$ と $b$ は？`, [a, b],
       shop ? `${zs[0] ? '休日' : '平日'}どうしの 2 日は、気温だけがちがいます。${first} です。どちらも ${xs[k]} 度の 2 日は、曜日だけがちがいます。休日から平日を引いて、$${big[2]} − ${small[2]} = ${n(b)}$ なので、$b = ${n(b)}$ です。`
         : `駅まで ${zs[0]} 分の 2 つは、広さだけがちがいます。${first} です。広さが ${xs[k]} m² の 2 つは、時間だけがちがいます。$(${big[2]} − ${small[2]}) ÷ (${big[1]} − ${small[1]}) = ${n(b)}$ で、$b = ${n(b)}$ です。`,
-      { neg: true, parts: [['$a =$'], ['$b =$']], fig: shop ? <Days rows={rows} /> : <Rooms rows={rows} /> });
+      { neg: true, parts: [['$a =$'], ['$b =$']], fig: shop ? days(rows) : rooms(rows) });
   },
   // 0 か 1 の変数は、傾きを変えずに、直線の高さを変える
   (r) => {
