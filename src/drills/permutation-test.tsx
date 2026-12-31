@@ -67,7 +67,7 @@ const TALKS: Talk[] = [
   ]),
   ...[12, 23, 31].map((p): Talk => [
     `線を片側 5% と決めてから、名札を付けかえました。片側の $p$ 値は ${p}% でした。言えることは？`,
-    '差があるとは言えない。差が無いと決まったわけでもない', ['A と B に、差は無い', `A と B に差が無い確率が、${p}%`, 'もう一度試しても、差は出ない'],
+    '差があるとは言えない', ['A と B に、差は無い', `A と B に差が無い確率が、${p}%`, 'もう一度試しても、差は出ない'],
     `差が無くても、これ以上の差が ${p}% の確率で出ます。だから、差があるとは言えません。数が少なくて、本当の差を見つけられなかっただけかもしれません。`,
   ]),
 ];
@@ -107,7 +107,7 @@ export default [
     const hit = both ? one * 2 : one;
     const edge = each === 4 && most % 2 ? most + 1 : most;
     const adds = columns.length > 1 ? `$${columns.join(' + ')} = ${one}$ 個` : `${one} 個`;
-    return frac(`図は、名札の付け方 ${all} 通りの、平均の差 (A − B) です。点 1 つが 1 通りです。いまの差は ${now} です。${both ? '反対の端も数える、両側の' : 'A が大きい側だけを数える、片側の'} $p$ 値は？`, reduce(hit, all), `差が ${now} 以上の点は、${adds}です。${both ? `−${now} 以下の点も ${one} 個で、合わせて ${hit} 個です。` : ''}$p$ 値は $${reduce(hit, all)[1] === all ? '' : `{${hit}|${all}} = `}${rat(hit, all)}$ です。差が無いなら、どの付け方も同じくらい起きやすいので、点の割合が確率になります。`, {
+    return frac(`図は、名札の付け方 ${all} 通りの、平均の差 (A − B) です。点 1 つが 1 通りです。いまの差は ${now} です。${both ? `${now} 以上と、反対の端の −${now} 以下を数える、両側の` : `A が大きい側だけで ${now} 以上を数える、片側の`} $p$ 値は？`, reduce(hit, all), `差が ${now} 以上の点は、${adds}です。${both ? `−${now} 以下の点も ${one} 個で、合わせて ${hit} 個です。` : ''}$p$ 値は $${reduce(hit, all)[1] === all ? '' : `{${hit}|${all}} = `}${rat(hit, all)}$ です。差が無いなら、どの付け方も同じくらい起きやすいので、点の割合が確率になります。`, {
       fig: <DotPlot values={diffs} from={-edge} to={edge} step={step} label={2} />,
     });
   },
@@ -123,10 +123,10 @@ export default [
       const both = a === b && r.pick([true, false]);
       const values = r.some(a + b, 3, 24).sort((p, q) => p - q);
       const all = comb(a + b, a);
-      return frac(`A の成績は ${values.slice(b).join(', ')}、B の成績は ${values.slice(0, b).join(', ')} でした。名札を付けかえて、平均の差 (A − B) を比べます。${both ? '両側' : '片側'}の $p$ 値は？`, reduce(both ? 2 : 1, all), `A の値は、どれも B より大きくなっています。差がこれ以上になる付け方は、いまの 1 通りだけです。${both ? 'B がどれも大きい、反対の端の 1 通りも数えます。' : ''}付け方は $_${a + b}C_${a} = ${all}$ 通りなので、$p$ 値は $${both ? `{2|${all}} = ` : ''}${rat(both ? 2 : 1, all)}$ です。この数では、これより小さくなりません。`);
+      return frac(`A の成績は ${values.slice(b).join(', ')}、B の成績は ${values.slice(0, b).join(', ')} でした。名札を付けかえて、平均の差 (A − B) を比べます。${both ? 'いまの差以上と、反対の端も数える、両側' : 'いまの差以上を数える、片側'}の $p$ 値は？`, reduce(both ? 2 : 1, all), `A の値は、どれも B より大きくなっています。差がこれ以上になる付け方は、いまの 1 通りだけです。${both ? 'B がどれも大きい、反対の端の 1 通りも数えます。' : ''}付け方は $_${a + b}C_${a} = ${all}$ 通りなので、$p$ 値は $${both ? `{2|${all}} = ` : ''}${rat(both ? 2 : 1, all)}$ です。この数では、これより小さくなりません。`);
     }
     const [both, line, each] = r.pick(LINES);
-    return num(`A と B を同じ回数ずつ試して、A の成績は、どれも B の成績より上でした。${both ? '両側' : '片側'}の $p$ 値が ${line}% より小さくなるのは、少なくとも何回ずつ試したとき？`, each, `差がいまの差以上になる付け方は 1 通りだけです。${both ? '両側では、反対の端の 1 通りも数えます。' : ''}$p$ 値は、${each - 1} 回ずつなら $${both ? 2 : 1} ÷ ${comb(each * 2 - 2, each - 1)}$ で${least(each - 1, both)}、${each} 回ずつなら $${both ? 2 : 1} ÷ ${comb(each * 2, each)}$ で${least(each, both)} です。`.replace(/で(\d)/g, 'で $1'), {
+    return num(`A と B を同じ回数ずつ試して、A の成績は、どれも B の成績より上でした。並べかえ検定で、${both ? '両側' : '片側'}の $p$ 値が ${line}% より小さくなるのは、少なくとも何回ずつ試したとき？`, each, `差がいまの差以上になる付け方は 1 通りだけです。${both ? '両側では、反対の端の 1 通りも数えます。' : ''}$p$ 値は、${each - 1} 回ずつなら $${both ? 2 : 1} ÷ ${comb(each * 2 - 2, each - 1)}$ で${least(each - 1, both)}、${each} 回ずつなら $${both ? 2 : 1} ÷ ${comb(each * 2, each)}$ で${least(each, both)} です。`.replace(/で(\d)/g, 'で $1'), {
       unit: '回ずつ', fig: <Tab head={['回数', ...range(2, 6)]} rows={[['付け方', ...range(2, 6).map((k) => comb(k * 2, k))]]} label={`回数と、名札の付け方の数の表。${range(2, 6).map((k) => `${k} 回ずつなら ${comb(k * 2, k)} 通り`).join('、')}`} />,
     });
   },

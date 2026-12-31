@@ -45,6 +45,6 @@ export default play({
     const { diff } = WAYS[k - 1];
     const count = over(diff);
     if (k === 1) return 'もとの名札のままです。差は 4.5 で、4.5 以上になるのは 70 通りのうち 1 通りだけです。片側の $p$ 値は ${1|70} ≒ 0.014$ です。';
-    return `名札をこう付けかえると、差は ${num(diff)} です。${num(diff)} 以上になるのは、70 通りのうち ${count} 通りで、${count % 7 ? '約 ' : ''}${count % 7 ? ((100 * count) / 70).toFixed(count < 7 ? 1 : 0) : (100 * count) / 70}% です。${count > 14 ? '差が無くても、よく出る大きさです。' : ''}`;
+    return `名札をこう付けかえると、差は ${num(diff)} です。${num(diff)} 以上になるのは、70 通りのうち ${count} 通りで、${count % 7 ? '約 ' : ''}${count % 7 ? ((100 * count) / 70).toFixed(count < 7 ? 1 : 0) : (100 * count) / 70}% です。${diff < 0 ? 'A の平均のほうが小さいので、A が大きい側の端にはなりません。' : count > 14 ? '差が無くても、よく出る大きさです。' : ''}`;
   },
 });
