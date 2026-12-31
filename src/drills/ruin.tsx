@@ -14,7 +14,7 @@ const ends = (p: number, goal: number) => {
 const GOALS = [[75, 4], [25, 4], [50, 4], [50, 5]];
 /** 始めの持ち点 1〜8 点と、いつか 0 点になる確率 (%) のグラフ */
 const Chance = (vs: number[], shape: string) => (
-  <Plane small x={[0, 8.6]} y={[0, 115]} h={110} grid={[0, 50]} zero xt={[2, 4, 6, 8].map((v) => [v, `${v}`])} yt={[[50, '50%'], [100, '100%']]} names={['', '']} points={vs.map((v, i) => ({ at: [i + 1, v], c: 'blue' }))} label={`${shape}。始めの持ち点が 1 点から 8 点まで、順に ${vs.map((v) => `${Math.round(v)}%`).join(', ')}`} />
+  <Plane small x={[0, 8.6]} y={[0, 115]} h={110} grid={[0, 50]} zero xt={[2, 4, 6, 8].map((v) => [v, `${v}`])} yt={[[50, '50%'], [100, '100%']]} names={['', '']} points={vs.map((v, i) => ({ at: [i + 1, v], c: 'blue' }))} label={`${shape}。始めの持ち点が 1 点から 8 点まで、順に ${vs.map((v) => `${Number.isInteger(v) ? '' : '約 '}${Math.round(v)}%`).join(', ')}`} />
 );
 
 export default [
