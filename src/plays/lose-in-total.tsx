@@ -1,7 +1,7 @@
 import { play } from '../lib/play';
 import { C, num, r1, Svg, Tx } from '../lib/svg';
 
-/** 2 人の正答率 (%)。どちらの問題でも、A さんが 10 点高い */
+/** 2 人の正答率 (%)。どちらの問題でも、A さんが 10 ポイント高い */
 const PEOPLE = [
   { name: 'A さん', easy: 90, hard: 30 },
   { name: 'B さん', easy: 80, hard: 20 },
@@ -21,7 +21,8 @@ const tag = (from: number, to: number, rate: number, [x, y]: [number, number]) =
 export default play({
   sliders: [{ key: 'hard', name: 'A さんが解く、難しい問題の数', min: 0, max: 100, step: 10, start: 80, fmt: (v) => `${v} 問` }],
   draw: ({ hard }) => (
-    <Svg h={226} label={`2 人の正答率を、長方形で表した図。横は解いた数で、100 問ずつ。高さは正答率。${PEOPLE.map((p, i) => { const h = i ? OTHER : hard; return `${p.name}は、やさしい問題 ${ALL - h} 問で ${p.easy}%、難しい問題 ${h} 問で ${p.hard}%、合わせて ${num(total(i, h))}%`; }).join('。')}。点線が、合わせた正答率`}>
+    <Svg h={226} label={`2 人の正答率を、長方形で表した図。横は解いた数で、100 問ずつ。高さは正答率。${PEOPLE.map((p, i) => { const h = i ? OTHER : hard; return `${p.name}は、${[['やさしい', ALL - h, p.easy], ['難しい', h, p.hard]].filter(([, n]) => n).map(([kind, n, rate]) => `${kind}問題 ${n} 問で ${rate}%`).join('、')}、合わせて ${num(total(i, h))}%`; }).join('。')}。点線が、合わせた正答率`}>
+      <Tx x={336} y={36} s="点線は、合わせた正答率" at="end" size={12} c="soft" />
       {[0, 50, 100].map((v) => <g key={v}><path d={`M34 ${Y(v)}H336`} stroke={C.line} /><Tx x={30} y={Y(v) + 4.5} s={`${v}%`} at="end" size={11} c="soft" /></g>)}
       {PEOPLE.map((p, i) => {
         const h = i ? OTHER : hard;
@@ -46,7 +47,7 @@ export default play({
   ),
   say: ({ hard }) => {
     const [a, b] = [total(0, hard), total(1, OTHER)];
-    if (hard === OTHER) return `2 人とも、難しい問題は ${OTHER} 問です。同じ混ざり方で比べると、A さんが 10 点上になります。`;
-    return `A さんは、難しい問題を ${hard} 問解いて、合わせて ${num(a)}% です。B さんの ${num(b)}% より${a > b ? '上です。' : '下です。どちらの問題でも、A さんが 10 点高いのは変わりません。'}`;
+    if (hard === OTHER) return `2 人とも、難しい問題は ${OTHER} 問です。同じ混ざり方で比べると、A さんが 10 ポイント上になります。`;
+    return `A さんの難しい問題は ${hard} 問で、合わせた正答率は ${num(a)}% です。B さんの ${num(b)}% より${a > b ? '上です。' : '下です。どちらの問題でも、A さんが 10 ポイント高いのは変わりません。'}`;
   },
 });
