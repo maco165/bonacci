@@ -7,7 +7,7 @@ type P = number[];
 const same = (p: P, q: P) => p.length === q.length && p.every((v, i) => near(v, q[i]));
 const SQUARE = [[0, 0], [1, 0], [1, 1], [0, 1]];
 /** 面積 1 の正方形の角を、1 つずつ動かしてできた形の、符号付きの面積。左まわりのままなら正、右まわりに変われば負 */
-const area = (m: Grid) => polygon(SQUARE.map((p) => moved(m, p)));
+const area = ([[a, b], [c, d]]: Grid) => polygon(SQUARE.map(([x, y]) => [a * x + b * y, c * x + d * y]));
 /** 図の説明にある 2 本の矢印から作った、平行四辺形の符号付きの面積。渡した矢印と、塗った形が、説明と同じかも見る */
 const drawn = (fig: Shown) => {
   const said = /^原点から、青い矢印が (\(.+?\)) へ、赤い矢印が (\(.+?\)) へ伸びる。この 2 本を 2 辺とする平行四辺形が塗ってある$/.exec(fig.label);
@@ -40,7 +40,11 @@ export default [
   // k を細かく動かして、動かした正方形の面積の符号が変わる所を探す
   ({ raw }) => {
     must(/^\$\[[^\]]*k[^\]]*\]\$ を掛けると、どの図形も、面積が 0 につぶれます。\$k\$ の値は？$/.test(raw), raw);
-    const found = crossings((k) => area(grids(raw, { k })[0]), -40.37, 40.41);
+    // 式を読むのは 3 回だけにする (k を動かすたびに読むと遅い)。ほかの k の行列は、k が 1 増えたときの変わり方から作る
+    const [zero, one, two] = [0, 1, 2].map((k) => grids(raw, { k })[0]);
+    const at = (k: number) => zero.map((r, i) => r.map((v, j) => v + k * (one[i][j] - v)));
+    must(at(2).every((r, i) => same(r, two[i])), `${raw} k の 1 次式ではない`);
+    const found = crossings((k) => area(at(k)), -40.37, 40.41, 160);
     must(found.length === 1, `${raw} 合う k が ${found.length} つある`);
     return found[0];
   },
