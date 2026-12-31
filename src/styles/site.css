@@ -312,6 +312,7 @@ footer p{max-width:52em}
 /* 折ってよいのは、記号の前後だけ。これより狭いと、どこでも折らないとはみ出す */
 @media(min-width:320px){.m>span:not(.vh,[aria-hidden]),.m>i,.m>[aria-hidden]>*,.m .pa.long>*{white-space:nowrap}.m .pa.pa.long{white-space:normal}}
 .m .fn{padding-inline:.12em}
+.m .pa>:first-child+.fn{padding-left:0} /* (mod 7) や (sin x) の、かっこのすぐ後ろ */
 .m sup,.m sub{font-size:.7em;line-height:0;vertical-align:baseline;position:relative}
 .m sup{top:-.52em}
 .m sup:has(.fr){top:0;vertical-align:.52em} /* top では、行の高さに数えられず、肩の分数が上の行に重なる */
@@ -335,8 +336,8 @@ footer p{max-width:52em}
 .mx{display:inline-grid;grid-template-columns:repeat(var(--n),auto);gap:.05em .7em;vertical-align:middle;text-align:center;line-height:1.25;padding:.1em .45em;margin-inline:.15em;border:solid;border-width:0 1.500px;border-radius:.8em}
 
 /* つながりの地図 */
-.steps-nav{position:sticky;top:0;z-index:4;display:flex;gap:2px;overflow-x:auto;background:var(--bg);border-bottom:2px solid var(--line);padding:4px max(var(--side) - 8px,50% - 588px);scrollbar-width:none}
-.steps-nav a{flex:none;display:grid;place-items:center;min-height:44px;min-width:44px;padding:0 8px;font-weight:700;font-size:15px;text-decoration:none}
+.steps-nav{position:sticky;top:0;z-index:4;display:flex;gap:1px;overflow-x:auto;background:var(--bg);border-bottom:2px solid var(--line);padding:4px max(var(--side) - 8px,50% - 588px);scrollbar-width:none}
+.steps-nav a{flex:none;display:grid;place-items:center;min-height:44px;min-width:44px;padding:0 7px;font-weight:700;font-size:15px;text-decoration:none}
 .steps-nav a:hover{text-decoration:underline}
 .atlas-map{padding-top:18px}
 .web{position:relative}
