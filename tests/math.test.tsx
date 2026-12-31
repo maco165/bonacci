@@ -23,8 +23,9 @@ test('式を、ふつうの文字にする', () => {
   expect(plain('**強く** [^zero]')).toBe('強く ');
   // 帯分数は、11/4 に読めないように分ける
   expect(plain('$1{1|4} + 2{3|4}$')).toBe('1と1/4 + 2と3/4');
-  // 行列。a + b のような成分は { } で囲む
+  // 行列。a + b のような成分は { } で囲む。横に並ぶときは、となりの成分とまざらないように ( ) が付く
   expect(plain('$det [3 1; 1 2] = 5$, $[{a + b}; c]$, $A^{−1}$')).toBe('det (3 1; 1 2) = 5, (a + b; c), A⁻¹');
+  expect(typed('$det [{2 − λ} 1; 1 {2 − λ}] = 0$, $[1 −2;]$')).toBe('det ((2 − λ) 1; 1 (2 − λ)) = 0, (1 −2)');
   expect(plain('${∂f|∂x}$, $∇f$, $∬_D f dx dy$')).toBe('∂f/∂x, ∇f, ∬_D f dx dy');
 });
 
@@ -49,7 +50,8 @@ test('読み上げの文は、形が無くても伝わる', () => {
   expect(spoken('$∑_{k=1}^n k$')).toBe('∑ k=1 から n まで k');
   expect(spoken('$log_2 8$')).toBe('底 2 の log 8');
   expect(spoken('$lim_{x→0} x$')).toBe('lim x→0 のとき x');
-  expect(spoken('$A = [2 1; 0 1]$')).toBe('A = 行列 2 1、0 1');
+  expect(spoken('$A = [2 1; 0 1]$')).toBe('A = 行列 2、1、次の行 0、1');
+  expect(spoken('$[{2 − λ} 1; 1 {2 − λ}]$')).toBe('行列 2 − λ、1、次の行 1、2 − λ');
   expect(spoken('$det A$ と ${∂f|∂x}$')).toBe('det A と ∂x 分の ∂f');
   // 形のない式には、読み上げの文を足さない
   expect(html('$8 + 5 = 13$')).not.toContain('vh');
@@ -88,9 +90,8 @@ test('かっこの対応と、分数の入ったかっこ', () => {
 });
 
 test('行列は、; で行を分ける', () => {
-  const [m] = parse('[1 −2; 3 a]');
-  expect(m).toMatchObject({ t: 'matrix' });
-  expect(m.t === 'matrix' && m.rows.map((r) => r.length)).toEqual([2, 2]);
+  const sizes = (s: string) => parse(s).map((m) => m.t === 'matrix' && m.rows.map((r) => r.length));
+  expect(['[1 −2; 3 a]', '[1; 2; 3]', '[1 2 3;]'].map(sizes)).toEqual([[[2, 2]], [[1, 1, 1]], [[3]]]);
   expect(parse('[0, 1]')[0]).toMatchObject({ t: 'text' });
 });
 
