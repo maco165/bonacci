@@ -11,6 +11,13 @@ const pages: Plugin = {
         try {
           const url = req.originalUrl ?? '/';
           const path = url.replace(/[?#].*$/, '').replace(/^\//, '').replace(/index\.html$/, '');
+          if (path.startsWith('art/')) {
+            const { arts } = await server.ssrLoadModule('/src/art.ts');
+            const svg = new Map<string, string>(arts()).get(path);
+            if (!svg) return next();
+            res.setHeader('Content-Type', 'image/svg+xml');
+            return res.end(svg);
+          }
           const { render } = await server.ssrLoadModule('/src/render.tsx');
           const html = render(path, { css: '/src/styles/site.css', js: '/src/client.ts', islands: {}, data: (key: string) => [`/src/${key}.tsx`] });
           if (!html) return next();

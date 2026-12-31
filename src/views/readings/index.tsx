@@ -1,9 +1,10 @@
+import { fileOf } from '../../art';
 import { SCHOOLS } from '../../content/curriculum';
 import { DOCS, READS, titleOf, unitsOf } from '../../content/open';
 import { UNITS } from '../../content/units';
 import { AskAi, Play } from '../../islands';
 import { afterReading } from '../../lib/ask';
-import { A, Words } from '../../lib/link';
+import { A, useHref, Words } from '../../lib/link';
 import { T, typed } from '../../lib/math';
 import { phrase } from '../../lib/phrase';
 import { Blocks } from '../../lib/reading';
@@ -12,8 +13,14 @@ import { Title } from '../parts';
 import { fromOf, gradeOf, MoneyNote, UnitLink } from '../Unit';
 import { READINGS } from './older';
 
-/** 学校ごとの読み物。単元の順に並べる */
-const LISTS = SCHOOLS.map(([school, at]) => ({ school, at, list: [...new Set(UNITS.filter((u) => gradeOf(u)?.school === school).map((u) => u.read[0]))].filter((id) => READS.includes(id) && gradeOf(unitsOf(id)[0])!.school === school) })).filter(({ list }) => list.length);
+/** 学校ごとの読み物。単元の順に並べる。いくつかの単元で使う読み物は、いちばん関わりの深い単元の所に 1 回だけ置く */
+const LISTS = SCHOOLS.map(([school, at]) => ({ school, at, list: UNITS.filter((u) => gradeOf(u)?.school === school).flatMap((u) => u.read.filter((id) => READS.includes(id) && unitsOf(id)[0] === u)) })).filter(({ list }) => list.length);
+
+/** 一覧の絵。明るい画面用と暗い画面用を置き、CSS が片方だけを見せる。見えないほうと、まだ遠い所の絵は、読まれない */
+function Art({ id }: { id: string }) {
+  const href = useHref();
+  return <span class="art">{[false, true].map((dark) => <img key={`${dark}`} class={dark ? 'night' : 'day'} src={href(fileOf(id, dark))} alt="" loading="lazy" />)}</span>;
+}
 
 export const Readings = () => (
   <>
@@ -36,8 +43,8 @@ export const Readings = () => (
       <section key={at} id={at} class="band flush">
         <div class="in">
           <h2>{school}</h2>
-          <ul class="asks">
-            {list.map((id) => <li key={id}><A to={`readings/${id}/`}><T s={phrase(titleOf(id))} /></A><small>{gradeOf(unitsOf(id)[0])!.short}・<T s={unitsOf(id)[0].name} /></small></li>)}
+          <ul class="tiles">
+            {list.map((id) => <li key={id}><Art id={id} /><A to={`readings/${id}/`}><T s={phrase(titleOf(id))} /></A><small>{gradeOf(unitsOf(id)[0])!.short}・<T s={unitsOf(id)[0].name} /></small></li>)}
           </ul>
         </div>
       </section>

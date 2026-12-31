@@ -27,11 +27,15 @@ try {
     await mkdir(path.join(dist, to), { recursive: true });
     await writeFile(path.join(dist, to, 'index.html'), render(to, assets));
   }
+  const { arts } = await server.ssrLoadModule('/src/art.ts');
+  await mkdir(path.join(dist, 'art'));
+  const drawn = arts();
+  for (const [to, svg] of drawn) await writeFile(path.join(dist, to), svg);
   await writeFile(path.join(dist, '404.html'), render('404.html', assets));
   await writeFile(path.join(dist, 'sitemap.xml'), sitemap());
   await unlink(manifestFile); // 公開には要らない
   await rmdir(path.dirname(manifestFile));
-  console.log(`${PAGES.length} ページと 404.html・sitemap.xml を書きました`);
+  console.log(`${PAGES.length} ページと 404.html・sitemap.xml、絵 ${drawn.length} 枚を書きました`);
 } finally {
   await server.close();
 }
