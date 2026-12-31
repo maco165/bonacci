@@ -144,7 +144,7 @@ export default [
     const old: P2 = [s.p, s.q];
     const [before, after] = [value(goal, old), value(goal, now)];
     const [what, unit, from] = flour ? ['粉', 'kg ', s.P] as const : ['作業', '時間', s.W] as const;
-    return num(`パン $x$ 箱とケーキ $y$ 箱のもうけは、$${form(goal)}$ (千円) です。${what}を ${from} ${unit}から ${from + more} ${unit}に増やすと、いちばん得な角は ${at(old)} から ${at(now)} へ動きます。もうけの最大は何千円増える？`, tidy(after - before), `もうけは、$${put(goal, old)} = ${n(before)}$ から $${put(goal, now)} = ${n(after)}$ になるので、${n(tidy(after - before))} 千円増えます。${flour ? '作業は増えないので、パンを減らして、ケーキを増やします。' : '粉は増えないので、ケーキを減らして、パンを増やします。'}`, {
+    return num(`パン $x$ 箱とケーキ $y$ 箱のもうけは、$${form(goal)}$ (千円) です。半端な箱も作れるとします。${what}を ${from} ${unit}から ${from + more} ${unit}に増やすと、いちばん得な角は ${at(old)} から ${at(now)} へ動きます。もうけの最大は何千円増える？`, tidy(after - before), `もうけは、$${put(goal, old)} = ${n(before)}$ から $${put(goal, now)} = ${n(after)}$ になるので、${n(tidy(after - before))} 千円増えます。${flour ? '作業は増えないので、パンを減らして、ケーキを増やします。' : '粉は増えないので、ケーキを減らして、パンを増やします。'}`, {
       unit: '千円', fig: zone(s, `${about(s)}。${what}を増やすと、${what}の線が点線の所へ動き、角は ${at(old)} から ${at(now)} へ動く`, { low: true, curves: [{ f: flour ? line(s.flour, s.P + more) : line(s.work, s.W + more), c: flour ? 'gold' : 'green', dash: true }], points: [{ at: old, c: 'blue' }, { at: now }] }),
     });
   },

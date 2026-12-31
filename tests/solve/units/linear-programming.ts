@@ -153,7 +153,7 @@ export default [
   ({ ask, fig }) => {
     const [, a, b, rest] = new RegExp(`${PROFIT}(.+)$`).exec(ask)!;
     const profit = { a: coef(a), b: coef(b) };
-    const moved = /^(粉|作業)を (\d+) (?:kg |時間)から (\d+) (?:kg |時間)に増やすと、いちばん得な角は \(([\d.]+), ([\d.]+)\) から \(([\d.]+), ([\d.]+)\) へ動きます。もうけの最大は何千円増える？$/.exec(rest);
+    const moved = /^半端な箱も作れるとします。(粉|作業)を (\d+) (?:kg |時間)から (\d+) (?:kg |時間)に増やすと、いちばん得な角は \(([\d.]+), ([\d.]+)\) から \(([\d.]+), ([\d.]+)\) へ動きます。もうけの最大は何千円増える？$/.exec(rest);
     const spare = /^いちばん得な角 \(([\d.]+), ([\d.]+)\) では、(粉|作業)が (\d+) (?:kg |時間)余ります。\3を (\d+) (?:kg |時間)から (\d+) (?:kg |時間)に増やすと、もうけの最大は何千円増える？$/.exec(rest);
     const [what, had, gets] = moved ? [moved[1], Number(moved[2]), Number(moved[3])] : [spare![3], Number(spare![5]), Number(spare![6])];
     must(gets > had && rest.includes(what === '粉' ? 'kg' : '時間') && !rest.includes(what === '粉' ? '時間' : 'kg'), ask);
