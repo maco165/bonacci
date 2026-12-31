@@ -124,13 +124,14 @@ function hold(parts: ComponentChildren[]): ComponentChildren[] {
   return out;
 }
 
-function draw(nodes: Node[]): ComponentChildren[] {
+/** list は、, で区切った並びの中。成分の途中で折ると、(2 − b, 2 と −a − b の 2 行が、別の数に見えるので、, のあとでだけ折る */
+function draw(nodes: Node[], list = false): ComponentChildren[] {
   return nodes.map((n, i) => {
     switch (n.t) {
       case 'text': {
         // 演算の記号の前後 (空白) でだけ、行を折ってよい。lim や sin と、その相手の間では折らない
         const after = nodes[i - 1]?.t === 'fn' || (nodes[i - 1]?.t === 'script' && nodes[i - 2]?.t === 'fn');
-        return n.s.split(' ').flatMap((part, k) => [k ? (after && k === 1 ? '\u00a0' : ' ') : null, part && <span key={`${i}-${k}`}>{part}</span>]);
+        return n.s.split(' ').flatMap((part, k, all) => [k ? ((after && k === 1) || (list && !all[k - 1].endsWith(',')) ? '\u00a0' : ' ') : null, part && <span key={`${i}-${k}`}>{part}</span>]);
       }
       case 'var': return <i key={i}>{n.s}</i>;
       case 'fn': return <span key={i} class="fn">{n.s}</span>;
@@ -147,7 +148,8 @@ function draw(nodes: Node[]): ComponentChildren[] {
       case 'paren': {
         const big = tall(n.a) ? 'big' : undefined;
         const long = flat(n.a).length > 20; // 長いかっこの中は、記号の前後で折ってよい。折らないと、せまい画面からはみ出す
-        const all = [<span key="open" class={big}>{n.open}</span>, ...draw(n.a), <span key="close" class={big}>{n.close}</span>];
+        const list = n.a.some((x) => x.t === 'text' && x.s.includes(','));
+        const all = [<span key="open" class={big}>{n.open}</span>, ...draw(n.a, long && list), <span key="close" class={big}>{n.close}</span>];
         return <span key={i} class={`pa${big ? ' pr' : ''}${long ? ' long' : ''}`}>{long ? hold(all) : all}</span>;
       }
       case 'script':
@@ -237,6 +239,9 @@ export function M({ s }: { s: string }) {
 /** 文を描く。数と単位の間 (「16 時」「8 kg」「何 %」) と、( ) の中では折らない。折ってよい所の印 (phrase.ts が見出しに入れる) は、<wbr> にする */
 const soft = (s: string): ComponentChildren[] => s.replace(/(\d) (?=[a-zぁ-ヿ一-鿿])|何 (?=[%A-Za-z])/g, (m) => m.replace(' ', '\u00a0')).replaceAll('( )', '(\u00a0)').split('\u200b').flatMap((part, i) => (i ? [<wbr />, part] : [part]));
 
+/** 「、」や「。」のすぐ後ろが「−」や「|」だと、文字の決まりで行が折れず、続けて書いた式が画面からはみ出す。折ってよい所の印を入れる */
+const loose = (s: string) => s.replace(/([、。」』])(?=[$*]*[−+±|])/g, '$1\u200b');
+
 const MARK = /\$([^$]+)\$|\*\*(.+?)\*\*|\[\[(r:)?([\w-]+)(?:\|([^\]]+))?\]\]|\[\^(\w+)\]/g;
 /** 単元と読み物の名前と、ページの道 (まだ無ければ null)。src/content/open.ts が入れる (ここから一覧を読むと、動く部品まで重くなる) */
 export const names = {
@@ -246,7 +251,8 @@ export const names = {
 };
 
 /** 印のある文を描く */
-export function T({ s }: { s: string }): ComponentChildren {
+export function T({ s: raw }: { s: string }): ComponentChildren {
+  const s = loose(raw);
   const out: ComponentChildren[] = [];
   let at = 0;
   for (const m of s.matchAll(MARK)) {
