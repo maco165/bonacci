@@ -13,5 +13,7 @@ export const GRAPHS: Record<string, number> = {
   'matrix-map': 2, determinant: 2, elimination: 1, independence: 1, eigen: 2, projection: 2,
   taylor: 2, epsilon: 2, improper: 2, ode: 2, partial: 2, gradient: 2, lagrange: 2, 'double-integral': 1,
   covariance: 2, clt: 2, 't-test': 1, 'p-value': 2, 'multiple-testing': 1, regression: 3,
+  poisson: 2, 'chi-square': 2, mle: 2, bootstrap: 2, 'multiple-regression': 2, causality: 1,
   'interest-rates': 1, 'present-value': 1, 'savings-plan': 2, loan: 2, returns: 1, 'log-returns': 1, volatility: 1, drawdown: 3, diversification: 3, edge: 1, kelly: 2,
+  'random-walk': 2, 'var-tail': 2, sharpe: 2, beta: 3, frontier: 3, ruin: 2, 'sample-size': 2, overfitting: 3, 'permutation-test': 1,
 };

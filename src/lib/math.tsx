@@ -20,7 +20,7 @@ export type Node =
   | { t: 'matrix'; rows: Node[][][] };
 
 const FUNCS = ['sin', 'cos', 'tan', 'log', 'lim', 'max', 'min', 'det'];
-const GREEK = /[αβγδεθλμσφω]/;
+const GREEK = /[αβγδεθλμσφχω]/;
 const ends: Record<string, string> = { '(': ')', '{': '}', '[': ']' };
 
 /** s[i] のかっこに合う、閉じかっこの位置 */

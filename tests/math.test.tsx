@@ -27,6 +27,9 @@ test('式を、ふつうの文字にする', () => {
   expect(plain('$det [3 1; 1 2] = 5$, $[{a + b}; c]$, $A^{−1}$')).toBe('det (3 1; 1 2) = 5, (a + b; c), A⁻¹');
   expect(typed('$det [{2 − λ} 1; 1 {2 − λ}] = 0$, $[1 −2;]$')).toBe('det ((2 − λ) 1; 1 (2 − λ)) = 0, (1 −2)');
   expect(plain('${∂f|∂x}$, $∇f$, $∬_D f dx dy$')).toBe('∂f/∂x, ∇f, ∬_D f dx dy');
+  // ギリシャ文字は、1 文字ずつの文字として斜体にする
+  expect(plain('$χ^2 = 8.2$, $λe^{−λ}$')).toBe('χ² = 8.2, λe^(−λ)');
+  expect(html('$2χ$')).toContain(html('$2x$').replace('x', 'χ'));
 });
 
 test('図の中の字も、ちがう式に読めない形で書く', () => {
