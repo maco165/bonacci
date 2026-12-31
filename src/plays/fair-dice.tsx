@@ -6,12 +6,12 @@ const MIDDLE = [8, 9, 11, 12];
 const EACH = 10;
 /** 自由度 5 で、右の面積が 5% になる線 */
 const LINE = 11.07;
-const [LEFT, SLOT, FLOOR, ONE] = [10, 320 / 6, 114, 4.6];
+const [LEFT, SLOT, FLOOR, ONE] = [10, 320 / 6, 106, 4.2];
 const [BASE, UNIT, MOST] = [219, 14.4, 22];
 const X = (v: number) => r1(LEFT + v * UNIT);
 /** 自由度 5 のカイ二乗分布の曲線 */
 const curve = (v: number) => (v ** 1.5 * Math.exp(-v / 2)) / (3 * Math.sqrt(2 * Math.PI));
-const Y = (v: number) => r1(BASE - curve(v) * 285);
+const Y = (v: number) => r1(BASE - curve(v) * 235);
 const under = (from: number, to: number) => `M${X(from)} ${BASE}${range(0, 80).map((k) => { const v = from + ((to - from) * k) / 80; return `L${X(v)} ${Y(v)}`; }).join('')}`;
 
 const state = (six: number) => {
@@ -43,8 +43,8 @@ export default play({
         })}
         <path d={`M4 ${FLOOR}H336`} stroke={C.ink} stroke-width="1.5" />
         <path d={`M4 ${r1(middle)}H336`} stroke={C.ink} stroke-width="1.2" stroke-dasharray="4 3" />
-        <Tx x={LEFT} y={168} s="公平なさいころの、値の散らばり" at="start" size={13.5} bold />
-        <Tx x={330} y={168} s="赤い所は 5%" at="end" size={12} c="soft" />
+        <Tx x={LEFT} y={159} s="公平なさいころの、値の散らばり" at="start" size={13.5} bold />
+        <Tx x={330} y={159} s="赤い所は 5%" at="end" size={12} c="soft" />
         <path d={`${under(0, MOST)}V${BASE}z`} fill={C.blue} fill-opacity="0.2" />
         <path d={`${under(LINE, MOST)}V${BASE}z`} fill={C.red} fill-opacity="0.75" />
         <path d={under(0, MOST).replace(/^M\S+ \S+L/, 'M')} fill="none" stroke={C.blue} stroke-width="2" />
