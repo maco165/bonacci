@@ -13,10 +13,14 @@ import m2b from './m2b';
 import m3c from './m3c';
 import zero from './zero';
 import uc from './uc';
+import ub from './ub';
+import uw from './uw';
+import ua from './ua';
+import uv from './uv';
 import fa from './fa';
 import fb from './fb';
 
-export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c, zero, uc, fa, fb };
-export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c, ...zero, ...uc, ...fa, ...fb };
+export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c, zero, uc, ub, uw, ua, uv, fa, fb };
+export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c, ...zero, ...uc, ...ub, ...uw, ...ua, ...uv, ...fa, ...fb };
 export type Source = { title: string; by: string; url: string };
 export type SourceId = keyof typeof SOURCES;

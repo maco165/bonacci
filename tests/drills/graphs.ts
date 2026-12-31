@@ -10,6 +10,8 @@ export const GRAPHS: Record<string, number> = {
   sequences: 1, distributions: 3, inference: 2, 'math-society': 3,
   limits: 2, 'function-limits': 3, derivatives: 1, 'derivative-use': 3, integrals: 1, 'integral-use': 2,
   vectors: 3, 'dot-product': 2, conics: 3, 'parametric-polar': 3, 'complex-plane': 3,
+  'matrix-map': 2, determinant: 2, elimination: 1, independence: 1, eigen: 2, projection: 2,
+  taylor: 2, epsilon: 2, improper: 2, ode: 2, partial: 2, gradient: 2, lagrange: 2, 'double-integral': 1,
   covariance: 2, clt: 2, 't-test': 1, 'p-value': 2, 'multiple-testing': 1, regression: 3,
   'interest-rates': 1, 'present-value': 1, 'savings-plan': 2, loan: 2, returns: 1, 'log-returns': 1, volatility: 1, drawdown: 3, diversification: 3, edge: 1, kelly: 2,
 };
