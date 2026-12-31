@@ -39,6 +39,26 @@ for (const [device, theme] of [['light', 'system'], ['dark', 'system'], ['light'
   });
 }
 
+scene('読めなかった絵を、1 度だけ取り直す', { still: true, viewport: { width: 1280, height: 800 } }, async (page, ok, open) => {
+  // どの絵も、1 回目は読めない。1 枚は、何度取っても読めない
+  const [tries, never] = [{}, 'slope.svg'];
+  await page.route('**/art/*.svg', (route) => {
+    const file = route.request().url().split('/').at(-1);
+    tries[file] = (tries[file] ?? 0) + 1;
+    return tries[file] === 1 || file === never ? route.fulfill({ status: 404, body: '' }) : route.continue();
+  });
+  await open('readings/');
+  const images = page.locator('.art .day');
+  const count = await images.count();
+  // 取り直した絵も、近くを見ているときだけ読まれる。3 回見て回り、3 回目には、もう取りに行かないことも確かめる
+  for (let round = 0; round < 3; round++) {
+    for (let i = 0; i < count; i += 8) await images.nth(i).evaluate((e) => { e.scrollIntoView({ block: 'center' }); return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))); });
+    await page.waitForTimeout(1200);
+  }
+  ok('読めないままなのは、何度取っても読めない 1 枚だけ', await images.evaluateAll((all) => all.filter((e) => !e.naturalWidth).map((e) => e.src.split('/').at(-1))), [never]);
+  ok('取り直すのは 1 度だけ', [Object.keys(tries).length, [...new Set(Object.values(tries))]], [count, [2]]);
+});
+
 scene('読み物の一覧の絵の大きさ', { viewport: { width: 1280, height: 800 } }, async (page, ok, open) => {
   await open('readings/');
   const files = await page.locator('.art .day').evaluateAll((all) => all.map((e) => e.getAttribute('src').slice(3)));
