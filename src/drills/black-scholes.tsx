@@ -54,7 +54,7 @@ export default [
     const price = (v: number) => tidy((s * v * 0.4) / 100); // 目もりで読んだ値段。揺れ 5% ごとに 1 目もり
     const fig = <Plane x={[0, 45]} y={[0, price(50)]} h={170} grid={[5, price(5)]} names={['揺れ (%)', '値段 (円)']} xt={range(10, 40, 10).map((v) => [v, String(v)])} yt={range(10, 40, 10).map((v) => [price(v), String(price(v))])} curves={[{ f: (v) => (v > 0 ? call(s, s, v / 100) : 0), c: 'blue' }]}
       label={`横が 1 年の揺れ (%)、縦が権利の値段 (円) のグラフ。原点から、ほぼまっすぐ右上がり。${range(10, 40, 10).map((v) => `揺れ ${v}% で約 ${price(v)} 円`).join('、')}`} />;
-    const about = `グラフは、株価も行使価格も ${s} 円、満期まで 1 年の、買う権利の値段です。`;
+    const about = `グラフは、株価も行使価格も ${s} 円、満期まで 1 年で、利息も配当も無いときの、買う権利の値段です。`;
     const kind = r.int(0, 2);
     if (kind === 0) {
       const v = r.pick([10, 15, 20, 25, 30, 35, 40]);
@@ -71,7 +71,7 @@ export default [
   // 年数は √ で効く
   (r) => {
     const { s, swing, years, root, one, price } = r.pick(NEAR);
-    return num(`株価と行使価格が同じ $S$ 円で、利息も配当も無く、揺れが変わらないなら、買う権利の値段は約 $0.4Sσ√T$ 円です。$S = ${s}$、1 年の揺れ $σ = ${swing}$、満期までの年数 $T = ${years}$ なら、約何円？`, price, `$√{${years}} = ${root}$ なので、$0.4 × ${s} × ${swing} × ${root} = ${price}$ で、約 ${price} 円です。1 年なら約 ${one} 円です。年数が ${years} 倍でも、値段は約 ${root} 倍です。揺れの広がりが、年数の平方根に比例するからです。`, { unit: '円' });
+    return num(`株価と行使価格が同じ $S$ 円で、利息も配当も無く、揺れが変わらないなら、買う権利の値段は約 $0.4Sσ√T$ 円です。$S = ${s}$、1 年の揺れ $σ = ${swing}$、満期までの年数 $T = ${years}$ なら、約何円？`, price, `$√{${years}} = ${root}$ なので、$0.4 × ${s} × ${swing} × ${root} = ${price}$ で、約 ${price} 円です。1 年なら約 ${one} 円です。年数が ${years} 倍になると、値段は約 ${root} 倍です。揺れの広がりが、年数の平方根に比例するからです。`, { unit: '円' });
   },
   // 揺れが大きいほど高いわけ
   (r) => {

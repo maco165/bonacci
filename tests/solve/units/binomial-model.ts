@@ -82,7 +82,7 @@ export default [
       must(old > 0 && now > 0 && (moved[3] === '上がる') === now > old, ask);
       return now;
     }
-    const [, now, up, down, same, a, b, k] = /^いま (\d+) 円の株が、1 年後に (\d+) 円か (\d+) 円になります。(\d+) 円になる確率を、A さんは (\d+)%、B さんは (\d+)% と考えています。株とお金で、権利と同じ額になる組を作って決めると、(\d+) 円で買う権利の値段は？$/.exec(ask)!.map(Number);
+    const [, now, up, down, same, a, b, k] = /^いま (\d+) 円の株が、1 年後に (\d+) 円か (\d+) 円になります。(\d+) 円になる確率を、A さんは (\d+)%、B さんは (\d+)% と考えています。利息は無いとし、株とお金で、権利と同じ額になる組を作って決めると、(\d+) 円で買う権利の値段は？$/.exec(ask)!.map(Number);
     must(same === up && a !== b && opts.length === 4, `${ask} ${opts.join(' / ')}`);
     const { x, y } = copy(up, pays(up, k), down, pays(down, k));
     must(near(x * now + y, priceOf(now, up, pays(up, k), down, pays(down, k))), ask);

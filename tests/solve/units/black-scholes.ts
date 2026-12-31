@@ -63,7 +63,7 @@ export default [
   },
   // 満期の値打ちの平均から曲線を作り直し、いちばん近い目もりを読む
   ({ ask, fig }) => {
-    const [, first, rest] = /^グラフは、株価も行使価格も (\d+) 円、満期まで 1 年の、買う権利の値段です。(.+)$/.exec(ask)!;
+    const [, first, rest] = /^グラフは、株価も行使価格も (\d+) 円、満期まで 1 年で、利息も配当も無いときの、買う権利の値段です。(.+)$/.exec(ask)!;
     const s = Number(first);
     const { label } = fig;
     const [across, up] = fig.grid;
