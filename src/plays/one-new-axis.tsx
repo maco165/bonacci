@@ -40,7 +40,7 @@ export default play({
         <rect x="8" y="212" width="324" height="20" rx="4" fill={C.soft} opacity="0.28" />
         <rect x="8" y="212" width={r1(cut - 8)} height="20" rx="4" fill={C.blue} />
         {spread > 2 && <Tx x={16} y={227} s="この軸" at="start" size={13} bold c="on" />}
-        {spread < 7.5 && <Tx x={324} y={227} s={`直角な軸 ${two(10 - spread)}`} at="end" size={13} />}
+        {spread < 7.5 && <Tx x={324} y={227} s={`直角な軸 ${about(spread * 100, two(10 - spread)).trim()}`} at="end" size={13} />}
       </Svg>
     );
   },

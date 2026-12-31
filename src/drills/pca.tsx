@@ -26,7 +26,8 @@ export default [
   (r) => {
     const k = r.int(0, 3);
     const [[a, b], name] = AXES[k];
-    const wide = r.shuffle(ACROSS);
+    let wide: number[];
+    do wide = r.shuffle(ACROSS); while (Math.abs(ALONG.reduce((s, u, i) => s + u * wide[i], 0)) >= 1); // 並びが傾いて、ほかの軸と見分けにくくなる組は使わない
     const flip = r.pick([1, 0.6]); // 点の並びの太さ
     const size = a && b ? 1 : 1.3;
     const points = ALONG.map((u, i): P2 => [5 + u * a * size - wide[i] * b * flip * 0.7, 5 + u * b * size + wide[i] * a * flip * 0.7].map((v) => +v.toFixed(2)) as P2);
