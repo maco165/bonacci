@@ -104,11 +104,15 @@ scene('地図の途中の単元を、道の # で開く', { fonts: true, keeps: 
 });
 
 scene('地図の札の名前を、いろいろな幅で見る', { fonts: true, still: true }, async (page, ok, open) => {
-  await open('themes/');
-  await page.evaluate(() => document.fonts.ready.then(() => 0));
-  for (const width of [667, 844, 959, 960, 1024, 1180, 1902]) {
-    await page.setViewportSize({ width, height: 700 });
-    ok(`幅 ${width}: 言葉の途中で折れない`, await page.evaluate(torn), []);
+  for (const marks of ['印なし', '印あり']) {
+    await open('themes/');
+    await page.evaluate(() => document.fonts.ready.then(() => 0));
+    ok(`${marks}: 「できた」の数`, await page.locator('.web [data-done]').count(), marks === '印あり' ? OPEN.length : 0);
+    for (const width of [667, 844, 959, 960, 1024, 1180, 1279, 1280, 1902]) {
+      await page.setViewportSize({ width, height: 700 });
+      ok(`${marks}、幅 ${width}: 言葉の途中で折れない`, await page.evaluate(torn), []);
+    }
+    await page.evaluate((ids) => localStorage.setItem('bonacci.v1', JSON.stringify({ units: Object.fromEntries(ids.map((id) => [id, { best: 100, n: 1, at: '2026-12-31' }])) })), OPEN.map(({ id }) => id));
   }
 });
 

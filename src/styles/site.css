@@ -358,6 +358,7 @@ footer p{max-width:52em}
 .ok{display:none;flex:none;color:light-dark(#067a5a,#4cc79f)}
 [data-done] .ok{display:inline-flex}
 .web .now .ok{color:#fff}
+.web li .ok .ic{color:inherit}
 .web h2 small{font-size:13px;margin-left:10px;color:light-dark(#067a5a,#4cc79f)}
 .web li .far{border-color:light-dark(#f0b5aa,#7a3f38)}
 .web li .need{border-color:var(--red2)}
@@ -385,9 +386,13 @@ footer p{max-width:52em}
 @media(min-width:960px){ /* これより狭いと、4 列に並べた札の名前が、言葉の途中で折れる */
   .web section{display:grid;grid-template-columns:84px minmax(0,1fr)}
   .web section>h2{grid-row:1/9;margin-top:9px;padding-right:0} /* 4 字の言葉 (線形代数) が、途中で折れない幅にする */
-  .web-row{grid-column:2;display:grid;grid-template-columns:minmax(0,10fr) minmax(0,9fr) minmax(0,8fr) minmax(0,7fr);gap:10px 18px}
+  .web-row{grid-column:2;display:grid;grid-template-columns:minmax(0,10fr) minmax(0,9fr) minmax(168px,8fr) minmax(182px,7fr);gap:10px 18px} /* 168 と 182 は、8 字と 9 字の言葉 (最大ドローダウン・効率的フロンティア) が入る幅 */
   .web-row>ul{display:flex}
   .web-panel{grid-column:1/-1}
+}
+@media(min-width:960px) and (max-width:1279px){ /* 「できた」の印を札の角に置き、名前の幅を狭めない */
+  .web li a{position:relative}
+  .web li .ok{position:absolute;top:-9px;right:-9px;background:inherit;border-radius:50%}
 }
 
 /* 図の部品 (src/lib/svg.tsx・charts.tsx・shapes.tsx) */
