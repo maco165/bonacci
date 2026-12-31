@@ -81,7 +81,7 @@ export default [
     const long = waited > 0 && r.pick([true, false]);
     const [stay, soon] = [Number(LEFT[k - 1]), tidy(1 - Number(LEFT[k - 1]))];
     const ask = long ? `さらに ${k * u} 分より長く待つ確率は？` : `${k * u} 分以内に${come}確率は？`;
-    const same = `いつも同じ${ease}なら、もう何分待ったかは、これからに関係しません。はじめから ${k * u} 分より長く待つ確率と同じ`;
+    const same = `いつも同じ${ease}で、たがいに関係が無ければ、もう何分待ったかは、これからに関係しません。はじめから ${k * u} 分より長く待つ確率と同じ`;
     const why = `${waited ? same : `図から、${k * u} 分より長く待つ確率は`} ${stay} です。${long ? '' : `残りが、${k * u} 分以内に${come}確率です。$1 − ${stay} = ${soon}$`}`;
     return num(`${what}が、いつも同じ${ease}で、たがいに関係なく、1 時間に平均 ${a} ${unit}${verb}。図は、次の 1 ${unit}まで $t$ 分より長く待つ確率です。${waited ? `もう ${waited * u} 分待ちました。ここから${long ? '' : ' '}` : ''}${ask} 値は図から読みます。`, long ? stay : soon, why, {
       fig: <Plane x={[0, 4.2 * u]} y={[0, 1.1]} h={170} grid={[u, 0.5]} xt={[1, 2, 3].map((v) => [v * u, String(v * u)])} yt={[[0.5, '0.5'], [1, '1']]} names={['$t$ (分)', '確率']} curves={[{ f: (t) => Math.exp(-t / u), c: 'blue' }]} points={LEFT.map((v, i) => ({ at: [(i + 1) * u, Math.exp(-i - 1)] as P2, name: v, d: [6, -9] as P2 }))} label={`$t$ 分より長く待つ確率の曲線。0 分で 1、${LEFT.map((v, i) => `${(i + 1) * u} 分で ${v}`).join('、')} と、右へ行くほど 0 に近づく`} />,
