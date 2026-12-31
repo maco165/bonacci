@@ -20,18 +20,20 @@ const VIEWS = (() => {
 })();
 const term = (k: number) => (k === 1 ? 'sin x' : `{1|${2 * k - 1}} sin ${2 * k - 1}x`);
 const written = (n: number) => (n < 4 ? range(1, n).map(term).join(' + ') : `${term(1)} + ${term(2)} + … + ${term(n)}`);
+const many = (n: number) => `${n} ${n < 10 ? 'つ' : '個'}`;
 /** 段のある波。平らな所と、段の所 */
 const FLAT = [[FROM, 0, -1], [0, Math.PI, 1], [Math.PI, 2 * Math.PI, -1], [2 * Math.PI, TO, 1]].map(([a, b, s]) => `M${X(a)} ${Y(s * STEP)}H${X(b)}`).join('');
 const JUMPS = [0, Math.PI, 2 * Math.PI].map((x) => `M${X(x)} ${Y(-STEP)}V${Y(STEP)}`).join('');
 
 export default play({
-  sliders: [{ key: 'k', name: '足す波の数', min: 0, max: COUNTS.length - 1, start: 2, fmt: (k) => `${COUNTS[k]} つ` }],
+  sliders: [{ key: 'k', name: '足す波の数', min: 0, max: COUNTS.length - 1, start: 2, fmt: (k) => many(COUNTS[k]) }],
   draw: ({ k }) => {
     const [n, { sum, last, top }] = [COUNTS[k], VIEWS[k]];
     return (
-      <Svg h={230} label={`点線は、高さが $±{π|4}$ (約 0.79) の、段のある波。青い線は、$${written(n)}$ の ${n} つの波の和。いちばん高い所は約 ${top.toFixed(2)}。段の所では、どちらの高さでもなく、真ん中の 0 を通る。赤い線は、最後に足した $${term(n)}$`}>
+      <Svg h={230} label={`点線は、高さが $±{π|4}$ (約 0.79) の、段のある波。青い線は、$${written(n)}$${n > 1 ? ` の ${many(n)}の波の和` : ''}。いちばん高い所は約 ${top.toFixed(2)}。段の所では、どちらの高さでもなく、真ん中の 0 を通る${n > 1 ? `。赤い線は、最後に足した $${term(n)}$` : ''}`}>
         <path d={`M8 ${MID}H332M${X(0)} 26V206`} stroke={C.soft} stroke-width="1.2" />
-        <path d={last} fill="none" stroke={C.red} stroke-width="1.8" stroke-linejoin="round" />
+        {/* 波が 1 つのときは、赤い線が青い線の真下に隠れる。線も、下の字も出さない */}
+        {n > 1 && <path d={last} fill="none" stroke={C.red} stroke-width="1.8" stroke-linejoin="round" />}
         <path d={FLAT} stroke={C.ink} stroke-width="2" stroke-dasharray="5 4" />
         <path d={JUMPS} stroke={C.ink} stroke-width="1.2" stroke-dasharray="2 4" />
         <path d={sum} fill="none" stroke={C.blue} stroke-width="3" stroke-linejoin="round" />
@@ -41,14 +43,14 @@ export default play({
         <Tx x={X(Math.PI) + 6} y={MID - 7} s="$π$" at="start" size={14} halo />
         <Tx x={X(2 * Math.PI) - 6} y={MID - 7} s="$2π$" at="end" size={14} halo />
         <Tx x={170} y={17} s={`$${written(n)}$`} size={15} bold c="blue" />
-        <Tx x={170} y={224} s={`最後に足した波 $${term(n)}$`} size={14} c="red" />
+        {n > 1 && <Tx x={170} y={224} s={`最後に足した波 $${term(n)}$`} size={14} c="red" />}
       </Svg>
     );
   },
   say: ({ k }) => {
     const [n, over] = [COUNTS[k], (VIEWS[k].top - STEP).toFixed(2)];
     if (n === 1) return '波が 1 つだけでは、平らな所をまねできません。つまみを右へ動かして、細かい波を足してください。';
-    if (n < 8) return `${n} つの波の和 (青) です。平らな所に近づき、いちばん高い所は約 ${over} だけはみ出しています。`;
-    return `${n} つの波の和です。平らな所は、点線とほぼ重なりました。段のすぐ横のはみ出しは細くなっても、約 ${over} 残っています。`;
+    if (n < 8) return `${many(n)}の波の和 (青) です。平らな所に近づき、いちばん高い所は約 ${over} だけはみ出しています。`;
+    return `${many(n)}の波の和です。平らな所は、点線とほぼ重なりました。段のすぐ横のはみ出しは細くなっても、約 ${over} 残っています。`;
   },
 });

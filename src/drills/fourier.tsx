@@ -24,7 +24,7 @@ export default [
     const [a, k] = [r.int(1, 4), r.int(1, 6)];
     return num('図は、$y = a sin nx$ のグラフです。$a$ は正の数です。$a$ と $n$ は？', [a, k], `いちばん高い所が ${a} なので、$a = ${a}$ です。0 から $2π$ までに山が ${k} つあるので、$n = ${k}$ です。`, {
       parts: [['$a =$'], ['$n =$']],
-      fig: <Plane x={[0, 2 * PI]} y={[-4.6, 4.6]} h={180} grid={[PI / 2, 1]} xt={ROUND} yt={[-4, -3, -2, -1, 1, 2, 3, 4].map((v) => [v, n(v)])} curves={[{ f: (x) => a * Math.sin(k * x), c: 'blue' }]} label={`0 から上がり始める波。いちばん高い所は ${a}、いちばん低い所は −${a}。0 から $2π$ までに、山が ${k} つ、谷が ${k} つある`} />,
+      fig: <Plane x={[0, 2 * PI]} y={[-4.6, 4.6]} h={180} grid={[PI / 2, 1]} xt={ROUND} yt={[-4, -3, -2, 1, 2, 3, 4].map((v) => [v, n(v)])} curves={[{ f: (x) => a * Math.sin(k * x), c: 'blue' }]} label={`0 から上がり始める波。いちばん高い所は ${a}、いちばん低い所は −${a}。0 から $2π$ までに、山が ${k} つ、谷が ${k} つある`} />,
     });
   },
   // 2 つの波の和の、グラフを選ぶ
@@ -49,7 +49,12 @@ export default [
     const k = r.pick([true, false]) ? m : r.int(1, 4, [m]);
     const top = a * b;
     const f = (x: number) => a * Math.sin(m * x) * b * Math.sin(k * x);
-    const [high, low] = [Math.max, Math.min].map((g) => g(...range(0, 400).map((i) => f((i * PI) / 200))));
+    // いちばん高い所と低い所。0 から π までを粗く見て、いちばんの所の前後を細かく見る (π から先は、同じ形か、上下を返した形)
+    const [high, low] = [Math.max, Math.min].map((g) => {
+      const all = range(0, 200).map((i) => f((i * PI) / 200));
+      const at = all.indexOf(g(...all));
+      return +g(...range(-50, 50).map((i) => f(((at + i / 50) * PI) / 200))).toFixed(4);
+    });
     return num(`図は、$f(x) = ${wave(a, m)} × ${wave(b, k)}$ のグラフです。$∫_0^{2π} f(x) dx$ は、$π$ の何倍？`, m === k ? top : 0, m === k
       ? `同じ波の積は $${top === 1 ? '' : `${top} `}sin^2 ${m === 1 ? '' : m}x$ です。0 から ${top} までを行き来し、平均の高さは、その半分の ${top / 2} です。幅が $2π$ なので、面積は $${top / 2} × 2π$ で、$π$ の ${top} 倍です。`
       : '波打つ回数がちがう波の積は、0 から $2π$ まで積分すると 0 です。図でも、軸の上の面積と下の面積が同じです。だから、$π$ の 0 倍です。', {
