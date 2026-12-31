@@ -76,6 +76,7 @@ test('「、」のすぐ後ろが「−」や「|」でも、行を折れる', (
   // 文字の決まりでは、「、」と − の間で折れない。折れないと、続けて書いた式が、せまい画面からはみ出す
   expect(html('$4 − 4 = 0$、$−1 − 4 = −5$')).toMatch(/、<wbr\/?><span class="m short">/);
   expect(html('$x$、$|x| < 1$ と、−5 と「y」**−3**').match(/<wbr/g)).toHaveLength(3);
+  expect(html('直角なら、$¦~c¦^2$ は')).toMatch(/、<wbr\/?><span class="m/);
   expect(html('$x$、$y$ と、3 と $−5$')).not.toContain('<wbr');
 });
 
