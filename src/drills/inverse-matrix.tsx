@@ -79,7 +79,7 @@ export default [
       const det = detOf(m);
       if (det < 2 || det > 5) continue;
       const b = turned(m);
-      return cells(`$A = ${mat(m)}$ の行列式は ${det} です。逆行列を $A^{−1} = ${fr(1, det)}B$ と書くとき、行列 $B$ は？`, b, `左上と右下を入れかえ、残りの 2 つの符号を変えて、$B = ${mat(b)}$ です。$${mat(m)}${mat(b)} = ${mat([[det, 0], [0, det]])}$ となるので、${det} で割ると、単位行列 $[1 0; 0 1]$ になります。`);
+      return cells(`$A = ${mat(m)}$ の行列式は ${det} です。逆行列 $A^{−1}$ は、ある行列 $B$ の $${fr(1, det)}$ 倍です。$B$ は？`, b, `左上と右下を入れかえ、残りの 2 つの符号を変えて、$B = ${mat(b)}$ です。$${mat(m)}${mat(b)} = ${mat([[det, 0], [0, det]])}$ となるので、${det} で割ると、単位行列 $[1 0; 0 1]$ になります。`);
     }
   },
   // 逆行列の無い行列の図
