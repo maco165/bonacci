@@ -54,8 +54,8 @@ function check(q: Q, draw: boolean) {
   expect(plain(q.why).length, q.why).toBeLessThanOrEqual(170);
   expect(q.ask).toMatch(/[？。]$/);
   if (q.t === 'num') {
-    // 行列の欄は、スマホの幅に入る 3 列まで
-    if (q.grid) expect([q.grid[0] * q.grid[1], q.grid[1] <= 3, q.neg, q.parts, q.unit], q.ask).toEqual([q.ans.length, true, true, undefined, undefined]);
+    // 行列の欄は、スマホの幅に入る 3 列まで。3 列だと欄が細いので、小数は端が隠れる
+    if (q.grid) expect([q.grid[0] * q.grid[1], q.grid[1] < 3 || (q.grid[1] === 3 && q.ans.every(Number.isInteger)), q.neg, q.parts, q.unit], q.ask).toEqual([q.ans.length, true, true, undefined, undefined]);
     else expect(q.parts?.length ?? 1, q.ask).toBe(q.ans.length);
     for (const v of q.ans) expect(Math.abs(v * 1e4 - Math.round(v * 1e4)), `${q.ask} → ${v} は、けたが多くて打てない`).toBeLessThan(1e-5);
     if (!q.neg) expect(Math.min(...q.ans), `${q.ask}: 負の数が答えなら neg を付ける`).toBeGreaterThanOrEqual(0);

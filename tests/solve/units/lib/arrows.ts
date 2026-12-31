@@ -7,7 +7,7 @@ export type Grid = number[][];
 export const grids = (raw: string, vars: Record<string, number> = {}): Grid[] => {
   const plain = (s: string) => s.replaceAll('λ', 'L');
   const known = Object.fromEntries(Object.entries(vars).map(([k, v]) => [plain(k), v]));
-  return [...raw.matchAll(/\[([^[\]]+)\]/g)].map((m) => m[1].split(';').map((row) => row.match(/(?:\{(?:[^{}]|\{[^{}]*\})*\}|[^\s{}])+/g)!.map((v) => real(plain(v), known))));
+  return [...raw.matchAll(/\[([^[\]]+)\]/g)].map((m) => m[1].split(';').filter((row) => row.trim()).map((row) => row.match(/(?:\{(?:[^{}]|\{[^{}]*\})*\}|[^\s{}])+/g)!.map((v) => real(plain(v), known))));
 };
 /** 文の中の点「(3, −1)」「(1, 0, 1)」を、出てきた順に */
 export const points = (s: string) => [...s.matchAll(/\((−?[\d.]+(?:, −?[\d.]+)+)\)/g)].map((m) => m[1].split(', ').map((v) => Number(v.replace('−', '-'))));
