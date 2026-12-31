@@ -137,7 +137,7 @@ export default function Drill({ unit, name, from, data, read, next }: Props) {
   const [live, setLive] = useState(false); // 動き出したか。前に「答える」を押すと、ページが開き直って、打った字が消える
   const box = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
-  const last = useRef<HTMLInputElement | null>(null); // 行列の欄のうち、直前に打っていた欄
+  const last = useRef<HTMLInputElement | null>(null); // 行列の欄のうち、± で符号を変える欄
 
   const q = set[at] as Q | undefined;
   const done = results.length > at;
@@ -234,7 +234,12 @@ export default function Drill({ unit, name, from, data, read, next }: Props) {
     if (typeof ok === 'string') setHint(ok);
     else mark(ok, typed.map((s) => readNumber(s)!));
   };
-  /** 符号を変える。行列の欄では、直前に打っていた欄 (まだ無ければ、左上) */
+  /** 行列の欄で、± の相手を覚える。打った欄か、押した欄。± を押したときは、そのとき選んでいた欄 (部品が動き出す前や、スマホの「次へ」で選んだ欄も分かる)。Tab で通っただけの欄は、入れない */
+  const hold = (e: Event) => {
+    const el = (e.target as HTMLElement).closest('.minus') ? document.activeElement : e.target;
+    if (el instanceof HTMLInputElement) last.current = el;
+  };
+  /** 符号を変える。行列の欄では、覚えている欄 (まだ無ければ、左上) */
   const flip = (e: Event) => {
     const part = (e.currentTarget as HTMLElement).parentElement!;
     const input = part.contains(last.current) ? last.current! : part.querySelector('input')!;
@@ -248,8 +253,8 @@ export default function Drill({ unit, name, from, data, read, next }: Props) {
   const field = (i: number, label: string) => <span class="field">{(q.t === 'num' || q.t === 'frac') && q.neg && minus('符号を変える')}{input(i, label)}</span>;
   /** 行列の形に並べた欄。± は、欄ごとに付けるとスマホに入らないので、1 つにまとめる */
   const matrix = ([rows, cols]: [number, number]) => (
-    <span class="part">
-      <span class="cells" role="group" aria-label={sizeOf([rows, cols])} style={`--n:${cols}`} onFocusIn={(e) => { last.current = e.target as HTMLInputElement; }}>
+    <span class="part" onInput={hold} onPointerDown={hold}>
+      <span class="cells" role="group" aria-label={sizeOf([rows, cols])} style={`--n:${cols}`}>
         {Array.from({ length: rows * cols }, (_, i) => input(i, cols === 1 ? `上から ${i + 1} つ目` : `${Math.floor(i / cols) + 1} 行 ${(i % cols) + 1} 列`))}
       </span>
       {minus('打っていた欄の符号を変える')}

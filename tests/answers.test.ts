@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { answer, cells, col, expr, judge, mat, num as asked, plot, rat, readNumber, surd, written } from '../src/lib/drill';
 import { plain } from '../src/lib/math';
-import { broken, wrong } from './marks';
+import { broken, chained, wrong } from './marks';
 
 describe('答え合わせ', () => {
   const num = (ans: number[]) => ({ t: 'num', ask: '', why: '', ans }) as const;
@@ -41,6 +41,7 @@ describe('答え合わせ', () => {
     expect([judge(q, ['2', '−1', '0', '0', '1', '4']), judge(q, ['2', '0', '0', '−1', '1', '4']), judge(q, ['2', '', '0', '0', '1', '4'])]).toEqual([true, false, '欄を全部うめてください。']);
     expect(written(q, [1, 2, 3, 4, 5, 6])).toBe('$[1 2 3; 4 5 6]$');
     expect(answer(cells('', [[3], [-1]], ''))).toBe('$[3; −1]$'); // 縦に並べたベクトル
+    expect(answer(cells('', [[1, 0, -4]], ''))).toBe('$[1 0 −4;]$'); // 1 行だけの行列
     expect([mat([[1, -2], ['a + b', 'x']]), col('x', -1)]).toEqual(['[1 −2; {a + b} x]', '[x; −1]']);
   });
   it('点を打つ問題の答え', () => {
@@ -83,4 +84,14 @@ it('式の計算のまちがいを、見つけられる', () => {
   expect(wrong('$x^2 = 3$')).toEqual([]);
   expect(wrong('$2 + 3 = 6$ とするのは、まちがいです。$2 + 3 = 7$ ではありません。')).toEqual([]);
   for (const bad of ['$3 × 4 = 13$ なので、ちがいは 1 です。', '半分ではなく、全部です。$3 × 4 = 13$', '$3 × 4 = 13$ です。$3 × 4 = 11$ は、まちがいです。']) expect(wrong(bad), bad).toHaveLength(1);
+});
+it('行列の式の計算のまちがいを、見つけられる', () => {
+  const good = ['$[2 1; 0 1][1; 2] = [{2 × 1 + 1 × 2}; {0 × 1 + 1 × 2}] = [4; 2]$', '$[2 1; 0 1][0 −1; 1 0] = [1 −2; 1 0]$', '$2[3; 1] − [1; 0] = [5; 2]$', '$−[1; 2] + 3[1; 1] = [2; 1]$', '${1|2}[1; 1] + {1|2}[1; −1] = [1; 0]$',
+    '$[2 1; 0 1]^2 = [4 3; 0 1]$', '$[2 1; 1 1]^{−1} = [1 −1; −1 2]$', '${1|5}[2 −1; −1 3][3; 1] = [1; 0]$', '$det [3 1; 1 2] = 3 × 2 − 1 × 1 = 5$', '$2([1; 2] + [3; 0]) = [8; 4]$', '$[1 2;][3; 4] = 11$', '$[1 0 2; 0 1 3][x; y] = [5; 6]$'];
+  expect(good.flatMap(wrong)).toEqual([]);
+  const bad = ['$[2 1; 0 1][1; 2] = [5; 2]$', '$[2 1; 0 1][0 −1; 1 0] = [0 −1; 2 1]$', '$2[3; 1] − [1; 0] = [5; 1]$', '$−[1; 2] = [1; 2]$', '$[2 1; 0 1]^2 = [4 1; 0 1]$', '$[2 1; 1 1]^{−1} = [1 1; 1 2]$', '$det [3 1; 1 2] = 7$', '$[1; 2] = [1 2;]$', '$[1; 2][3; 4] = 11$', '$= [4; 2]$'];
+  for (const s of bad) expect(wrong(s), s).toHaveLength(1);
+  // 「= …」で始まる行は、前の行の続きにして確かめる
+  expect(chained(['$[2 1; 0 1][1; 2] = [{2 + 2}; 2]$', '$= [4; 2]$', '$a = 1$', '図', '$= 3$'])).toEqual(['$[2 1; 0 1][1; 2] = [{2 + 2}; 2]$', '$[2 1; 0 1][1; 2] = [{2 + 2}; 2] = [4; 2]$', '$a = 1$', '図', '$= 3$']);
+  expect(chained(['$3 × 4$', '$= 13$']).flatMap(wrong)).toHaveLength(1);
 });

@@ -74,8 +74,15 @@ describe('行列で動かしたます目', () => {
     const count = Array.from({ length: 41 }, (_, i) => i - 20).reduce((n, k) => n + Number(passes(k, true)) + Number(passes(k, false)), 0);
     expect(all.flat().length).toBe(count);
   });
-  it('つぶれる行列では、全部の線が 1 本に重なる', () => {
-    for (const [u, v] of drawn([[2, 1], [2, 1]]).flat(2)) expect(Math.abs(u - v)).toBeLessThan(0.05);
+  // [行列, 重なった線の、図の端]
+  it.each<[[P2, P2], P2]>([[[[2, 1], [2, 1]], [3, 3]], [[[0.5, 0], [0.5, 0]], [3, 3]], [[[0, 1], [0, 0]], [4, 0]], [[[1, -2], [-1, 2]], [3, -3]]])('つぶれる行列 %j では、全部の線が 1 本に重なり、図の端まで届く', (warp, [p, q]) => {
+    const dots = drawn(warp).flat(2);
+    expect(dots.length).toBeGreaterThan(0);
+    // 原点を通る直線の上にある
+    for (const [u, v] of dots) expect(Math.abs(u * q - v * p) / Math.hypot(p, q)).toBeLessThan(0.05);
+    const along = dots.map(([u, v]) => (u * p + v * q) / (p * p + q * q));
+    near(Math.min(...along), -1);
+    near(Math.max(...along), 1);
   });
 });
 

@@ -7,10 +7,12 @@ import { plain } from '../src/lib/math';
 import { startOf, type Play } from '../src/lib/play';
 import { Blocks, type Block } from '../src/lib/reading';
 import { range } from '../src/lib/svg';
-import { broken, wrong } from './marks';
+import { broken, chained, wrong } from './marks';
 
 const plays = new Map(Object.entries(import.meta.glob<{ default: Play }>('../src/plays/*.tsx', { eager: true })).map(([file, mod]) => [/([\w-]+)\.tsx$/.exec(file)![1], mod.default]));
 const words = (b: Block): string[] => (typeof b === 'string' ? [b] : 'h' in b ? [b.h] : 'list' in b ? b.list : 'steps' in b ? b.steps.flatMap(([a, c]) => (c ? [a, c] : [a])) : b.cap ? [b.cap] : []);
+/** 計算を確かめる文 */
+const sums = (b: Block): string[] => (typeof b === 'object' && 'steps' in b ? [...chained(b.steps.map(([a]) => a)), ...b.steps.flatMap(([, c]) => c ?? [])] : words(b));
 
 describe.each([...DOCS])('読み物 %s', (id, doc) => {
   it('単元があり、題と要約の長さが合う', () => {
@@ -22,7 +24,7 @@ describe.each([...DOCS])('読み物 %s', (id, doc) => {
     expect(lead).toMatch(/。$/);
   });
   it('文に、書きまちがいが無い', () => {
-    expect([doc.lead, ...doc.body.flatMap(words)].flatMap((s) => [...broken(s), ...wrong(s)])).toEqual([]);
+    expect([...[doc.lead, ...doc.body.flatMap(words)].flatMap(broken), ...[doc.lead, ...doc.body.flatMap(sums)].flatMap(wrong)]).toEqual([]);
     const html = renderToString(<Blocks body={doc.body} />);
     expect(/.{0,60}(NaN|undefined|Infinity|\[object|\$)/.exec(html)?.[0]).toBeUndefined();
     for (const [tag] of html.matchAll(/<svg class="draw"[^>]*>/g)) expect(tag).toMatch(/aria-label="[^"]{2,}"/);
