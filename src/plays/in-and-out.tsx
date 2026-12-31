@@ -19,8 +19,10 @@ export default play({
   draw: ({ i }) => {
     const v = now(i);
     const sum = r1(npv(i));
+    const exact = i === 0 || i === 10; // 丸めずに書ける率
+    const about = exact ? ' ' : '約 ';
     return (
-      <Svg h={236} label={`いま 100 万円を出し、1 年後に 55 万円、2 年後に 60.5 万円が入る例。年 ${i}% で割り引くと、いまの額は、1 年後の分が ${two(v[0])} 万円、2 年後の分が ${two(v[1])} 万円。NPV は ${num(sum)} 万円。右のグラフは割り引く率と NPV で、0% の 15.5 から右下がりになり、10% で 0、20% で約 −12.2`}>
+      <Svg h={236} label={`いま 100 万円を出し、1 年後に 55 万円、2 年後に 60.5 万円が入る例。年 ${i}% で割り引くと、いまの額は、1 年後の分が${about}${two(v[0])} 万円、2 年後の分が${about}${two(v[1])} 万円。NPV は${about}${num(sum)} 万円。右のグラフは割り引く率と NPV で、0% の 15.5 から右下がりになり、10% で 0、20% で約 −12.2`}>
         <Tx x={10} y={15} s="出入りする額 (万円)" at="start" size={13} />
         <rect x={BOX[0]} y={ZERO} width="42" height={H(100)} fill={C.red} />
         <Tx x={BOX[0] + 21} y={ZERO - 8} s="いま" size={14} />
@@ -37,7 +39,7 @@ export default play({
         <path d={`M8 ${ZERO}H170`} stroke={C.ink} stroke-width="1.5" />
         <rect x={BOX[1]} y={ZERO + 34} width="12" height="12" fill="none" stroke={C.ink} stroke-width="1.5" stroke-dasharray="4 3" /><Tx x={BOX[1] + 18} y={ZERO + 44.5} s="入る額" at="start" size={13} />
         <rect x={BOX[1]} y={ZERO + 54} width="12" height="12" fill={C.blue} /><Tx x={BOX[1] + 18} y={ZERO + 64.5} s="いまの額" at="start" size={13} c="blue" bold />
-        <Tx x={10} y={ZERO + H(100) + 28} s={`−100 + ${two(v[0])} + ${two(v[1])} ${i === 0 || i === 10 ? '=' : '≒'} ${num(sum)}`} at="start" size={15} bold />
+        <Tx x={10} y={ZERO + H(100) + 28} s={`−100 + ${two(v[0])} + ${two(v[1])} ${exact ? '=' : '≒'} ${num(sum)}`} at="start" size={15} bold />
         <Tx x={X(0) - 14} y={15} s="NPV (万円)" at="start" size={13} />
         <path d={`M${X(0)} ${Y(20)}V${Y(-15)}M${X(0)} ${Y(0)}H334`} fill="none" stroke={C.ink} stroke-width="1.5" />
         {[-10, 10, 20].map((z) => <g key={z}><path d={`M${X(0)} ${Y(z)}H334`} stroke={C.line} /><Tx x={X(0) - 6} y={Y(z) + 4.5} s={num(z)} at="end" size={12.5} /></g>)}
