@@ -82,6 +82,6 @@ export default [
     const [a, b] = r.pick([[-1, 1], [1, -1], [-1, -1]]).map((sign) => sign * r.int(2, 5));
     const area = r.int(2, 6);
     const all = a * b;
-    return num(`行列式は、$det A = ${n(a)}$、$det B = ${n(b)}$ です。面積 ${area} の図形に、先に $B$、あとに $A$ を掛けます。$det AB$ と、動いたあとの面積は？`, [all, area * Math.abs(all)], `倍率は、続けて掛かります。$det AB = ${n(a)} × ${by(b)} = ${n(all)}$ です。${all < 0 ? '裏返しは 1 回なので、負の数です' : '裏返しが 2 回で、元の向きに戻るので、正の数です'}。面積には絶対値を掛けて、$${area} × ${Math.abs(all)} = ${area * Math.abs(all)}$ です。`, { parts: [['$det AB =$'], ['面積は']], neg: true });
+    return num(`行列式は、$det A = ${n(a)}$、$det B = ${n(b)}$ です。面積 ${area} の図形に、先に $B$、あとに $A$ を掛けます。$det AB$ と、動いたあとの面積は？`, [all, area * Math.abs(all)], `倍率は続けて掛かるので、$det AB = ${n(a)} × ${by(b)} = ${n(all)}$ です。${all < 0 ? '裏返しは 1 回なので、負の数です' : '裏返しが 2 回で、元の向きに戻るので、正の数です'}。面積には絶対値を掛けて、$${area} × ${Math.abs(all)} = ${area * Math.abs(all)}$ です。`, { parts: [['$det AB =$'], ['面積は']], neg: true });
   },
 ] satisfies Drill;
