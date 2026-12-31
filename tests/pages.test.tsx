@@ -195,6 +195,8 @@ describe('練習と読み物のつながり', () => {
     const units = (path: string) => [...html[path].matchAll(/<details.*?<\/details>/gs)].flatMap(([list]) => [...list.matchAll(/<a href="([^"]+)"[^>]*data-unit="([\w-]+)"/g)].map((m) => [m[2], new URL(m[1], `https://x/${path}`).pathname.slice(1)]));
     expect(units('practice/')).toEqual(UNITS.filter((u) => isOpen(u.id) || u.path).map((u) => [u.id, u.quiz ?? `practice/${u.id}/`]));
     expect(units('practice/graphs/').map(([id]) => id)).toEqual(OPEN.filter(hasGraph).map((u) => u.id));
+    // はじめから開いているのは、小学 1 年だけ (先頭の「数の始まり」ではない)
+    expect([...html['practice/'].matchAll(/<details class="grade" data-grade="(\w+)"[^>]* open/g)].map((m) => m[1])).toEqual(['e1']);
   });
   it('地図に、全部の単元がある。開くのは、ページのあるものだけ', () => {
     const map = html['themes/'];
