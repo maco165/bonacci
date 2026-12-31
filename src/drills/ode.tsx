@@ -88,6 +88,6 @@ export default [
     const [a, b, c] = r.pick(TRIPLES);
     const up = r.pick([true, false]);
     const [from, to, sign] = up ? [a, c, ''] : [c, a, '−'];
-    return num(`${'${dy|dx}'} = ${sign}{x|y}$ ($y > 0$) で、$x = 0$ のとき $y = ${from}$ です。$x = ${b}$ のときの $y$ は？`, to, `$y dy = ${sign}x dx$ と分けて、両辺を積分して 2 倍すると、$y^2 = ${sign}x^2 + C$ です。$x = 0$ のとき $y = ${from}$ なので、$C = ${from ** 2}$。$x = ${b}$ では $y^2 = ${up ? `${b ** 2} + ${from ** 2}` : `${from ** 2} − ${b ** 2}`} = ${to ** 2}$ なので、$y = ${to}$ です。`);
+    return num(`${'${dy|dx}'} = ${sign}{x|y}$ ($y > 0$) で、$x = 0$ のとき $y = ${from}$ です。$x = ${b}$ のときの $y$ は？`, to, `$y dy = ${sign}x dx$ と分けて、両辺を積分して 2 倍すると、$y^2 = ${sign}x^2 + C$ です。$x = 0$ のとき $y = ${from}$ なので、$C = ${from ** 2}$。$x = ${b}$ では $y^2 = ${up ? `${b ** 2} + ${from ** 2}` : `${from ** 2} − ${b ** 2}`} = ${to ** 2}$ で、$y > 0$ なので、$y = ${to}$ です。`);
   },
 ] satisfies Drill;
