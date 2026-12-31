@@ -101,7 +101,7 @@ export default [
     const rows: [string, number, string, string][] = [['頂点', v, '個', `2 + ${e} − ${f}`], ['辺', e, '本', `${v} + ${f} − 2`], ['面', f, '枚', `2 + ${e} − ${v}`]];
     const [what, ans, unit, calc] = r.pick(rows);
     const known = rows.filter(([s]) => s !== what).map(([s, count, u]) => `${s}が ${count} ${u}`).join('、');
-    return num(`穴の無い立体では、頂点 − 辺 + 面 が 2 になります。図の${name}は、${known}です。${what}は何${unit}？`, ans, `$${calc} = ${ans}$ なので、${ans} ${unit}です。確かめると、$${v} − ${e} + ${f} = 2$ です。`, { unit, fig: <Shape name={name} back label={`${name}の見取り図`} /> });
+    return num(`へこみも穴も無い多面体では、頂点 − 辺 + 面 が 2 になります。図の${name}は、${known}です。${what}は何${unit}？`, ans, `$${calc} = ${ans}$ なので、${ans} ${unit}です。確かめると、$${v} − ${e} + ${f} = 2$ です。`, { unit, fig: <Shape name={name} back label={`${name}の見取り図`} /> });
   },
   // 面の枚数から、辺と頂点の数
   (r) => {

@@ -117,7 +117,7 @@ const HOLES: Record<string, string[]> = {
 export default [
   // 立体を組み立てて数え、書いてある 2 つの数が合うことも見る
   ({ ask, fig }) => {
-    const [, name, rest, goal] = /^穴の無い立体では、頂点 − 辺 \+ 面 が 2 になります。図の(.+?)は、(.+)です。(頂点は何個|辺は何本|面は何枚)？$/.exec(ask)!;
+    const [, name, rest, goal] = /^へこみも穴も無い多面体では、頂点 − 辺 \+ 面 が 2 になります。図の(.+?)は、(.+)です。(頂点は何個|辺は何本|面は何枚)？$/.exec(ask)!;
     const it = named(name);
     const count: Record<string, number> = { 頂点: it.corners, 辺: it.edges.length, 面: it.sides.length };
     const given = [...rest.matchAll(/(頂点|辺|面)が (\d+) [個本枚]/g)];
