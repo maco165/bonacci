@@ -30,8 +30,8 @@ const rows = (grade: Unit['grade']) => {
   const depth = (u: Unit): number => Math.max(-1, ...needsOf(u).map((n) => UNIT.get(n)!).filter((n) => n.grade === grade).map(depth)) + 1;
   return Object.values(Object.groupBy(units, depth)) as Unit[][];
 };
-/** 名前が 2 行になるときは、「の」や「と」のあとで折る (phrase.ts は、ブラウザーに送らない) */
-const folds = (name: string) => name.replace(/[のとをで](?!、)|[、・]/g, '$&\u200b');
+/** 名前が 2 行になるときは、「の」や「と」や「–」のあとで折る。最後の 1 字だけは残さない (phrase.ts は、ブラウザーに送らない) */
+const folds = (name: string) => name.replace(/[のとをで](?!、|.$)|[、・–]/g, '$&\u200b');
 const done = (grade: string, store: Store) => UNITS.filter((u) => u.grade === grade && isDone(store, u.id)).length;
 const ROWS = STEPS.map((step) => ({ ...step, rows: rows(step.id) }));
 

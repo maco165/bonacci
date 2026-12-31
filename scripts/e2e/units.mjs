@@ -94,17 +94,19 @@ async function turn() {
   const play = document.querySelector('.play');
   const rest = () => new Promise((done) => setTimeout(done));
   const [bad, seen] = [new Set(), new Set()];
+  const put = new Map(); // つまみごとの、動かした先の値
   const groups = [...play.querySelectorAll('.switch')].map((g) => [...g.querySelectorAll('button')]);
   const sliders = [...play.querySelectorAll('input')];
   const set = (el, k) => {
     const [min, max, step] = [el.min, el.max, el.step].map(Number);
     el.value = min + Math.round(((max - min) * k) / step) * step;
+    put.set(el, el.value);
     el.dispatchEvent(new Event('input', { bubbles: true }));
   };
-  const check = async () => {
-    await rest();
+  const check = () => {
     seen.add(play.querySelector('.fig').innerHTML);
     const at = [...play.querySelectorAll('[aria-pressed=true]')].map((b) => b.textContent).concat([...play.querySelectorAll('output')].map((o) => o.textContent)).join('・');
+    for (const [el, v] of put) if (el.value !== v) bad.add(`${at}: ${v} に動かしたつまみが、${el.value} のまま`);
     for (const w of look.cut(play)) bad.add(`${at}: 切れた図 ${w}`);
     for (const w of look.piled(play)) bad.add(`${at}: 重なった字 ${w}`);
     if (document.documentElement.scrollWidth > innerWidth) bad.add(`${at}: はみ出し`);
@@ -112,7 +114,11 @@ async function turn() {
   /** つまみの全部の組み合わせ */
   const slide = async (i, stops) => {
     if (i === sliders.length) return check();
-    for (const k of stops) { set(sliders[i], k); await slide(i + 1, stops); }
+    for (const k of stops) {
+      set(sliders[i], k);
+      await rest(); // 描き直す前に次のつまみを動かすと、いまの動きが無かったことになる
+      await slide(i + 1, stops);
+    }
   };
   const press = async (i) => {
     if (i < groups.length) { for (const b of groups[i]) { b.click(); await rest(); await press(i + 1); } return; }

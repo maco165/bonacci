@@ -21,6 +21,7 @@ export const GRADES = [
   { id: 'ua', short: '微積', name: '大学の微分積分', school: '大学' },
   { id: 'fa', short: 'お金', name: 'お金の計算', school: 'お金の数学' },
   { id: 'fb', short: '値動き', name: '値動きと危険', school: 'お金の数学' },
+  { id: 'fc', short: '値段', name: '値段の決まり方', school: 'お金の数学' },
   { id: 'fd', short: '成績', name: '運と実力', school: 'お金の数学' },
 ] as const;
 export type GradeId = (typeof GRADES)[number]['id'];

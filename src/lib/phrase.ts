@@ -4,7 +4,7 @@ import { loadDefaultJapaneseParser } from 'budoux';
 const parser = loadDefaultJapaneseParser();
 const MARKS = /\$[^$]+\$|\*\*.+?\*\*|\[\[.+?\]\]/g;
 /** 途中で切られることのある言葉。この中では折らず、言葉の頭で折る */
-const WHOLE = /(?:ま)?ちが[いえ]|確からしさ|さいころ|(?<=[をで])さが[しす]|はさむ|のびる|しくみ|でこぼこ|がい数|さかのぼ|入れかわ|こみぐあい|結ばない|結び目|切り上げ|切り開|成り立|言い伝え|(?:\d+|いく)つ分|\d+か[所月]/g;
+const WHOLE = /(?:ま)?ちが[いえ]|確からしさ|さいころ|(?<=[をで])さが[しす]|はさむ|のびる|しくみ|でこぼこ|がい数|さかのぼ|入れかわ|こみぐあい|結ばない|結び目|切り上げ|切り開|成り立|言い伝え|ショールズの式|(?:\d+|いく)つ分|\d+か[所月]/g;
 
 /** 文節の間に、折ってよい印 (U+200B。T が <wbr> にする) を入れる。「1 つ」のような文節の中の空白では、折らない */
 export function phrase(s: string): string {
@@ -24,7 +24,7 @@ export function phrase(s: string): string {
   for (let i = 0; i < text.length; i++) {
     if (text[i] === ' ') out += ends.has(seen) || '×÷+−='.includes(text[i + 1]) ? ' ' : '\u00a0';
     else {
-      if (text[i - 1] === '、' || (seen && ends.has(seen) && text[i - 1] !== ' ')) out += '\u200b';
+      if ('、–'.includes(text[i - 1] ?? ' ') || (seen && ends.has(seen) && text[i - 1] !== ' ')) out += '\u200b';
       out += text[i];
       seen++;
     }
