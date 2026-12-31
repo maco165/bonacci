@@ -38,8 +38,8 @@ export default [
     const [sd, ratio, k, base] = [r.pick([10, 20, 30, 40]), r.pick([0.2, 0.3, 0.4, 0.5, 0.6]), r.pick([0.5, 2, 3]), r.int(1, 3)];
     const extra = tidy(sd * ratio);
     const [up, wide] = [tidy(extra * k), sd * k];
-    const [how, times] = k < 1 ? [`手もとの額の半分だけを動かし、残りを年 ${base}% のものに置くと`, '半分'] : [`足りない額を年 ${base}% で借りて、${k} 倍の額を動かすと`, ` ${k} 倍`];
-    return num(`揺れの無いものの率 (年 ${base}%) より、平均で ${extra}% 多く増えて、揺れが ${sd}% のものがあります。${how}、余分に増える率、揺れ、その比は？`, [up, wide, ratio], `余分に増える率は${times}の $${extra} × ${k} = ${up}$ で ${up}%、揺れも${times}の $${sd} × ${k} = ${wide}$ で ${wide}% です。比は $${up} ÷ ${wide} = ${ratio}$ で、もとの $${extra} ÷ ${sd} = ${ratio}$ と同じです。`, { parts: [['余分に増える率は', '%'], ['揺れは', '%'], ['比は']] });
+    const [how, times, since] = k < 1 ? [`手もとの額の半分だけを動かし、残りを年 ${base}% のものに置くと`, '半分', '置いた残りは、余分には増えず、揺れもしません。'] : [`足りない額を年 ${base}% で借りて、${k} 倍の額を動かすと`, ` ${k} 倍`, `借りた分も、借りる率より平均で ${extra}% 多く増えます。`];
+    return num(`揺れの無いものの率 (年 ${base}%) より、平均で ${extra}% 多く増えて、揺れが ${sd}% のものを考えます。${how}、余分に増える率、揺れ、その比は？`, [up, wide, ratio], `${since}余分に増える率は${times}の $${extra} × ${k} = ${up}$ で ${up}%、揺れも${times}の $${sd} × ${k} = ${wide}$ で ${wide}% です。比は $${up} ÷ ${wide} = ${ratio}$ で、もとの $${extra} ÷ ${sd} = ${ratio}$ と同じです。`, { parts: [['余分に増える率は', '%'], ['揺れは', '%'], ['比は']] });
   },
   // 原点から引いた線の傾きを比べる
   (r) => {
@@ -61,11 +61,11 @@ export default [
     const graph = (line: boolean) => <Plane x={[0, far]} y={[0, 2.5]} h={150} grid={[step, 0.5]} zero xt={range(step, far - step, step).map((v) => [v, `${v}`])} yt={[0.5, 1, 1.5, 2].map((v) => [v, `${v}`])} names={['$T$ (年)', '$t$ の値']} curves={[{ f: (x) => ratio * Math.sqrt(x), c: 'blue' }]} segs={line ? [{ a: [0, 2], b: [far, 2], c: 'red', dash: true }] : []} label={`横が年数 T、縦が t の値のグラフ。t = ${ratio}√T の曲線で、原点から始まり、右へ行くほどゆるやかになる${line ? '。t が 2 の高さに、赤い点線がある' : ''}`} />;
     if (r.pick([true, false])) {
       const root = tidy(2 / ratio);
-      return num(`${open}$t$ が 2 になるのは、何年分？`, goal, `$${ratio} × √T = 2$ なので、$√T = 2 ÷ ${ratio} = ${root}$ です。$${root}^2 = ${goal}$ なので、${goal} 年分です。$t$ が 2 という線は、本当の平均の差が 0 という仮定を、両側 5% で見るときの、大まかな目安です。`, { unit: '年', fig: graph(true) });
+      return num(`${open}$t$ が 2 になるのは、何年分？`, goal, `$${ratio} × √T = 2$ なので、$√T = 2 ÷ ${ratio} = ${root}$ です。$${root}^2 = ${goal}$ なので、${goal} 年分です。$t$ が 2 という線は、余分に増えた率の本当の平均が 0 という仮定を、両側 5% で見るときの、大まかな目安です。`, { unit: '年', fig: graph(true) });
     }
     const root = r.pick(roots);
     const t = tidy(ratio * root);
-    return num(`${open}${root ** 2} 年分の $t$ の値は？`, t, `$${ratio} × √{${root ** 2}} = ${ratio} × ${root} = ${t}$ です。2 に届かないので、本当の平均の差が 0 でも、偶然で出ることのある大きさです。`, { fig: graph(false) });
+    return num(`${open}${root ** 2} 年分の $t$ の値は？`, t, `$${ratio} × √{${root ** 2}} = ${ratio} × ${root} = ${t}$ です。両側 5% の大まかな目安の 2 に届きません。余分に増えた率の本当の平均が 0 でも、偶然で出ることのある大きさです。`, { fig: graph(false) });
   },
   // 測る期間をそろえる
   (r) => {
@@ -73,6 +73,6 @@ export default [
     while (Math.abs(d * 15.8 - m * 3.46) < 0.1) [d, m] = [r.pick(DAILY), r.pick(MONTHLY)];
     const [a, b] = [tidy(d * 15.8), tidy(m * 3.46)];
     const say = (v: number) => (two(v) === v ? ` ${v}` : `約 ${two(v)}`);
-    return num(`A のシャープレシオは日ごとの成績で ${d}、B は月ごとで ${m} です。日や月の間に関係が無いとして、1 年 (250 日、12 か月) あたりに直すと？ $√{250} ≒ 15.8$, $√{12} ≒ 3.46$ とし、小数第 3 位を四捨五入してください。`, [two(a), two(b)], `日ごとの比は $√{250}$ 倍、月ごとの比は $√{12}$ 倍します。A は $${d} × 15.8 = ${a}$ で${say(a)}、B は $${m} × 3.46 = ${b}$ で${say(b)} です。測る期間がちがう数は、そろえてから比べます。`, { parts: [['A は'], ['B は']] });
+    return num(`A のシャープレシオは日ごとの成績で ${d}、B は月ごとで ${m} です。日や月の間に関係が無いとして、1 年 (250 日、12 か月) あたりに直すと？ $√{250} ≒ 15.8$, $√{12} ≒ 3.46$ とし、小数第 3 位を四捨五入してください。`, [two(a), two(b)], `日ごとの成績を 1 年分足すと、平均は 250 倍、揺れは $√{250}$ 倍なので、比は $√{250}$ 倍です (月ごとは $√{12}$ 倍)。A は $${d} × 15.8 = ${a}$ で${say(a)}、B は $${m} × 3.46 = ${b}$ で${say(b)} です。測る期間がちがう数は、そろえてから比べます。`, { parts: [['A は'], ['B は']] });
   },
 ] satisfies Drill;
