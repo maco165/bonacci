@@ -239,13 +239,14 @@ scene('記録の書き出しと読み込み', {}, async (page, ok, open) => {
 
 scene('前の画面がそのまま出たとき', {}, async (page, ok, open) => {
   await open('practice/');
+  const then = OPEN[OPEN.findIndex((u) => u.id === FIRST) + 1].id; // 勧めている単元が「できた」になったら、次に勧める単元
   // 「戻る」で、画面を残したまま戻ると、ブラウザーはこの知らせだけを送る。検査のブラウザーは、画面を残さない設定で動くので、知らせをまねる
   await page.evaluate((id) => {
     localStorage.setItem('bonacci.v1', JSON.stringify({ theme: 'dark', units: { [id]: { best: 100, n: 1, at: '2026-12-30' } } }));
     dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
-  }, OPEN[0].id);
-  await page.locator(`.next-unit a[href*="/${OPEN[1].id}/"]`).first().waitFor();
-  ok('「できた」の印と、色が付く', [await page.locator('.grade [data-done]').evaluateAll((all) => all.map((e) => e.dataset.unit)), await page.evaluate(() => document.documentElement.dataset.theme)], [[OPEN[0].id], 'dark']);
+  }, FIRST);
+  await page.locator(`.next-unit a[href*="/${then}/"]`).first().waitFor();
+  ok('「できた」の印と、色が付く', [await page.locator('.grade [data-done]').evaluateAll((all) => all.map((e) => e.dataset.unit)), await page.evaluate(() => document.documentElement.dataset.theme)], [[FIRST], 'dark']);
 });
 
 scene('記録を残せないブラウザー', {}, async (page, ok, open) => {
