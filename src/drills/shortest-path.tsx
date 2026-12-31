@@ -73,7 +73,7 @@ export default [
     const rest = range(1, names.length - 1).filter((i) => !done.includes(i));
     const next = order[k];
     const subs = names.map((_, i) => { const t = soon(roads, best, done, i); return done.includes(i) ? `${best[i].t} 分` : t < Infinity ? `仮 ${t} 分` : 'まだ'; });
-    return pick('青い駅は、S 駅からのいちばん短い時間が決まった駅です。「仮」は、青い駅だけを通って着く、いちばん短い時間です。次に時間が決まる駅は？', rest.map((i) => `${names[i]} 駅`), `仮の時間がいちばん小さいのは、${names[next]} 駅の ${best[next].t} 分です。まだ決まっていない駅を先に通ると、そこまでで ${best[next].t} 分より長くかかります。そのあとの時間も 0 以上なので、これより早くは着けません。`, {
+    return pick('青い駅は、S 駅からのいちばん短い時間が決まった駅です。「仮」は、青い駅だけを通って着く、いちばん短い時間です。時間の短い駅から順に決めるとき、次に決まる駅は？', rest.map((i) => `${names[i]} 駅`), `仮の時間がいちばん小さいのは、${names[next]} 駅の ${best[next].t} 分です。まだ決まっていない駅を先に通ると、そこまでで ${best[next].t} 分より長くかかります。そのあとの時間も 0 以上なので、これより早くは着けません。`, {
       keep: rest.indexOf(next), fig: map(LARGE, roads, `近い駅から順に、時間を決めている途中の図。青い駅は ${done.map((i) => names[i]).join('、')}`, done, subs),
     });
   },
