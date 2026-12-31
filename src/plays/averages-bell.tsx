@@ -1,5 +1,5 @@
 import { play } from '../lib/play';
-import { C, r1, range, Svg, Tx } from '../lib/svg';
+import { C, r1, range, Svg, tidy, Tx } from '../lib/svg';
 
 /** 目 1〜6 の確率 */
 const BASES = [[1, 1, 1, 1, 1, 1].map((v) => v / 6), [10, 4, 2, 2, 1, 1].map((v) => v / 20)];
@@ -8,7 +8,7 @@ const X = (v: number) => r1(LEFT + (v - 0.5) * WIDE);
 /** 縦は、平均の幅 1 あたりの確率。個数がちがっても、棒の面積の合計は同じ */
 const Y = (v: number) => r1(FLOOR - v * TALL);
 const stats = (p: number[]) => {
-  const m = p.reduce((s, v, i) => s + v * (i + 1), 0);
+  const m = tidy(p.reduce((s, v, i) => s + v * (i + 1), 0));
   return { m, sd: Math.sqrt(p.reduce((s, v, i) => s + v * (i + 1 - m) ** 2, 0)) };
 };
 /** n 個の和ごとの確率。和は n から始まる */

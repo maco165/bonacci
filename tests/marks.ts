@@ -2,8 +2,8 @@
 import { SOURCES } from '../src/content/sources';
 import { parse, type Node } from '../src/lib/math';
 
-/** 計算の誤差がそのまま出た長い小数 (48.00000000000001 など) と、1e-7 の形の数。前後の文も返す */
-export const messy = (s: string): string | null => { const m = /\d\.\d{10,}|\de-\d/.exec(s); return m && s.slice(Math.max(m.index - 40, 0), m.index + 40); };
+/** 計算の誤差がそのまま出た長い小数 (48.00000000000001 など) と、1e-7 の形の数。前後の文も返す。「…」で終わる 0.142857142857… は、わざと書いたもの */
+export const messy = (s: string): string | null => { const m = /\d\.\d{10,}(?![\d…])|\de-\d/.exec(s); return m && s.slice(Math.max(m.index - 40, 0), m.index + 40); };
 /** 描いた HTML のうち、目か耳に届く文だけ */
 export const told = (html: string): string => [...html.matchAll(/ aria-label="([^"]*)"/g)].map((m) => m[1]).join(' ') + html.replace(/<[^>]*>/g, ' ');
 
