@@ -42,7 +42,7 @@ export default play({
   draw: ({ i }) => {
     const { n, wide, bars, price } = CASES[i];
     return (
-      <Svg h={238} label={`1 年を ${n} 回に分けて、上がるか下がるかをくり返したときの、1 年後の株価ごとの重み。棒は ${n + 1} 本で、面積が重み。行使価格 ${K} 円より右の、権利を使う棒が青い。赤い曲線は、回数を増やした先の釣り鐘の形。下の目もりで、権利の値段は ${price.toFixed(2)} 円。釣り鐘の面積で出した値段は ${BELL.toFixed(2)} 円`}>
+      <Svg h={238} label={`1 年を ${n} 回に分けて、上がるか下がるかをくり返したときの、1 年後の株価ごとの重み。棒は ${n + 1} 本で、面積が重み。行使価格 ${K} 円より右の、買う権利を使う棒が青い。赤い曲線は、回数を増やした先の釣り鐘の形。下の目もりで、権利の値段は ${price.toFixed(2)} 円。釣り鐘の面積で出した値段は ${BELL.toFixed(2)} 円`}>
         {bars.filter(({ z }) => Math.abs(z) < 3.5).map(({ z, w, used }) => <rect key={z} x={X(z - wide / 2)} y={Y(w / wide)} width={r1(X(z + wide / 2) - X(z - wide / 2))} height={r1(FLOOR - Y(w / wide))} fill={used ? C.blue : C.soft} fill-opacity={used ? 1 : 0.45} stroke={C.face} stroke-width="1" />)}
         <path d={`M${CURVE}`} fill="none" stroke={C.red} stroke-width="2.2" />
         <path d={`M8 ${FLOOR}H332`} stroke={C.ink} stroke-width="1.5" />
@@ -53,7 +53,7 @@ export default play({
         {([[8, 'start', 'soft', '使わない', '0 円'], [332, 'end', 'blue', '使う', `株価 − ${K} 円`]] as const).map(([x, at, c, name, worth]) => <g key={name}><Tx x={x} y={41} s={name} at={at} size={14} bold c={c} /><Tx x={x} y={57} s="値打ちは" at={at} size={12.5} c={c} /><Tx x={x} y={73} s={worth} at={at} size={12.5} c={c} /></g>)}
         <Tx x={332} y={FLOOR + 33} s="1 年後の株価 (円)" at="end" size={12.5} c="soft" />
         <Tx x={8} y={FLOOR + 33} s="目もりは、倍率で等間隔" at="start" size={12.5} c="soft" />
-        <Tx x={8} y={205} s="権利の値段" at="start" size={13} bold /><Tx x={8} y={226} s={`${price.toFixed(2)} 円`} at="start" size={18} bold c="blue" />
+        <Tx x={8} y={205} s="買う権利の値段" at="start" size={13} bold /><Tx x={8} y={226} s={`${price.toFixed(2)} 円`} at="start" size={18} bold c="blue" />
         <path d={`M${V(6.9)} 215H${V(10.1)}${range(7, 10).map((v) => `M${V(v)} 215v5`).join('')}`} stroke={C.ink} stroke-width="1.5" />
         {range(7, 10).map((v) => <Tx key={v} x={V(v)} y={234} s={v} size={13} />)}
         <path d={`M${V(BELL)} 200V222`} stroke={C.red} stroke-width="2.2" />
