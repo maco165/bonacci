@@ -32,7 +32,7 @@ export default play({
         ]}
         segs={[{ a: q, b: P, c: 'red', name: t < 1.5 ? name : undefined }, { a: side, b: side, name: t < 1.5 ? undefined : name }]}
         points={[{ at: P, name: 'P', c: 'ink', d: [9, 3] }, { at: q, name: 'Q', c: 'red', d: [-7, -7] }]}
-        label={`点 P$(3, 1)$ と、原点を通る向き $(1, 1)$ の直線。直線の上の点 Q$(${n(t)}, ${n(t)})$ から P へ、赤い線が引いてある。赤い線の長さは${about(far, 2)}、直線との角は${about(deg, 0)}°`} />
+        label={`点 P$(3, 1)$ と、原点を通る向き $(1, 1)$ の直線。直線の上の点 Q$(${n(t)}, ${n(t)})$ から P へ、赤い線が引いてある。赤い線の長さは${about(far, 2)}、直線との角は${about(deg, 0)}°`.replace(/は(?=\d)/g, 'は ')} />
     );
   },
   say: ({ t }) => {
