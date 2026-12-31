@@ -44,11 +44,11 @@ const named = (name: string) => {
   if (!known.has(name)) known.set(name, solid(n ? [...ring(KANJI[n], 0), ...(kind === '柱' ? ring(KANJI[n], 1) : [[0, 0, 1]])] : REGULAR[name]));
   return known.get(name)!;
 };
-/** 2 種類の面で出来た立体。正多面体の角を、辺の途中 (part = 0.3) か、真ん中 (0.5) で切り落として作る。最後の 1 つだけは座標から */
+/** 2 種類の面でできた立体。正多面体の角を、辺の途中 (part = 0.3) か、真ん中 (0.5) で切り落として作る。最後の 1 つだけは座標から */
 const CUT: Solid[] = [];
 const mixed = (want: number[]) => {
   if (!CUT.length) CUT.push(...Object.entries(REGULAR).flatMap(([name, at]) => [0.3, 0.5].map((part) => solid(named(name).edges.flatMap(([a, b]) => (part === 0.5 ? [[a, b]] : [[a, b], [b, a]]).map(([s, t]) => at[s].map((v, k) => v + part * (at[t][k] - v))))))), solid(spread(1, 1, 1 + Math.SQRT2)));
-  // 立方体と正八面体のように、ちがう立体から同じ形が出来ることもある。どれから作っても、数は同じになる
+  // 立方体と正八面体のように、ちがう立体から同じ形ができることもある。どれから作っても、数は同じになる
   const hit = CUT.filter((c) => [...c.sides].sort((a, b) => a - b).join() === want.join());
   must(hit.length > 0 && hit.every((c) => c.corners === hit[0].corners && c.edges.length === hit[0].edges.length), `組み立てられない面の組: ${want}`);
   return hit[0];
@@ -126,10 +126,10 @@ export default [
     return count[goal.split('は')[0]];
   },
   ({ ask, fig }) => {
-    const [, faces, goal] = /^図の立体は、(?:サッカーボールの形で、)?(.+)で出来ていて、穴はありません。裏側の線は、かいていません。(頂点は何個|辺は何本)？$/.exec(ask)!;
+    const [, faces, goal] = /^図の立体は、(?:サッカーボールの形で、)?(.+)でできていて、穴はありません。裏側の線は、かいていません。(頂点は何個|辺は何本)？$/.exec(ask)!;
     const kinds = faces.split('と').map((s) => { const [, n, many] = /^(.)角形 (\d+) 枚$/.exec(s)!; return [KANJI[n], Number(many)]; });
     const { label } = fig;
-    must(fig.name === 'Shape' && label === `${faces}で出来た立体の見取り図。裏側の線はかいていない` && ask.includes('サッカーボール') === (faces === '五角形 12 枚と六角形 20 枚'), `${ask} ${label}`);
+    must(fig.name === 'Shape' && label === `${faces}でできた立体の見取り図。裏側の線はかいていない` && ask.includes('サッカーボール') === (faces === '五角形 12 枚と六角形 20 枚'), `${ask} ${label}`);
     const it = mixed(kinds.sort((a, b) => a[0] - b[0]).flatMap(([n, many]) => Array<number>(many).fill(n)));
     return goal.startsWith('頂点') ? it.corners : it.edges.length;
   },

@@ -53,7 +53,7 @@ const BODIES: Record<string, Body> = {
   三角すい: pyramid(3, 1.5, [30, 24]), 四角すい: pyramid(4, 1.5, [15, 18]), 五角すい: pyramid(5, 1.4, [18, 22]), 六角すい: pyramid(6, 1.4, [0, 22]),
   正八面体: { points: AXES, normals: CORNERS, view: [10, 10] }, 正十二面体: { points: DODE, normals: ICO, view: [77, 28] }, 正二十面体: { points: ICO, normals: DODE, view: [0, 20] },
 };
-/** 2 種類の面で出来た立体 */
+/** 2 種類の面でできた立体 */
 const MIXED: Record<string, Body> = {
   サッカーボールの形: { points: cut(ICO, 1 / 3), normals: [...ICO, ...DODE], view: [89, 30] },
   三角形と五角形の立体: { points: cut(ICO, 0.5), normals: [...ICO, ...DODE], view: [0, 20] },
@@ -111,7 +111,7 @@ export default [
     const made = kinds.map(([corners, count]) => `${FACE[corners]} ${count} 枚`).join('と');
     const edge = r.pick([true, false]);
     const halve = `どの辺も 2 枚の面が分け合うので、辺は $(${kinds.map(([corners, count]) => `${corners} × ${count}`).join(' + ')}) ÷ 2 = ${e}$ 本です。`;
-    return num(`図の立体は、${name.startsWith('サッカー') ? 'サッカーボールの形で、' : ''}${made}で出来ていて、穴はありません。裏側の線は、かいていません。${edge ? '辺は何本？' : '頂点は何個？'}`, edge ? e : v, edge ? halve : `${halve}面は ${f} 枚で、頂点 − 辺 + 面 は 2 なので、頂点は $2 + ${e} − ${f} = ${v}$ 個です。`, { unit: edge ? '本' : '個', fig: <Shape name={name} label={`${made}で出来た立体の見取り図。裏側の線はかいていない`} /> });
+    return num(`図の立体は、${name.startsWith('サッカー') ? 'サッカーボールの形で、' : ''}${made}でできていて、穴はありません。裏側の線は、かいていません。${edge ? '辺は何本？' : '頂点は何個？'}`, edge ? e : v, edge ? halve : `${halve}面は ${f} 枚で、頂点 − 辺 + 面 は 2 なので、頂点は $2 + ${e} − ${f} = ${v}$ 個です。`, { unit: edge ? '本' : '個', fig: <Shape name={name} label={`${made}でできた立体の見取り図。裏側の線はかいていない`} /> });
   },
   // 平らな図で、線に分けられた部分の数
   (r) => {
