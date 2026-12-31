@@ -78,6 +78,7 @@ for (const width of [320, 390, 1280]) {
     await chip('area-triangle').click();
     await page.locator('.web-panel').getByRole('link', { name: '練習する' }).click();
     ok('練習へ行ける', new URL(page.url()).pathname, '/bonacci/practice/area-triangle/');
+    await page.waitForLoadState(); // 開き終わる前に戻ると、Chromium が「戻る」を受け付けないことがある
     await page.goBack();
     await opened(page, 'area-triangle');
     ok('戻ると、同じ単元が開いている', hash(page), '#area-triangle');
