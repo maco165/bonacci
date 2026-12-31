@@ -35,7 +35,7 @@ const Sun = (blue: number[], red: number[], small = false) => {
   const [p, q] = [path(blue, 'blue'), path(red, 'red')];
   return (
     <Plane small={small} x={[0, small ? 7 : 6.6]} y={[0, 1.2]} h={small ? 112 : 160} grid={[1, 0.5]} zero names={['', small ? '確率' : '晴れの確率']} xt={[[2, '2'], [4, '4'], [6, '6 日後']]} yt={[[0.5, '0.5'], [1, '1']]}
-      segs={[...p.segs, ...q.segs]} points={[...p.points, ...q.points]} label={`横が何日後か、たてが晴れの確率。今日から順に、青い点は ${say(blue)}、赤い点は ${say(red)}`} />
+      segs={[...p.segs, ...q.segs]} points={[...p.points, ...q.points]} label={`横が何日後か、たてが晴れの確率 (小数第 2 位まで)。今日から順に、青い点は ${say(blue)}、赤い点は ${say(red)}`} />
   );
 };
 /** 必ず入れかわる町と、必ず同じ天気が続く町 */
@@ -48,7 +48,7 @@ export default [
     const b = r.pick([0.1, 0.2, 0.3, 0.4]);
     const x = r.pick([0.2, 0.3, 0.4, 0.6, 0.7, 0.8, 0.9]);
     const ans = tidy(a * x + b * rest(x));
-    return num(`図の矢印の数は、次の日にそちらへ移る確率です。明日は、今日の天気だけで決まるとします。今日の晴れの確率が ${x} のとき、明日の晴れの確率は？`, ans, `明日が晴れるのは、晴れから晴れへ進むか、雨から晴れへ進むときです。今日が雨の確率は ${rest(x)} なので、$${x} × ${a} + ${rest(x)} × ${b} = ${ans}$ です。`, { fig: <Sky a={a} b={b} /> });
+    return num(`図の矢印の数は、次の日にそちらへ移る確率です。明日の確率は、今日の天気だけで決まるとします。今日の晴れの確率が ${x} のとき、明日の晴れの確率は？`, ans, `明日が晴れるのは、晴れから晴れへ進むか、雨から晴れへ進むときです。今日が雨の確率は ${rest(x)} なので、$${x} × ${a} + ${rest(x)} × ${b} = ${ans}$ です。`, { fig: <Sky a={a} b={b} /> });
   },
   // 行列を 2 回掛けて、あさっての確率
   (r) => {
@@ -56,7 +56,7 @@ export default [
     const fine = r.pick([true, false]);
     const [p, q] = fine ? [a, rest(a)] : [b, rest(b)];
     const [sun, rain] = [tidy(a * p + b * q), tidy(rest(a) * p + rest(b) * q)];
-    return cells(`ある町の天気は毎日、$A = ${mat([[a, b], [rest(a), rest(b)]])}$ の確率で移ります。列が今日、行が明日で、どちらも晴れ、雨の順です。今日が${fine ? '晴れ' : '雨'}なら、あさっての晴れと雨の確率は？ 上から順に。`, [[sun], [rain]], `明日の確率は、$A${fine ? col(1, 0) : col(0, 1)} = ${col(p, q)}$ です。もう 1 回 $A$ を掛けると、晴れは $${a} × ${p} + ${b} × ${q} = ${sun}$、雨は $${rest(a)} × ${p} + ${rest(b)} × ${q} = ${rain}$ です。`);
+    return cells(`明日の確率が、今日の天気だけで決まる町があります。天気は毎日、$A = ${mat([[a, b], [rest(a), rest(b)]])}$ の確率で移ります。列が今日、行が明日で、どちらも晴れ、雨の順です。今日が${fine ? '晴れ' : '雨'}なら、あさっての晴れと雨の確率は？ 上から順に。`, [[sun], [rain]], `明日の確率は、$A${fine ? col(1, 0) : col(0, 1)} = ${col(p, q)}$ です。もう 1 回 $A$ を掛けると、晴れは $${a} × ${p} + ${b} × ${q} = ${sun}$、雨は $${rest(a)} × ${p} + ${rest(b)} × ${q} = ${rain}$ です。`);
   },
   // 落ち着く割合。出る分と、入る分がつり合う所
   (r) => {
@@ -66,8 +66,8 @@ export default [
   },
   // 何日も先のグラフを選ぶ。どこから始めても、同じ高さに近づく。必ず入れかわる町は、近づかない
   (r) => {
-    const tell = (town: string) => `${town}町です。今日が晴れのとき (青) と、雨のとき (赤) の、晴れの確率のグラフは？ 横は、今日から何日後かです。`;
-    if (r.int(0, 3) === 0) return look(tell('晴れの次の日は必ず雨、雨の次の日は必ず晴れる'), [
+    const tell = (town: string) => `${town}。今日が晴れのとき (青) と、雨のとき (赤) の、晴れの確率のグラフは？ 横は、今日から何日後かです。`;
+    if (r.int(0, 3) === 0) return look(tell('晴れの次の日は必ず雨、雨の次の日は必ず晴れる町です'), [
       Sun(days(SWAP, 1), days(SWAP, 0), true),
       Sun(days([0.7, 0.3], 1), days([0.7, 0.3], 0), true),
       Sun(days(STAY, 1), days(STAY, 0), true),
@@ -75,7 +75,7 @@ export default [
     ], '今日が晴れなら、明日は必ず雨、あさっては必ず晴れです。晴れの確率は 1、0、1、0、… と行き来して、どこにも近づきません。今日が雨なら、その逆です。');
     const [a, b] = r.pick(TOWNS);
     const [p, q] = reduce(Math.round(b * 10), Math.round((1 - a + b) * 10));
-    return look(tell(`晴れの次の日は ${a}、雨の次の日は ${b} の確率で晴れる`), [
+    return look(tell(`明日の確率が、今日の天気だけで決まる町です。晴れの次の日は ${a}、雨の次の日は ${b} の確率で晴れます`), [
       Sun(days([a, b], 1), days([a, b], 0), true),
       Sun(DAY.map((d) => (d ? a : 1)), DAY.map((d) => (d ? b : 0)), true),
       Sun(days([rest(b), rest(a)], 1), days([rest(b), rest(a)], 0), true),
@@ -87,7 +87,7 @@ export default [
     const times = r.int(2, 7);
     const [k, b] = [times / 10, r.int(1, 9 - times) / 10];
     const a = tidy(b + k);
-    return num(`晴れの次の日は ${a}、雨の次の日は ${b} の確率で晴れる町です。図の青は今日が晴れのとき、赤は雨のときの、晴れの確率です。2 本の差は、1 日ごとに何倍になる？ 2 日後の差は？`, [k, tidy(k * k)], `今日の晴れの確率が $p$ なら、明日は $${a}p + ${b}(1 − p) = ${k}p + ${b}$ です。${b} は同じだけ足すので、差は 1 日ごとに ${k} 倍です。今日の差は 1 なので、2 日後は $${k} × ${k} = ${tidy(k * k)}$ です。`, {
+    return num(`明日の確率が、今日の天気だけで決まる町です。晴れの次の日は ${a}、雨の次の日は ${b} の確率で晴れます。図の青は今日が晴れのとき、赤は雨のときの、晴れの確率です。2 本の差は、1 日ごとに何倍になる？ 2 日後の差は？`, [k, tidy(k * k)], `今日の晴れの確率が $p$ なら、明日は $${a}p + ${b}(1 − p) = ${k}p + ${b}$ です。${b} は同じだけ足すので、差は 1 日ごとに ${k} 倍です。今日の差は 1 なので、2 日後は $${k} × ${k} = ${tidy(k * k)}$ です。`, {
       parts: [['1 日ごとに', '倍'], ['2 日後の差は']], fig: Sun(days([a, b], 1), days([a, b], 0)),
     });
   },

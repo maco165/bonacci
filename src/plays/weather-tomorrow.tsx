@@ -13,7 +13,7 @@ const two = (p: number) => num(Math.round(p * 100) / 100);
 export default play({
   sliders: [{ key: 'x', name: '今日の晴れの確率', min: 0, max: 1, step: 0.1, start: 1 }],
   draw: ({ x }) => (
-    <Svg h={212} label={`横が日、たてが晴れの確率。今日の晴れの確率を 0 から 1 まで変えた 11 本の線が、日がたつと、どれも 3 分の 2 の高さに集まる。青い線は、今日から順に ${days(x).map(two).join('、')}`}>
+    <Svg h={212} label={`晴れの次の日は 0.8、雨の次の日は 0.4 の確率で晴れる町。横が日、たてが晴れの確率。今日の晴れの確率を 0 から 1 まで変えた 11 本の線が、日がたつと、どれも 3 分の 2 の高さに集まる。青い線は、小数第 2 位までで、今日から順に ${days(x).map(two).join('、')}`}>
       {[0, 1].map((p) => <path key={p} d={`M${X(0)} ${Y(p)}H${X(7)}`} stroke={C.line} stroke-width="1.200" />)}
       {range(0, 10).map((k) => <path key={k} d={path(k / 10)} fill="none" stroke={C.soft} stroke-width="1.200" opacity="0.6" />)}
       <path d={`M${X(0)} ${r1(Y(2 / 3))}H${X(7)}`} stroke={C.red} stroke-width="1.800" stroke-dasharray="5 4" />
@@ -29,6 +29,6 @@ export default play({
   ),
   say: ({ x }) => {
     const [, one, next] = days(x);
-    return `今日の晴れの確率が ${num(x)} なら、明日は ${num(one)}、あさっては ${num(next)} です。7 日後は約 0.67 で、どこから始めても、$${fr(2, 3)}$ の近くに集まります。`;
+    return `晴れの次の日は 0.8、雨の次の日は 0.4 の確率で晴れる町です。今日の晴れの確率が ${num(x)} なら、明日は ${num(one)}、あさっては ${num(next)} です。7 日後は約 0.67 で、どこから始めても、$${fr(2, 3)}$ の近くに集まります。`;
   },
 });
