@@ -50,11 +50,49 @@ function code(nodes: Node[]): string | null {
   }
   return out;
 }
-const value = (js: string): number => {
-  // -3**(2) は JavaScript では書けないので、−1 × の形にする
-  const safe = js.replace(/(^|[(*/+=\-\s])-(?=\s*[\d(M][^+\-*/=]*\*\*)/g, '$1-1*');
-  try { return Function(`return (${safe})`)() as number; } catch { return NaN; }
+/** -3**(2) は JavaScript では書けないので、−1 × の形にする */
+const safe = (js: string) => js.replace(/(^|[(*/+=\-\s])-(?=\s*[\d(M][^+\-*/=]*\*\*)/g, '$1-1*');
+const run = (js: string): unknown => { try { return Function(`return (${js})`)(); } catch { return undefined; } };
+const value = (js: string): number => (run(safe(js)) as number | undefined) ?? NaN;
+
+/** 数だけの式を、整数のまま計算する。文字があれば null、分数や小数になる書き方なら undefined */
+const whole = (math: string): bigint | null | undefined => {
+  const js = code(parse(math.trim()));
+  return js === null ? null : /[./]|Math/.test(js) ? undefined : (run(safe(js).replace(/\d+/g, '$&n')) as bigint | undefined);
 };
+/** かっこの外の = と ≡ で分けた、[前の記号, 式] の並び */
+const sided = (math: string) => {
+  const out: [string, string][] = [['', '']];
+  let depth = 0;
+  for (const c of math) {
+    if ('({['.includes(c)) depth++;
+    if (')}]'.includes(c)) depth--;
+    if (!depth && '=≡'.includes(c)) out.push([c, '']);
+    else out.at(-1)![1] += c;
+  }
+  return out;
+};
+/** 合同式の終わりの (mod 7) */
+const MOD = / *\(mod ([^()]+)\)$/;
+/** 合同式 (100 ≡ 2 (mod 7)) の、書き方と計算のまちがい。= は等しいか、≡ は割った余りが同じかを見る。図形の合同 (△ABC ≡ △CDA) と、文字のある所は見ない */
+function uneven(math: string): string[] {
+  const [body, by] = [math.replace(MOD, ''), MOD.exec(math)?.[1]];
+  if (!by && !/\d/.test(body)) return [];
+  const m = by && whole(by);
+  if (!by || !body.includes('≡') || /≢|\(mod/.test(body)) return [`合同式は、≡ を使い、(mod m) を終わりに 1 つ付ける: ${math}`];
+  if (m === null) return [];
+  const sides = sided(body).map(([sign, side]) => [sign, whole(side)] as const);
+  if (!m || sides.some(([, v]) => v === undefined)) return [`計算できない式: ${math}`];
+  let [last, exact]: [bigint | null, boolean] = [null, true];
+  for (const [sign, v] of sides) {
+    exact &&= sign !== '≡';
+    if (v === null) continue;
+    // 負の数の % は負になるので、余りどうしではなく、差が割り切れるかで見る
+    if (last !== null && (exact ? last !== v : (last - v!) % m)) return [`合わない式: ${math} (${last} と ${v})`];
+    [last, exact] = [v!, true];
+  }
+  return [];
+}
 type Grid = number[][];
 const one = (g: Grid) => g.length === 1 && g[0].length === 1;
 const times = (a: Grid, b: Grid): Grid => (one(a) ? b.map((row) => row.map((v) => v * a[0][0])) : one(b) ? times(b, a)
@@ -115,6 +153,7 @@ const denied = /^[^。$]{0,20}?(まちが|誤り|ではな|ではあり|にな�
 export function wrong(s: string): string[] {
   return [...s.matchAll(/\$([^$]+)\$/g)].flatMap(({ 0: all, 1: math, index }) => {
     if (denied.test(s.slice(index + all.length))) return [];
+    if (/[≡≢]|\(mod/.test(math)) return uneven(math);
     const nodes = parse(math);
     const js = code(nodes);
     const sides = js === null ? (math.includes(';') ? grids(nodes) : null) : js.split('=').map((side): Grid => [[side.trim() ? value(side) : NaN]]);
@@ -126,8 +165,11 @@ export function wrong(s: string): string[] {
     return rest.every(same) ? [] : [`合わない式: ${math} (${sides.map((g) => g.map((row) => row.join(' ')).join('; ')).join(' と ')})`];
   });
 }
-/** 「= …」で始まる途中の式を、前の行の式の続きにして返す。1 行ずつ見ると、左辺が無くて確かめられない */
+/** 「= …」「≡ …」で始まる途中の式を、前の行の式の続きにして返す。1 行ずつ見ると、左辺が無くて確かめられない。(mod 7) は、終わりに 1 つだけ残す */
 export const chained = (lines: string[]): string[] => lines.reduce<string[]>((out, s) => {
   const before = out.at(-1)?.match(/^\$([^$]+)\$$/)?.[1];
-  return [...out, before && s.startsWith('$= ') ? `$${before} ${s.slice(1)}` : s];
+  return [...out, before ? s.replace(/^\$([=≡] [^$]*)\$/, (_, now: string) => {
+    const [a = '', b = ''] = [before, now].map((math) => MOD.exec(math)?.[0]);
+    return `$${a && b && a !== b ? before : before.replace(MOD, '')} ${now.replace(MOD, '')}${b || a}$`;
+  }) : s];
 }, []);

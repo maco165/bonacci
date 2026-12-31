@@ -19,7 +19,7 @@ export type Node =
   | { t: 'script'; up?: Node[]; down?: Node[] }
   | { t: 'matrix'; rows: Node[][][] };
 
-const FUNCS = ['sin', 'cos', 'tan', 'log', 'lim', 'max', 'min', 'det'];
+const FUNCS = ['sin', 'cos', 'tan', 'log', 'lim', 'max', 'min', 'det', 'mod'];
 const GREEK = /[αβγδεθλμσφχω]/;
 const ends: Record<string, string> = { '(': ')', '{': '}', '[': ']' };
 
@@ -176,8 +176,9 @@ const say = (nodes: Node[]): string =>
   nodes
     .map((n, i) => {
       switch (n.t) {
-        case 'fn': { const next = nodes[i + 1]; return n.s === 'log' && next?.t === 'script' && next.down ? `底 ${say(next.down)} の log` : n.s; }
-        case 'text': case 'var': return n.s;
+        case 'fn': { const next = nodes[i + 1]; return n.s === 'log' && next?.t === 'script' && next.down ? `底 ${say(next.down)} の log` : n.s === 'mod' ? 'モッド' : n.s; }
+        case 'text': return n.s.replaceAll('≡', ' 合同 ');
+        case 'var': return n.s;
         case 'group': return say(n.a);
         case 'frac': return `${mixed(nodes, i) ? ' と ' : ''}${say(n.b)} 分の ${say(n.a)}`;
         case 'root': return `ルート ${say(n.a)}`;
@@ -225,7 +226,7 @@ const flat = (nodes: Node[], over = false): string => {
     .join('');
 };
 
-const simple = (nodes: Node[]): boolean => nodes.every((n) => n.t === 'text' || n.t === 'var' || n.t === 'fn' || (n.t === 'paren' && simple(n.a)) || (n.t === 'group' && simple(n.a)));
+const simple = (nodes: Node[]): boolean => nodes.every((n) => n.t === 'text' || n.t === 'var' || (n.t === 'fn' && n.s !== 'mod') || (n.t === 'paren' && simple(n.a)) || (n.t === 'group' && simple(n.a)));
 
 /** 1 つの式 */
 export function M({ s }: { s: string }) {

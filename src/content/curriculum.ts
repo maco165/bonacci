@@ -19,6 +19,7 @@ export const GRADES = [
   { id: 'uc', short: '統計', name: '大学の確率と統計', school: '大学' },
   { id: 'ub', short: '線形', name: '大学の線形代数', school: '大学' },
   { id: 'ua', short: '微積', name: '大学の微分積分', school: '大学' },
+  { id: 'ud', short: '整数', name: '整数・論理・計算', school: '大学' },
   { id: 'fa', short: 'お金', name: 'お金の計算', school: 'お金の数学' },
   { id: 'fb', short: '値動き', name: '値動きと危険', school: 'お金の数学' },
   { id: 'fc', short: '値段', name: '値段の決まり方', school: 'お金の数学' },

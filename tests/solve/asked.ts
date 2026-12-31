@@ -4,6 +4,7 @@ import { renderToString } from 'preact-render-to-string';
 import '../../src/content/open';
 import type { Q } from '../../src/lib/drill';
 import { plain } from '../../src/lib/math';
+import { Web } from '../../src/lib/web';
 
 /** 図。name は部品の名前、label は読み上げの説明。ほかは、部品に渡した値 */
 export type Shown = { name: string; label: string; [prop: string]: any };
@@ -31,8 +32,8 @@ const shown = (v?: VNode): Shown => {
   if (!v) return { name: '', label: '' };
   const { figs, label, ...props } = v.props as Record<string, any>;
   const out = { ...props, name: (v.type as { name: string }).name, ...(figs && { figs: figs.map(shown) }) };
-  // 使うときだけ描く (何万回も描くと遅い)
-  return Object.defineProperty(out, 'label', { enumerable: true, get: () => (typeof label === 'string' ? plain(label) : spoken(v)) }) as Shown;
+  // 使うときだけ描く (何万回も描くと遅い)。点と線の図 (Web) は、渡した説明に、線と字を足して読み上げるので、label があっても描く
+  return Object.defineProperty(out, 'label', { enumerable: true, get: () => (typeof label === 'string' && v.type !== Web ? plain(label) : spoken(v)) }) as Shown;
 };
 export const askedOf = (q: Q): Asked => {
   const ask = plain(q.ask);
