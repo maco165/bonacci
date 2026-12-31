@@ -9,7 +9,8 @@ export default [
   // カレンダーを 1 日ずつめくる。図の印が、問いの「今日」と同じ所にあるかも見る
   ({ ask, opts, fig }) => {
     const [, today, later] = /^今日は(.曜日)です。(\d+) 日後は、何曜日？$/.exec(ask)!;
-    must(fig.name === 'Week' && DAYS[fig.today] === today && fig.label === `日曜日から土曜日までの 7 つのます。今日の${today}に、印が付いている`, `${ask} ${fig.label} ${fig.today}`);
+    const { label } = fig; // 読むたびに図を描くので、1 度だけ読む
+    must(fig.name === 'Week' && DAYS[fig.today] === today && label === `日曜日から土曜日までの 7 つのます。今日の${today}に、印が付いている`, `${ask} ${label} ${fig.today}`);
     let at = DAYS.indexOf(today);
     for (let k = 0; k < Number(later); k++) at = at === 6 ? 0 : at + 1;
     must(new Set(opts).size === 4 && opts.every((o) => DAYS.includes(o)), opts.join(' / '));
@@ -31,7 +32,8 @@ export default [
   // 短い針を 1 時間ずつ進める。12 の次は 1
   ({ ask, fig }) => {
     const [h, later] = /^いま、時計は (\d+) 時ちょうどです。(\d+) 時間後に、短い針が指す数は？$/.exec(ask)!.slice(1).map(Number);
-    must(fig.name === 'Clock' && fig.h === h && fig.m === 0 && !fig.s && fig.label === `時計。短い針は ${h}、長い針は 12`, `${ask} ${fig.label}`);
+    const { label } = fig;
+    must(fig.name === 'Clock' && fig.h === h && fig.m === 0 && !fig.s && label === `時計。短い針は ${h}、長い針は 12`, `${ask} ${label}`);
     let at = h;
     for (let k = 0; k < later; k++) at = at === 12 ? 1 : at + 1;
     must(at !== 12, `12 か 0 かで迷う: ${ask}`);

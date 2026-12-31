@@ -6,13 +6,13 @@ import { power, ring, turns } from '../plays/huge-powers';
 
 /** a を 1 回、2 回、… と掛けて、m で割った余り。1 が出る所まで */
 const cycle = (a: number, m: number) => { const out = [a % m]; while (out.at(-1) !== 1) out.push((out.at(-1)! * a) % m); return out; };
-const Rests = ({ a, m }: { a: number; m: number }) => { const list = cycle(a, m); return <Tab head={['掛けた回数', ...range(1, list.length)]} rows={[['余り', ...list]]} />; };
+const Rests = ({ list }: { list: number[] }) => <Tab head={['掛けた回数', ...range(1, list.length)]} rows={[['余り', ...list]]} />;
 /** [割る数, 掛ける数]。1 に戻るまでが 6 回以下の組 */
 const TABLES = [[5, 2], [5, 3], [7, 3], [7, 5], [11, 3], [11, 4], [11, 5]];
 /** 見ただけでは分かりにくい、素数でない奇数。どれも、2 の (n − 1) 乗を n で割った余りが 1 にならない */
 const SPLIT = [77, 91, 119, 133, 143, 187, 209, 221, 247, 253, 299, 323, 377, 391];
-/** 余りが 1 になる数。素数も、素数でない数もまざる */
-const ONES = [101, 257, 331, 1009, 2027, 341, 1387, 1729, 2047, 2701];
+/** 余りが 1 になる数。素数も、素数でない数もまざる。わけで例に使う 341 は、問わない */
+const ONES = [101, 257, 331, 1009, 2027, 1387, 1729, 2047, 2701];
 
 export default [
   // 余りの並びがくり返すことを使う
@@ -22,7 +22,7 @@ export default [
     const L = list.length;
     const e = r.pick(range(15, 60).filter((v) => v % L));
     const k = e % L;
-    return num(`表は、${a} を何回か掛けた数を、${m} で割った余りです。${L} 回目で 1 になり、次からは同じ並びをくり返します。$${a}^{${e}}$ を ${m} で割った余りは？`, list[k - 1], `$${e} = ${L} × ${Math.floor(e / L)} + ${k}$ なので、${e} 回目は ${k} 回目と同じです。表の ${k} 回目を見ると、余りは ${list[k - 1]} です。`, { fig: <Rests a={a} m={m} /> });
+    return num(`表は、${a} を何回か掛けた数を、${m} で割った余りです。${L} 回目で 1 になり、次からは同じ並びをくり返します。$${a}^{${e}}$ を ${m} で割った余りは？`, list[k - 1], `$${e} = ${L} × ${Math.floor(e / L)} + ${k}$ なので、${e} 回目は ${k} 回目と同じです。表の ${k} 回目を見ると、余りは ${list[k - 1]} です。`, { fig: <Rests list={list} /> });
   },
   // 定理を使って、回数を小さくする
   (r) => {
