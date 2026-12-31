@@ -13,7 +13,9 @@ export const Svg = ({ w = 340, h, label, children }: { w?: number; h: number; la
 );
 
 /** 字 1 つの、およその幅 (字の大きさに対する割合) */
-const broad = (ch: string) => (/[ ,.|/()fijlt]/.test(ch) ? 0.28 : /[A-Zmw]/.test(ch) ? 0.7 : /[×÷−±√+=<>]/.test(ch) ? 0.56 : /[!-~α-ω]/.test(ch) ? 0.5 : 1);
+const broad = (ch: string) => (/[ ,.|/()fijlt]/.test(ch) ? 0.28 : /[A-Zmw]/.test(ch) ? 0.7 : /[×÷−±√+=≡<>]/.test(ch) ? 0.56 : /[!-~α-ω]/.test(ch) ? 0.5 : 1);
+/** 式の無い字の、およその幅 */
+export const wide = (s: string, size = 14) => [...s].reduce((sum, ch) => sum + broad(ch) * size, 0);
 
 type Props = { x: number; y: number; s: string | number; at?: 'start' | 'middle' | 'end'; c?: Color; size?: number; bold?: boolean; halo?: boolean };
 /** 図の中の字。文と同じように $…$ で式を書ける (分数は 1/2 の形になる) */
