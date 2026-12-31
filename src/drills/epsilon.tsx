@@ -59,9 +59,9 @@ export default [
     const mid = (left + right) / 2;
     const to = r.pick([left, right, mid]);
     const [onLeft, ans] = [r.pick([true, false]), to === mid ? gap / 2 : gap];
-    const [side, near] = to === mid ? [`高さは、${a} の左で ${left}、右で ${right} です。${to} とのずれは、どちらも ${ans} です。`, '近く']
+    const [side, near] = to === mid ? [`高さは、${a} の左で ${left}、右で ${right} なので、${to} とのずれは、どちらも ${ans} です。`, '近く']
       : to === left ? [`${a} の右では、高さが ${right} で、${to} とのずれは ${ans} です。`, '右'] : [`${a} の左では、高さが ${left} で、${to} とのずれは ${ans} です。`, '左'];
-    return num(`図の関数で、$0 < |${from(a)}| < δ$ なら、いつも $|f(x)${term(-to)}| < ε$ となる正の数 $δ$ をさがします。$ε$ がいくつ以下だと、見つからない？`, ans, `${side}$δ$ をどれだけ小さくしても、${a} のすぐ${near}の $x$ が残ります。だから、$ε$ が ${ans} 以下だと見つかりません。${to} は、極限ではありません。`, {
+    return num(`図の関数で、$0 < |${from(a)}| < δ$ なら、いつも $|f(x)${term(-to)}| < ε$ となる正の数 $δ$ をさがします。$ε$ がいくつ以下だと、見つからない？`, ans, `${side}$δ$ をどれだけ小さくしても、${a} のすぐ${near}の $x$ が残ります。だから、$ε$ が ${ans} 以下だと見つからず、${to} は極限ではありません。`, {
       fig: <Plane x={[0, a + 2.5]} y={[0, low + gap + 1]} h={170} grid={0} xt={[[a, n(a)]]} yt={[left, right, ...(to === mid ? [mid] : [])].map((v) => [v, n(v)])} curves={[{ f: () => left, to: a, c: 'blue' }, { f: () => right, from: a, c: 'blue' }]}
         segs={[{ a: [to === left ? a : 0, to], b: [to === right ? a : a + 2.5, to], dash: true, c: 'soft' }, { a: [a, 0], b: [a, Math.max(left, right)], dash: true, c: 'soft' }]} points={[{ at: [a, left], open: !onLeft, c: 'blue' }, { at: [a, right], open: onLeft, c: 'blue' }]}
         label={`段差のあるグラフ。高さは、$x$ が ${a} より小さい所で ${left}、${a} より大きい所で ${right}、$x = ${a}$ では ${onLeft ? left : right}。高さ ${n(to)} に、横の点線がある`} />,
