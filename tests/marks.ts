@@ -2,7 +2,12 @@
 import { SOURCES } from '../src/content/sources';
 import { parse, type Node } from '../src/lib/math';
 
-/** 式と印を取りのぞいたあとに残ってはいけない字と、行き先の無い出典 */
+/** 計算の誤差がそのまま出た長い小数 (48.00000000000001 など) と、1e-7 の形の数。前後の文も返す */
+export const messy = (s: string): string | null => { const m = /\d\.\d{10,}|\de-\d/.exec(s); return m && s.slice(Math.max(m.index - 40, 0), m.index + 40); };
+/** 描いた HTML のうち、目か耳に届く文だけ */
+export const told = (html: string): string => [...html.matchAll(/ aria-label="([^"]*)"/g)].map((m) => m[1]).join(' ') + html.replace(/<[^>]*>/g, ' ');
+
+/** 式と印を取りのぞいたあとに残ってはいけない字と、行き先の無い出典、長すぎる小数 */
 export function broken(s: string): string[] {
   const out: string[] = [];
   if ((s.match(/\$/g) ?? []).length % 2) out.push(`$ が奇数: ${s}`);
@@ -10,6 +15,8 @@ export function broken(s: string): string[] {
   for (const [, id] of rest.matchAll(/\[\^(\w+)\]/g)) if (!(id in SOURCES)) out.push(`無い出典 ${id}: ${s}`);
   const left = /\*\*|\[\[|\]\]|[{}|_^]|--|—|[!！]/.exec(rest.replace(/\[\^\w+\]/g, ''));
   if (left) out.push(`${left[0]} が残っている: ${s}`);
+  const digits = messy(s);
+  if (digits) out.push(`けたの多すぎる数: ${digits}`);
   const name = /足し算|引き算|掛け算|割り算/.exec(s);
   if (name) out.push(`${name[0]} は、「たし算・ひき算・かけ算・わり算」の形で書く: ${s}`);
   return out;

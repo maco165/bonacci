@@ -7,7 +7,7 @@ import { plain } from '../src/lib/math';
 import { startOf, type Play } from '../src/lib/play';
 import { Blocks, type Block } from '../src/lib/reading';
 import { range } from '../src/lib/svg';
-import { broken, chained, wrong } from './marks';
+import { broken, chained, messy, told, wrong } from './marks';
 
 const plays = new Map(Object.entries(import.meta.glob<{ default: Play }>('../src/plays/*.tsx', { eager: true })).map(([file, mod]) => [/([\w-]+)\.tsx$/.exec(file)![1], mod.default]));
 const words = (b: Block): string[] => (typeof b === 'string' ? [b] : 'h' in b ? [b.h] : 'list' in b ? b.list : 'steps' in b ? b.steps.flatMap(([a, c]) => (c ? [a, c] : [a])) : b.cap ? [b.cap] : []);
@@ -27,6 +27,7 @@ describe.each([...DOCS])('読み物 %s', (id, doc) => {
     expect([...[doc.lead, ...doc.body.flatMap(words)].flatMap(broken), ...[doc.lead, ...doc.body.flatMap(sums)].flatMap(wrong)]).toEqual([]);
     const html = renderToString(<Blocks body={doc.body} />);
     expect(/.{0,60}(NaN|undefined|Infinity|\[object|\$)/.exec(html)?.[0]).toBeUndefined();
+    expect(messy(told(html))).toBeNull();
     for (const [tag] of html.matchAll(/<svg class="draw"[^>]*>/g)) expect(tag).toMatch(/aria-label="[^"]{2,}"/);
   });
   it('見出しと図があり、長すぎない', () => {
@@ -56,6 +57,7 @@ describe.each([...DOCS])('読み物 %s', (id, doc) => {
           const now = { ...v, [s.key]: x };
           const [html, said] = [draw(now), play.say(now)];
           expect(/.{0,60}(NaN|undefined|Infinity|\[object)/.exec(html + said)?.[0]).toBeUndefined();
+          expect(messy(told(html))).toBeNull();
           expect([...broken(said), ...wrong(said)]).toEqual([]);
           expect(plain(said).length, said).toBeGreaterThanOrEqual(10);
           expect(plain(said).length, said).toBeLessThanOrEqual(130);

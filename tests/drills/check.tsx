@@ -10,7 +10,7 @@ import { Plane, type Curve, type P2, type PlaneProps } from '../../src/lib/chart
 import { answer, gcd, graphsOf, isGraph, judge, makeSet, rand, type Drill, type Q } from '../../src/lib/drill';
 import { plain, T } from '../../src/lib/math';
 import { num } from '../../src/lib/svg';
-import { broken, wrong } from '../marks';
+import { broken, messy, told, wrong } from '../marks';
 import { GRAPHS } from './graphs';
 
 const files = import.meta.glob<{ default: Drill }>('../../src/drills/*.tsx', { eager: true });
@@ -48,7 +48,11 @@ function check(q: Q, draw: boolean) {
   if (q.t === 'num') for (const v of q.ans) expect(plain(q.why), `${plain(q.ask)}: わけに、答えの ${v} が無い`).toContain(num(v));
   if (q.t === 'frac') expect(plain(q.why), `${plain(q.ask)}: わけに、答えの分数が無い`).toContain(`${Math.abs(q.ans[0])}/${q.ans[1]}`);
   expect(odd([q.ask, q.why, ...(q.t === 'pick' ? q.opts : []), answer(q)].map((v) => (draw ? show(v) : plain(v))).join(' '))).toBeNull();
-  if (draw && q.fig) expect(odd(renderToString(q.fig)), q.ask).toBeNull();
+  expect(messy(`${answer(q)} ${(q.fig?.props as { label?: string } | undefined)?.label ?? ''}`), q.ask).toBeNull();
+  if (draw && q.fig) {
+    const html = renderToString(q.fig);
+    expect([odd(html), messy(told(html))], q.ask).toEqual([null, null]);
+  }
   for (const g of planes([q.fig, q.t === 'look' && q.opts])) expect(outside(g), `${q.ask}: 図 (${g.x}、${g.y}) からはみ出す点`).toEqual([]);
   expect(plain(q.ask).length, q.ask).toBeLessThanOrEqual(130);
   expect(plain(q.why).length, q.why).toBeLessThanOrEqual(170);
@@ -73,8 +77,9 @@ function check(q: Q, draw: boolean) {
   } else if (q.t === 'look') {
     expect(q.opts.length).toBeGreaterThanOrEqual(2);
     if (draw) {
-      const drawn = q.opts.map((o) => renderToString(o).replace(/ aria-label="[^"]*"/g, ''));
-      expect(odd(drawn.join('')), q.ask).toBeNull();
+      const html = q.opts.map((o) => renderToString(o));
+      const drawn = html.map((s) => s.replace(/ aria-label="[^"]*"/g, ''));
+      expect([odd(drawn.join('')), messy(told(html.join('')))], q.ask).toEqual([null, null]);
       expect(new Set(drawn).size, `${q.ask}: 同じ図の選択肢`).toBe(drawn.length);
     }
   } else if (q.t === 'plot') {
