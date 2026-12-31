@@ -72,12 +72,22 @@ test('数と単位、lim とその相手の間では、行を折らない', () =
   expect(html('$lim_{n→∞} {n|n + 1} + 1$')).toMatch(/<\/sub>\u00a0<span class="fr">/);
 });
 
+test('「、」のすぐ後ろが「−」や「|」でも、行を折れる', () => {
+  // 文字の決まりでは、「、」と − の間で折れない。折れないと、続けて書いた式が、せまい画面からはみ出す
+  expect(html('$4 − 4 = 0$、$−1 − 4 = −5$')).toMatch(/、<wbr\/?><span class="m short">/);
+  expect(html('$x$、$|x| < 1$ と、−5 と「y」**−3**').match(/<wbr/g)).toHaveLength(3);
+  expect(html('$x$、$y$ と、3 と $−5$')).not.toContain('<wbr');
+});
+
 test('長い式は、記号の前後の空白でだけ折れる', () => {
   // 空白の無い続きは、1 つにまとめる。まとめないと、800 と、背の高いかっこの間で折れる
   expect(html('$800(w − {1|2})^2 + 200 = 1000$')).toMatch(/<span aria-hidden="true"><span><span>800<\/span><span class="pa pr">.+<\/span><sup><span>2<\/span><\/sup><\/span> <span>\+<\/span> <span>200<\/span> /);
   // 長いかっこは、中で折ってよい。かっこの記号だけを、行の終わりや頭に残さない
   expect(html('$(12 × 3 + 25 × 4 + 38 × 3) ÷ 10$')).toMatch(/<span class="pa long"><span><span>\(<\/span><span>12<\/span><\/span> .+ <span><span>3<\/span><span>\)<\/span><\/span><\/span> /);
   expect(html('$(x + 10)(x + 20) + (x + 30)(x + 40)$')).not.toContain('long');
+  // 数の並びは、, のあとでだけ折れる
+  const lines = (s: string) => html(s).replace(/<[^>]+>/g, '').split(' ').map((x) => x.replaceAll('\u00a0', ' '));
+  expect(lines('$(2 − b, 2 − a − b, 8 − 2a − b)$')).toEqual(['(2 − b,', '2 − a − b,', '8 − 2a − b)']);
 });
 
 test('かっこの対応と、分数の入ったかっこ', () => {
