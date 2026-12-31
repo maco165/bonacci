@@ -26,7 +26,7 @@ export default [
     const f = (x: number) => k / x ** 2;
     const [curve, area] = [`$y = ${fr(k, 'x^2')}$`, tidy(k * (1 - 1 / b))];
     return num(`図の、曲線 ${curve} と $x$ 軸の間の、$x = 1$ から $x = ${b}$ までの面積は？${Number.isInteger(area) ? '' : ' 小数で答えます。'}`, area, `$${fr(1, 'x^2')}$ を積分すると、$−${fr(1, 'x')}$ です。$[−${fr(k, 'x')}]_1^{${b}} = ${k} − ${rat(k, b)} = ${n(area)}$`, {
-      fig: <Plane x={[0, b * 1.25]} y={[0, k * 1.25]} h={180} grid={0} xt={[[1, '1'], [b, n(b)]]} yt={[[k, n(k)]]} curves={[{ f, from: 0.5, c: 'blue' }]} fill={[{ f, from: 1, to: b }]}
+      fig: <Plane x={[0, b * 1.25]} y={[0, k * 1.25]} h={180} grid={0} xt={[[1, '1'], [b, n(b)]]} yt={[[k, n(k)]]} curves={[{ f, from: 0.5, to: b * 1.2, c: 'blue' }]} fill={[{ f, from: 1, to: b }]}
         segs={[{ a: [0, k], b: [1, k], dash: true, c: 'soft' }, { a: [1, 0], b: [1, k], c: 'blue' }, { a: [b, 0], b: [b, f(b)], c: 'blue' }]} label={`曲線 ${curve} のグラフ。$x = 1$ で高さ ${k}、右へ行くほど 0 に近づく。$x$ が 1 から ${b} まで、$x$ 軸との間に色が付いている`} />,
     });
   },
@@ -73,8 +73,9 @@ export default [
     const [end, area] = [p * p, 2 * k * p];
     const f = (x: number) => k / Math.sqrt(x);
     const curve = `$y = ${fr(k, '√x')}$`;
-    return num(`曲線 ${curve} は、$x$ が 0 に近づくと、限りなく高くなります。図の、$x = 0$ から $x = ${end}$ までの面積は？ $a$ から ${end} まで積分して、$a$ を 0 に近づけます。`, area, `$${fr(k, '√x')}$ の積分は $${2 * k}√x$ なので、$a$ から ${end} までは $${area} − ${2 * k}√a$ です。$a$ を 0 に近づけると、${area} に近づきます。高い所ほど、幅が急に細くなるので、面積は有限です。`, {
-      fig: <Plane x={[0, end * 1.25]} y={[0, (k / p) * 4]} h={180} grid={0} xt={[[end, n(end)]]} yt={[]} curves={[{ f, from: end / 400, c: 'blue' }]} fill={[{ f, from: 0, to: end }]} segs={[{ a: [end, 0], b: [end, f(end)], c: 'blue' }]} label={`曲線 ${curve} のグラフ。$x$ が 0 に近づくと、限りなく高くなる。$x$ が 0 から ${end} まで、$x$ 軸との間に色が付いている`} />,
+    const top = f(end / 15); // 図に描く高さ。その上に、縦の軸の字を置く
+    return num(`曲線 ${curve} は、$x$ が 0 に近づくと、限りなく高くなります。図の、$x = 0$ から $x = ${end}$ までの面積は？ $a$ から ${end} まで積分して、$a$ を 0 に近づけます。`, area, `$${fr(k, '√x')}$ の積分は $${2 * k}√x$ なので、$a$ から ${end} までは $${area} − ${2 * k}√a$ です。$a$ を 0 に近づけると、${area} に近づきます。高さ $y$ の所の幅は $${fr(k * k, 'y^2')}$ と、高さの 2 乗に反比例して細くなるので、面積は有限です。`, {
+      fig: <Plane x={[0, end * 1.25]} y={[0, top * 1.06]} h={180} grid={0} xt={[[end, n(end)]]} yt={[]} curves={[{ f, from: end / 15, c: 'blue' }]} fill={[{ f: (x) => Math.min(f(x), top), from: 0, to: end }]} segs={[{ a: [end, 0], b: [end, f(end)], c: 'blue' }]} label={`曲線 ${curve} のグラフ。$x$ が 0 に近づくと、限りなく高くなる。$x$ が 0 から ${end} まで、$x$ 軸との間に色が付いている`} />,
     });
   },
 ] satisfies Drill;
