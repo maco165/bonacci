@@ -1,5 +1,5 @@
 // 式と、文の中の印。文はどこでも、ただの文字列で書く
-//   $…$      式。{a|b} 分数、^ 右上、_ 右下、√ 根号、~a ベクトル、¯x 上の線、[1 0; 0 1] 行列、¦a¦ 分数の中の絶対値
+//   $…$      式。{a|b} 分数、^ 右上、_ 右下、√ 根号、~a ベクトル、¯x 上の線、[1 0; 0 1] 行列 (1 行なら [1 0;])、¦a¦ 分数の中の絶対値
 //            ^ _ √ ~ ¯ の相手は、続く数字か 1 文字。長いときは { } で囲む。1{1|4} は帯分数
 //   **…**    強める
 //   [[単元]] / [[単元|文字]]  その単元の練習へのリンク。[[r:読み物|文字]] は読み物へ
@@ -83,7 +83,7 @@ export function parse(s: string): Node[] {
     } else if (c === '(' || (c === '[' && s.slice(i, closing(s, i)).includes(';'))) {
       const end = closing(s, i);
       const inner = s.slice(i + 1, end);
-      if (c === '[') out.push({ t: 'matrix', rows: inner.split(';').map((row) => split(row.trim().replace(/ +/g, ' '), ' ').map(parse)) });
+      if (c === '[') out.push({ t: 'matrix', rows: inner.split(';').map((row) => row.trim().replace(/ +/g, ' ')).filter(Boolean).map((row) => split(row, ' ').map(parse)) });
       else out.push({ t: 'paren', a: parse(inner), open: c, close: ')' });
       i = end + 1;
     } else if (/[A-Za-z]/.test(c)) {
@@ -188,7 +188,7 @@ const say = (nodes: Node[]): string =>
           const down = !n.down || fn === 'log' ? '' : ` ${say(n.down)}${fn === 'lim' ? ' のとき' : ''}`;
           return `${down}${n.up ? ` の ${say(n.up)} 乗` : ''} `;
         }
-        case 'matrix': return `行列 ${n.rows.map((row) => row.map(say).join(' ')).join('、')}`;
+        case 'matrix': return `行列 ${n.rows.map((row) => row.map(say).join('、')).join('、次の行 ')}`;
       }
     })
     .join('')
@@ -216,7 +216,8 @@ const flat = (nodes: Node[], over = false): string => {
         case 'bar': { const s = go(n.a); return !over ? s : s.length > 1 ? `\\overline{${s}}` : `${s}\u0304`; }
         case 'paren': return n.open + go(n.a) + n.close;
         case 'script': return (n.down ? tiny(go(n.down), DOWN, '_') : '') + (n.up ? tiny(go(n.up), UP, '^') : '');
-        case 'matrix': return `(${n.rows.map((row) => row.map(go).join(' ')).join('; ')})`;
+        // 横に並ぶ成分は空白で分けるので、2 − λ のような成分は ( ) で囲む
+        case 'matrix': return `(${n.rows.map((row) => row.map((cell) => (row.length > 1 && wraps(cell) ? `(${go(cell)})` : go(cell))).join(' ')).join('; ')})`;
       }
     })
     .join('');
