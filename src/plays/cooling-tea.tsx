@@ -5,7 +5,7 @@ import { range } from '../lib/svg';
 
 /** 温度の変わる速さは、部屋との差の K 倍。室温は ROOM 度 */
 const [K, ROOM] = [0.1, 20];
-const [LONG, TALL, H] = [40, 90, 220];
+const [LONG, TALL, H] = [40, 90, 212];
 /** 図の上での、1 分の長さと 1 度の長さ。短い線の長さをそろえるのに使う */
 const [WIDE, HIGH] = [276 / LONG, H / TALL];
 /** お茶が b 度のとき、1 分に何度変わるか */

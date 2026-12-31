@@ -3,10 +3,10 @@ import { play } from '../lib/play';
 import { C, r1, range, Svg, TURNS, Tx } from '../lib/svg';
 
 /** 上はグラフ、下は面積のものさし (面積 1 が 98) */
-const [LEFT, UNIT, FLOOR, TALL] = [26, 18.5, 128, 110];
+const [LEFT, UNIT, FLOOR, TALL] = [26, 18.5, 114, 98];
 const X = (v: number) => r1(LEFT + v * UNIT);
 const Y = (v: number) => r1(FLOOR - v * TALL);
-const [ONE, BAR] = [98, 206];
+const [ONE, BAR] = [98, 188];
 const KINDS = [
   { name: '$y = {1|x^2}$', f: (x: number) => 1 / x ** 2, area: (b: number) => 1 - 1 / b },
   { name: '$y = {1|x}$', f: (x: number) => 1 / x, area: (b: number) => Math.log(b) },
@@ -24,7 +24,7 @@ export default play({
     const { name, f, area } = KINDS[kind];
     const parts = CUTS.slice(0, -1).map((from, i) => ({ from, to: Math.min(CUTS[i + 1], b), c: C[TURNS[i]] })).filter((p) => p.to > p.from);
     return (
-      <Svg h={232} label={`曲線 ${name} と x 軸の間を、1 から ${b} まで塗った図。幅が 2 倍ずつになる所で、色を変えてある。下のものさしに、塗った面積を順に並べると、合計は ${about(b, kind)}${round(area(b), kind ? 100 : 10000)}`}>
+      <Svg h={212} label={`曲線 ${name} と x 軸の間を、1 から ${b} まで塗った図。幅が 2 倍ずつになる所で、色を変えてある。下のものさしに、塗った面積を順に並べると、合計は ${about(b, kind)}${round(area(b), kind ? 100 : 10000)}`}>
         {parts.map(({ from, to, c }) => <path key={from} d={`M${X(from)} ${FLOOR}L${range(0, 24).map((k) => from + ((to - from) * k) / 24).map((x) => `${X(x)} ${Y(f(x))}`).join('L')}L${X(to)} ${FLOOR}z`} fill={c} opacity="0.55" />)}
         <path d={`M${range(0, 120).map((k) => 1 + (15.6 * k) / 120).map((x) => `${X(x)} ${Y(f(x))}`).join('L')}`} fill="none" stroke={C.ink} stroke-width="2" />
         <path d={`M${LEFT} 8V${FLOOR}H336M${LEFT - 4} ${Y(1)}h8${CUTS.map((v) => `M${X(v)} ${FLOOR - 3}v6`).join('')}`} fill="none" stroke={C.ink} stroke-width="1.5" />

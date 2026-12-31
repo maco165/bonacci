@@ -24,7 +24,7 @@ export default play({
     const [dx, dy] = t < 2 ? [-0.2, -0.4] : [0.65, 0.15];
     const side: P2 = [(t + P[0]) / 2 + dx, (t + P[1]) / 2 + dy];
     return (
-      <Plane x={[-0.8, 5.6]} y={[-0.5, 3.7]} num={1}
+      <Plane x={[-0.9, 5.9]} y={[-0.5, 3.7]} num={1}
         curves={[
           { f: (x) => x, c: 'blue' },
           deg > 89 ? { p: (s) => (s < 1 ? near(0.3 * Math.hypot(1, s), base - Math.atan(s) / rad) : near(0.3 * Math.hypot(1, 2 - s), base - 90 + Math.atan(2 - s) / rad)), t: [0, 2], c: 'ink' }

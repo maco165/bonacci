@@ -12,7 +12,7 @@ export default play({
     const [y, z] = [deep(x), x * deep(x)];
     const [from, to] = [Math.min(x, ALL - x), Math.max(x, ALL - x)];
     return (
-      <Plane x={[0, 22]} y={[0, 11]} h={210} num={5} grid={5} names={['横', 'たて']} region={(u, v) => u * v > z}
+      <Plane x={[0, 22]} y={[0, 11]} h={180} num={5} grid={5} names={['横', 'たて']} region={(u, v) => u * v > z}
         curves={[{ f: (u) => z / u, from: z / 11, c: 'blue' }, { f: deep, to: ALL, c: 'ink' }, ...(from < to ? [{ f: deep, from, to, c: 'red' as const }] : [])]} points={[{ at: [x, y], name: 'P', d: [-8, 8] }]}
         label={`条件の直線 x + 2y = 20 と、その上の点 P(${num(x)}, ${num(y)})。青い線は、面積が ${num(z)} の等高線。${from < to ? `直線は、横が ${num(from)} から ${num(to)} までのあいだ、面積が ${num(z)} より広い所を通る` : '直線は、点 P で等高線に触れるだけで、面積がもっと広い所を通らない'}`} />
     );

@@ -10,7 +10,7 @@ const about = (v: number, places: number) => { const k = 10 ** places; const w =
 /** 右向きから左まわりに測った、矢印の向き */
 const angle = ([x, y]: P2) => about(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360, 0);
 /** 図の範囲。右と左へ、上と下へ */
-const [WIDE, TALL] = [3.6, 2.4];
+const [WIDE, TALL] = [3.6, 2.25];
 
 export default play({
   sliders: [{ key: 'deg', name: '青い矢印の向き', min: 0, max: 180, step: 15, start: 15, unit: '°' }],

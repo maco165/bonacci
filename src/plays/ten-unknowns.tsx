@@ -6,12 +6,12 @@ import { play } from '../lib/play';
 const left = (k: number) => [3 - k, 4 - 2 * k, 11 - 5 * k];
 
 export default play({
-  sliders: [{ key: 'k', name: '2 行目から、1 行目の何倍を引くか', min: 0, max: 3, step: 0.5, start: 1, unit: '倍' }],
+  sliders: [{ key: 'k', name: '1 行目の何倍を引く', min: 0, max: 3, step: 0.5, start: 1, unit: '倍' }],
   draw: ({ k }) => {
     const [a, b, c] = left(k);
     const s = Math.hypot(a, b);
     return (
-      <Plane x={[-2.4, 5.4]} y={[-0.8, 4.4]} num={1}
+      <Plane x={[-2.4, 5.4]} y={[-0.7, 4.1]} num={1}
         curves={[
           { f: (x) => (11 - 3 * x) / 4, c: 'soft', dash: true },
           { f: (x) => (5 - x) / 2, c: 'blue' },

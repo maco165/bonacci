@@ -77,7 +77,7 @@ export default play({
     const c = mix(s, t);
     const at = `(${c.map(n).join(', ')})`;
     return (
-      <Space c={c} side={!!side} route={[s, t]} notes={[`$~c = ${sum(s, t)}$`, `$= ${at}$`]} at={side ? [156, 148] : [180, 126]} k={side ? 40 : 58}
+      <Space c={c} side={!!side} route={[s, t]} notes={[`$~c = ${sum(s, t)}$`, `$= ${at}$`]} h={214} at={side ? [156, 130] : [180, 112]} k={side ? 35 : 51}
         label={`空間の原点から、青い矢印 $~a = (1, 0, 1)$ と、緑の矢印 $~b = (0, 1, 1)$ が伸びる。${side ? '2 本が作る平面を真横から見ると、1 本の線になる' : '2 本が作る平面が、ます目で描いてある'}。赤い矢印 $~c = ${sum(s, t)}$ の先は $${at}$ で、同じ平面の上にある`} />
     );
   },

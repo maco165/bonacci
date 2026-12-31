@@ -31,7 +31,7 @@ export default play({
       return [{ a: [u, v] as P2, b: [to, v] as P2, c: 'red' as const, arrow: Math.abs(to - u) > 0.7 }, ...(to === x ? [{ a: [x, v] as P2, b: [x, y] as P2, c: 'red' as const, dash: true }] : [])];
     });
     return (
-      <Plane x={[-EDGE, EDGE]} y={[0, TOP]} h={230} grid={[1, 10]} xt={[[-5, '−5'], [5, '5']]} yt={[[20, '20'], [40, '40'], [60, '60']]} names={['$x$', '高さ $x^2$']} curves={[{ f: (x) => x * x, c: 'blue' }]}
+      <Plane x={[-EDGE, EDGE]} y={[0, TOP]} h={212} grid={[1, 10]} xt={[[-5, '−5'], [5, '5']]} yt={[[20, '20'], [40, '40'], [60, '60']]} names={['$x$', '高さ $x^2$']} curves={[{ f: (x) => x * x, c: 'blue' }]}
         segs={legs}
         points={seen.map((at, i) => ({ at, c: i === seen.length - 1 && i === k ? 'red' : 'ink', name: i ? '' : '始め', d: [9, 8] }))}
         label={`高さが x の 2 乗のグラフ。割合 ${num(rate)} で進み、通った x は順に、およそ ${path.map(([x]) => num(Math.round(x * 100) / 100)).join(', ')}`} />
