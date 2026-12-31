@@ -16,6 +16,10 @@ const promised = (ask: string) => {
 const whole = (v: number, gap: number, what: string) => { must(Math.abs(v - Math.round(v)) < gap, `${v} は、整数からずれている: ${what}`); return Math.round(v); };
 /** 図の曲線の高さを、左の端から右の端まで並べる */
 const heights = (f: Asked['fig']) => along(f.curves[0].f, f.curves[0].from ?? f.x[0], f.curves[0].to ?? f.x[1]);
+const known = new Map<string, unknown>();
+const once = <T>(key: string, make: () => T) => { if (!known.has(key)) known.set(key, make()); return known.get(key) as T; };
+/** 図の曲線の高さと、その動きを言葉にしたもの。同じ問いの、同じ曲線なら、1 度だけ計算する */
+const read = (ask: string, f: Asked['fig']) => once(`${ask} ${f.label} ${f.curves[0].f(2.3)} ${f.curves[0].f(7.1)}`, () => { const drawn = heights(f); return { drawn, shape: form(drawn) }; });
 
 export default [
   // 2 年後の額を 1 年戻し、1 年後の額と合わせて、もう 1 年戻す
@@ -51,10 +55,11 @@ export default [
     must(what === 'いまの値段' || what.startsWith(`${years} 年間`), `足し合わせる年数が、満期とちがう: ${ask}`);
     const rates = along((r) => r, 0, 10);
     const real = rates.map((r) => (what === 'いまの値段' ? worth(flows, r) : flows.reduce((s, v) => s + v, 0)));
-    figs.forEach((f) => must(form(heights(f)) === f.label, `図と説明がちがう: ${f.label}`));
-    const at = only(figs.map((f) => f.label === form(real)));
+    figs.forEach((f) => must(read(ask, f).shape === f.label, `図と説明がちがう: ${f.label}`));
+    const shape = form(real);
+    const at = only(figs.map((f) => f.label === shape));
     // 選んだ図の曲線は、本当の値を、同じ割合で縮めたもの
-    const drawn = heights(figs[at]);
+    const { drawn } = read(ask, figs[at]);
     must(drawn.every((v, i) => near(v / drawn[0], real[i] / real[0])), `図の曲線が、本当の値の形とちがう: ${ask} ${drawn.map((v) => v.toFixed(2))} / ${real.map((v) => v.toFixed(2))}`);
     return at;
   },
