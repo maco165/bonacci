@@ -17,7 +17,7 @@ export default play({
   draw: ({ i }) => {
     const p = price(i);
     return (
-      <Svg h={232} label={`1 年後と 2 年後に 3 万円、3 年後に 103 万円を受け取る債券を、年 ${num(i)}% で割り引く図。約束の額の枠は動かず、中の青い棒が、いまの額。1 年後から順に ${now(i).map(two).join('、')} 万円。右の目もりが、合計の値段で、約 ${num(p)} 万円。年 3% のときは 100 万円`}>
+      <Svg h={232} label={`1 年後と 2 年後に 3 万円、3 年後に 103 万円を受け取る債券を、年 ${num(i)}% で割り引く図。約束の額の枠は動かず、中の青い棒が、いまの額。1 年後から順に${i ? '約' : ''} ${now(i).map(two).join('、')} 万円。右の目もりが、合計の値段で、約 ${num(p)} 万円。年 3% のときは 100 万円`}>
         <Tx x={14} y={14} s="受け取りごとの額 (万円)" at="start" size={13} />
         <rect x="16" y="46" width="13" height="13" fill="none" stroke={C.ink} stroke-width="1.5" stroke-dasharray="4 3" /><Tx x={36} y={57.5} s="約束の額" at="start" size={14} />
         <rect x="16" y="70" width="13" height="13" fill={C.blue} /><Tx x={36} y={81.5} s="いまの額" at="start" size={14} c="blue" bold />
