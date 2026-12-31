@@ -16,4 +16,5 @@ export const GRAPHS: Record<string, number> = {
   poisson: 2, 'chi-square': 2, mle: 2, bootstrap: 2, 'multiple-regression': 2, causality: 1,
   'interest-rates': 1, 'present-value': 1, 'savings-plan': 2, loan: 2, returns: 1, 'log-returns': 1, volatility: 1, drawdown: 3, diversification: 3, edge: 1, kelly: 2,
   'random-walk': 2, 'var-tail': 2, sharpe: 2, beta: 3, frontier: 3, ruin: 2, 'sample-size': 2, overfitting: 3, 'permutation-test': 1,
+  inflation: 2, fees: 2, 'npv-irr': 2, bond: 2, duration: 2, perpetuity: 1, 'forward-parity': 1, 'option-payoff': 2, 'binomial-model': 1, 'black-scholes': 2, delta: 2,
 };

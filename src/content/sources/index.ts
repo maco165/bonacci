@@ -23,8 +23,11 @@ import up from './up';
 import ut from './ut';
 import fr from './fr';
 import fm from './fm';
+import pb from './pb';
+import pm from './pm';
+import po from './po';
 
-export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c, zero, uc, ub, uw, ua, uv, fa, fb, up, ut, fr, fm };
-export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c, ...zero, ...uc, ...ub, ...uw, ...ua, ...uv, ...fa, ...fb, ...up, ...ut, ...fr, ...fm };
+export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c, zero, uc, ub, uw, ua, uv, fa, fb, up, ut, fr, fm, pb, pm, po };
+export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c, ...zero, ...uc, ...ub, ...uw, ...ua, ...uv, ...fa, ...fb, ...up, ...ut, ...fr, ...fm, ...pb, ...pm, ...po };
 export type Source = { title: string; by: string; url: string };
 export type SourceId = keyof typeof SOURCES;
