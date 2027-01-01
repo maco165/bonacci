@@ -26,7 +26,7 @@ export default play({
         seg([Q[0], 0], Q, { c: 'blue', w: 4 }), seg(mid, top, { c: 'red', w: 4 }),
         seg([BAR, 0], [BAR, Q[1]], { c: 'blue', w: 9 }), seg([BAR, Q[1]], [BAR, top[1]], { c: 'red', w: 9 }),
         txt([BAR + 0.14, Q[1] / 2], two(sin(a) * cos(b)), { c: 'blue', bold: true }), txt([BAR + 0.14, (Q[1] + top[1]) / 2], two(cos(a) * sin(b)), { c: 'red', bold: true }),
-        ang([1, 0], O, Q, { name: '$α$', c: 'ink' }), ang(Q, O, top, { name: '$β$', n: 2, c: 'ink' }), ang(mid, top, Q, { name: '$α$', c: 'ink', r: 18 }), right(O, Q, top),
+        ang([1, 0], O, Q, { name: '$α$', c: 'ink' }), ang(Q, O, top, { name: '$β$', n: 2, c: 'ink', ...(b < 20 ? { r: 56 } : {}) }), ang(mid, top, Q, { name: '$α$', c: 'ink', r: b < 20 ? 10 : 18 }), right(O, Q, top),
         pt(O, '$O$', { d: [-9, -6] }), pt(Q, '$Q$', { d: [11, 9] }), pt(top, '$P$', { d: [0, 13] }),
       ]} />
     );

@@ -35,7 +35,9 @@ const PARTS = PLACES.map((degs) => {
     p.forEach((q, i) => { const w = p[(i + 1) % p.length]; const c = q[0] * w[1] - w[0] * q[1]; s += c; x += (q[0] + w[0]) * c; y += (q[1] + w[1]) * c; });
     return [x / (3 * s), y / (3 * s)] as P2;
   };
-  return all.map((p) => ({ p, at: middle(p) })).sort((a, b) => Math.round((b.at[1] - a.at[1]) * 4) || a.at[0] - b.at[0]);
+  // 弧と 1 本の線に挟まれた細い部分では、数が線に触れないように、少し外へ寄せる
+  const lean = (p: P2[]) => (p.every((q) => Math.hypot(...q) > 0.9999) ? 1.012 : 1);
+  return all.map((p) => ({ p, at: middle(p).map((v) => v * lean(p)) as P2 })).sort((a, b) => Math.round((b.at[1] - a.at[1]) * 4) || a.at[0] - b.at[0]);
 });
 
 export default play({

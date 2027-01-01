@@ -1,5 +1,5 @@
 // グラフの部品。値は全部、渡したデータから描く。目もりの字は、読む値と同じ線の上に置く
-import { C, num, r1, range, Svg, tidy, TURNS, Tx, type Color } from './svg';
+import { C, num, r1, range, Svg, tidy, TURNS, Tx, type Color, wide } from './svg';
 import { plain } from './math';
 
 /** 縦の目もり。step ごとに字を付け、minor ごとに細い線を引く */
@@ -160,7 +160,8 @@ export function Pie({ parts, hide }: { parts: [string, number][]; hide?: boolean
         const [a, b] = [from, (from += p)];
         const mid = (a + b) / 2;
         const inside = p >= 9;
-        const [tx, ty] = at(mid, inside ? r * 0.62 : r + 30);
+        // 細い扇形では、字が境目に掛からないように、幅の広い外側へ寄せる
+        const [tx, ty] = at(mid, inside ? r * (p < 20 ? 0.74 : 0.62) : r + 30);
         const side = inside ? 'middle' : mid > 50 ? 'end' : 'start';
         return (
           <g key={name}>
@@ -228,6 +229,8 @@ export function Hist({ from, width, counts, xunit = '', hi, poly, h = 160, ...ax
 type Rule = { from: number; to: number; step: number; label?: number; unit?: string };
 const xRule = ({ from, to, step, label = step, unit }: Rule, y: number, [l, r] = [18, unit ? 300 : 322]) => {
   const x = (v: number) => r1(l + ((v - from) / (to - from)) * (r - l));
+  // −12 と −10 のように長い数が詰まって並ぶときは、字を小さくする
+  const size = Math.max(...[from, to].map((v) => wide(num(v), 15))) + 4 > x(from + label) - l ? 11.5 : 13;
   return {
     x,
     svg: (
@@ -235,7 +238,7 @@ const xRule = ({ from, to, step, label = step, unit }: Rule, y: number, [l, r] =
         <path d={`M${l - 10} ${y}H${r + 10}`} stroke={C.ink} stroke-width="1.500" />
         {range(from, to, step).map((v) => {
           const main = Math.abs((v - from) / label - Math.round((v - from) / label)) < 1e-6;
-          return <g key={v}><path d={`M${x(v)} ${y - (main ? 6 : 4)}v${main ? 12 : 8}`} stroke={C.ink} stroke-width={main ? 1.500 : 0.900} />{main && <Tx x={x(v)} y={y + 21} s={num(v)} size={13} />}</g>;
+          return <g key={v}><path d={`M${x(v)} ${y - (main ? 6 : 4)}v${main ? 12 : 8}`} stroke={C.ink} stroke-width={main ? 1.500 : 0.900} />{main && <Tx x={x(v)} y={y + 21} s={num(v)} size={size} />}</g>;
         })}
         {unit && <Tx x={338} y={y + 21} s={`(${unit})`} at="end" size={11} c="soft" halo />}
       </>
@@ -488,8 +491,18 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
   const crossed = (side: 1 | -1, below: 1 | -1) => lines.some((pts) => pts.some(([a, b]) => { const [dx, dy] = [(X(a) - X(0)) * side, (Y(b) - Y(0)) * below]; return dx > 3 && dx < size + 5 && dy > 2 && dy < size + 4; }));
   const right = crossed(-1, 1) && !crossed(1, 1);
   const up = crossed(-1, 1) && crossed(1, 1) && !crossed(-1, -1) && ys.every(([v]) => v < 0 || Y(0) - Y(v) > size + 8);
+  const tight = (v: number, s: string) => Math.abs(X(v) - X(0)) < (plain(s).length * size * 0.62) / 2 + size * 1.500;
   // x 軸の −1 が、左下の O とくっついて −10 に見えるときは、−1 の字を書かない
-  const stuck = (v: number, s: string) => v < 0 && x[0] <= 0 && y[0] <= 0 && !right && !up && X(0) - X(v) < (plain(s).length * size * 0.62) / 2 + size * 1.500;
+  const stuck = (v: number, s: string) => v < 0 && x[0] <= 0 && y[0] <= 0 && !right && !up && tight(v, s);
+  // 右下の O が 1 とくっついて O1 に見えるときは、O を右上に置く
+  const over = right && !crossed(1, -1) && xs.some(([v, s]) => v > 0 && tight(v, s));
+  const sticks = segs.map((s) => {
+    const [a, b] = [[X(s.a[0]), Y(s.a[1])], [X(s.b[0]), Y(s.b[1])]];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const [ux, uy] = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    const head = s.arrow ? `M${r1(b[0] - ux * 10 - uy * 5)} ${r1(b[1] - uy * 10 + ux * 5)}L${b}L${r1(b[0] - ux * 10 + uy * 5)} ${r1(b[1] - uy * 10 - ux * 5)}` : '';
+    return { s, a, b, ux, uy, head };
+  });
   return (
     <Svg w={W} h={H} label={g.label}>
       {gx > 0 && range(Math.ceil(x[0] / gx) * gx, x[1], gx).map((v) => <path key={v} d={`M${X(v)} ${Y(y[0])}V${Y(y[1])}`} stroke={C.line} stroke-width="0.900" />)}
@@ -538,19 +551,14 @@ export function Plane({ small, ...g }: PlaneProps & { small?: boolean }) {
           </g>
         );
       })}
-      {/* 軸の字は、曲線が横切っても読めるように、曲線より上に描く */}
+      {sticks.map(({ s, a, b, head }, i) => <path key={i} d={`M${a}L${b}${head}`} fill="none" stroke={C[s.c ?? 'ink']} stroke-width={s.arrow ? 2.600 : 1.800} stroke-dasharray={s.dash ? '4 4' : undefined} stroke-linejoin="round" />)}
+      {/* 軸の字は、曲線や矢印が横切っても読めるように、線より上に描く */}
       {xs.map(([v, s]) => !stuck(v, s) && <Tx key={v} x={X(v)} y={Y(oy) + size + 3} s={s} size={size} halo />)}
       {ys.map(([v, s]) => <Tx key={v} x={X(ox) - 6} y={Y(v) + 4.500} s={s} at="end" size={size} halo />)}
-      {x[0] <= 0 && y[0] <= 0 && <Tx x={X(0) + (right ? 5 : -5)} y={Y(0) + (up ? -5 : size + 1)} s={g.zero ? '0' : '$O$'} at={right ? 'start' : 'end'} size={size} halo />}
+      {x[0] <= 0 && y[0] <= 0 && <Tx x={X(0) + (right ? 5 : -5)} y={Y(0) + (up || over ? -5 : size + 1)} s={g.zero ? '0' : '$O$'} at={right ? 'start' : 'end'} size={size} halo />}
       <Tx x={X(x[1]) + 6} y={Y(oy) - 8} s={names[0]} at="end" size={size + 1} halo /><Tx x={X(ox) + 7} y={Y(y[1]) + 1} s={names[1]} at="start" size={size + 1} halo />
       {levels?.name && levels.at.map((z) => { const [a, b] = levels.name!(z); return <Tx key={z} x={X(a)} y={Y(b) + 4.500} s={num(z)} size={12.500} halo />; })}
-      {segs.map((s, i) => {
-        const [a, b] = [[X(s.a[0]), Y(s.a[1])], [X(s.b[0]), Y(s.b[1])]];
-        const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-        const [ux, uy] = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
-        const head = s.arrow ? `M${r1(b[0] - ux * 10 - uy * 5)} ${r1(b[1] - uy * 10 + ux * 5)}L${b}L${r1(b[0] - ux * 10 + uy * 5)} ${r1(b[1] - uy * 10 - ux * 5)}` : '';
-        return <g key={i}><path d={`M${a}L${b}${head}`} fill="none" stroke={C[s.c ?? 'ink']} stroke-width={s.arrow ? 2.600 : 1.800} stroke-dasharray={s.dash ? '4 4' : undefined} stroke-linejoin="round" />{s.name && <Tx x={r1((a[0] + b[0]) / 2 + uy * 13)} y={r1((a[1] + b[1]) / 2 - ux * 13 + 5)} s={s.name} size={14} halo />}</g>;
-      })}
+      {sticks.map(({ s, a, b, ux, uy }, i) => s.name && <Tx key={i} x={r1((a[0] + b[0]) / 2 + uy * 13)} y={r1((a[1] + b[1]) / 2 - ux * 13 + 5)} s={s.name} size={14} halo />)}
       {points.map(({ at, name, open, c = 'red', d = [8, -8] }, i) => <g key={i}><circle cx={X(at[0])} cy={Y(at[1])} r={small ? 5 : 4.500} fill={open ? C.face : C[c]} stroke={C[c]} stroke-width="2" />{name && <Tx x={X(at[0]) + d[0]} y={Y(at[1]) + d[1] + (d[1] > 0 ? 9 : 0)} s={name} at={d[0] > 2 ? 'start' : d[0] < -2 ? 'end' : 'middle'} size={14} halo />}</g>)}
     </Svg>
   );

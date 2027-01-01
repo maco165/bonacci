@@ -76,11 +76,12 @@ export default play({
         ...[P, Q].map((p) => { const [o, r, from, to] = swing(p, R, 11); return arc(o, r, from, to, { c: 'soft', w: 1.3 }); }),
         seg(O, polar(O, 5.6, 0), { c: 'soft', dash: true, w: 1.3 }), poly([O, P, R], { c: 'red', dash: true, w: 1.3 }),
         seg(O, polar(O, 5.6, deg), { w: 2.4 }), seg(O, [now[0] * 1.4, now[1] * 1.4], { w: 2.4 }),
-        pt(polar(O, 5.6, deg), 'Y', { none: true, d: beside(Q, -12) }), pt([now[0] * 1.4, now[1] * 1.4], fold === 100 ? undefined : 'X', { none: true, d: beside(now, 12, 8) }),
+        pt(polar(O, 5.6, deg), 'Y', { none: true, d: beside(Q, -12) }),
         poly([O, Q, R], { c: 'blue', fill: 'blue' }),
         poly([O, now, R], { c: 'red', fill: 'red' }),
         seg(O, Q, { c: 'blue', ticks: 1 }), seg(Q, R, { c: 'blue', ticks: 2 }), seg(O, now, { c: 'red', ticks: fold === 50 ? 0 : 1 }), seg(now, R, { c: 'red', ticks: fold === 50 ? 0 : 2 }),
         seg(O, polar(R, 0.7, deg / 2), { w: 2.8 }),
+        pt([now[0] * 1.4, now[1] * 1.4], fold === 100 ? undefined : 'X', { none: true, d: beside(now, 12, 8) }),
         pt(O, 'O', { d: [-10, -9] }), pt(R, 'R', { d: [13, 3] }), pt(Q, 'Q', { c: 'blue', d: beside(Q, -14) }), pt(now, fold === 100 ? undefined : 'P', { c: 'red', d: beside(now, 15) }),
       ]} />
     );

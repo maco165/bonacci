@@ -136,15 +136,16 @@ function draw(nodes: Node[], list = false): ComponentChildren[] {
       case 'var': return <i key={i}>{n.s}</i>;
       case 'fn': return <span key={i} class="fn">{n.s}</span>;
       case 'group': return <span key={i}>{draw(n.a)}</span>;
-      case 'frac': return <span key={i} class="fr"><span>{draw(n.a)}</span><span>{draw(n.b)}</span></span>;
+      // 漢字・かっこ・∂・√ は、数字より背が高い。分母に来ると線に触れるので、すき間を足す (肩の数は、site.css で低く置く)
+      case 'frac': return <span key={i} class={/[(|∂√ぁ-鿿]/.test(flat(n.b)) ? 'fr high' : 'fr'}><span>{draw(n.a)}</span><span>{draw(n.b)}</span></span>;
       case 'root':
         return (
           <span key={i} class={tall(n.a) ? 'rt tall' : 'rt'}>
             <svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M.5 12.500L3 11l3 8L10 .8" /></svg><span>{draw(n.a)}</span>
           </span>
         );
-      case 'vec': return <span key={i} class="vec">{draw(n.a)}</span>;
-      case 'bar': return <span key={i} class="ov">{draw(n.a)}</span>;
+      case 'vec': return <span key={i} class={lofty(n.a) ? 'vec high' : 'vec'}>{draw(n.a)}</span>;
+      case 'bar': return <span key={i} class={lofty(n.a) ? 'ov high' : 'ov'}>{draw(n.a)}</span>;
       case 'paren': {
         const big = tall(n.a) ? 'big' : undefined;
         const long = flat(n.a).length > 20; // 長いかっこの中は、記号の前後で折ってよい。折らないと、せまい画面からはみ出す
@@ -225,6 +226,9 @@ const flat = (nodes: Node[], over = false): string => {
     })
     .join('');
 };
+
+/** b や AB のように、背の高い字があるか。上に付ける矢印や線を、字の頭に触れない高さに置く */
+export const lofty = (nodes: Node[]) => /[A-Zbdfhklt]/.test(flat(nodes));
 
 const simple = (nodes: Node[]): boolean => nodes.every((n) => n.t === 'text' || n.t === 'var' || (n.t === 'fn' && n.s !== 'mod') || (n.t === 'paren' && simple(n.a)) || (n.t === 'group' && simple(n.a)));
 

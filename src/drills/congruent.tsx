@@ -82,7 +82,7 @@ export default [
     const names = r.pick([['E', 'F', 'G', 'H'], ['F', 'G', 'H', 'E'], ['H', 'G', 'F', 'E'], ['G', 'F', 'E', 'H']]);
     const k = r.int(0, 3);
     const [g1, g2] = [center(one), center(two)];
-    const mark = (ps: P2[], i: number, name: string) => ang(ps[(i + 3) % 4], ps[i], ps[(i + 1) % 4], { name, r: 14 });
+    const mark = (ps: P2[], i: number, name: string) => ang(ps[(i + 3) % 4], ps[i], ps[(i + 1) % 4], { name, r: 10 });
     return num(`2 つの四角形は合同です。角 ${names[k]} の大きさは何度？`, angles[k], `裏返して重ねると、角 ${names[k]} は角 ${'ABCD'[k]} と重なります。対応する角の大きさは等しいので、${angles[k]} 度です。`, {
       unit: '度',
       fig: <Geo box={[-0.6, -1, right(two) + 0.6, Math.max(top(one), top(two)) + 1]} max={230} label={`合同な四角形が 2 つ。四角形 ABCD は、角 A が ${a} 度、角 B が ${b} 度、角 C が ${c} 度、角 D が ${d} 度。もう 1 つの四角形は、それを裏返した形で、A と ${names[0]}、B と ${names[1]}、C と ${names[2]}、D と ${names[3]} が対応する`} items={[

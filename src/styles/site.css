@@ -324,6 +324,8 @@ footer p{max-width:52em}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;line-height:1.2;margin-inline:.12em}
 .fr>span{padding:0 .22em}
 .fr>span+span{border-top:.085em solid}
+.fr>span+span sup{top:-.34em} /* 分母の肩の数は、線に触れないように低く置く */
+.fr.high>span{padding-top:.12em} /* 両方に足すと、線の高さが変わらない */
 .fr .fr{font-size:.82em}
 .rt{display:inline-flex;align-items:stretch;line-height:1.1;vertical-align:baseline}
 .rt>svg{width:.56em;height:auto;flex:none;fill:none;stroke:currentColor;stroke-width:1.500;margin-right:-.03em;overflow:visible}
@@ -332,6 +334,7 @@ footer p{max-width:52em}
 .fn+sub{margin-left:-.12em}
 .rt.tall{vertical-align:middle}
 .vec,.ov{position:relative;display:inline-block;line-height:1;padding-top:.24em}
+.vec.high,.ov.high{padding-top:.36em;margin-top:-.12em} /* 余白を引いて、行の高さを変えない */
 .ov::before,.vec::before{content:"";position:absolute;inset:.04em 0 auto;border-top:1.300px solid}
 .vec::after{content:"";position:absolute;right:0;top:calc(.04em - 1.500px);width:.2em;height:.2em;border:solid;border-width:1.300px 1.300px 0 0;transform:rotate(45deg);transform-origin:70% 20%}
 .sc{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.66em;line-height:1.5;margin-right:.15em}

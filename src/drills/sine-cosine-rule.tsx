@@ -15,7 +15,7 @@ const tri = (b: number, c: number, deg: number, names: [string, string, string?]
   const [A, B, C]: P2[] = [[0, 0], [c, 0], [b * cos(deg), b * sin(deg)]];
   return (
     <Geo box={[Math.min(0, C[0]), 0, Math.max(c, C[0]), C[1]]} max={200} label={label} items={[
-      poly([A, B, C], { c: 'blue', fill: 'blue' }), ang(B, A, C, { name: `${deg}°` }),
+      poly([A, B, C], { c: 'blue', fill: 'blue' }), ang(B, A, C, { name: `${deg}°`, ...(deg > 90 ? { r: 12 } : {}) }),
       seg(A, B, { c: 'blue', name: names[1] }), seg(C, A, { c: 'blue', name: names[0] }), seg(B, C, { c: names[2] ? 'red' : 'blue', w: names[2] ? 3 : 2, name: names[2] }),
       pt(A, 'A', { none: true, d: [-9, -8] }), pt(B, 'B', { none: true, d: [9, -8] }), pt(C, 'C', { none: true, d: [0, 11] }),
     ]} />

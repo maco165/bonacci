@@ -37,7 +37,7 @@ export default [
   (r) => {
     const [v, deg] = [r.int(3, 19), r.pick([0, 25, 50, 130, 155])];
     const end = polar([0, 0], 1, deg);
-    return num('円の直径は何 cm？', v * 2, `中心から円までが半径です。直径は、中心を通って円の端から端までなので、半径の 2 倍です。$${v} × 2 = ${v * 2}$`, { unit: 'cm', fig: <Geo box={[-1, -1, 1, 1]} max={180} label={`円。中心から円のまわりまでの長さは ${v} cm`} items={[circ([0, 0], 1, { c: 'blue', fill: 'blue' }), seg([0, 0], end, { name: `${v} cm`, c: 'red' }), pt([0, 0], '中心', { d: [0, -15] })]} /> });
+    return num('円の直径は何 cm？', v * 2, `中心から円までが半径です。直径は、中心を通って円の端から端までなので、半径の 2 倍です。$${v} × 2 = ${v * 2}$`, { unit: 'cm', fig: <Geo box={[-1, -1, 1, 1]} max={180} label={`円。中心から円のまわりまでの長さは ${v} cm`} items={[circ([0, 0], 1, { c: 'blue', fill: 'blue' }), seg([0, 0], end, { name: `${v} cm`, c: 'red' }), pt([0, 0], '中心', { d: [-8, -14] })]} /> });
   },
   // 直径から半径へ。コンパスと、球
   (r) => {
