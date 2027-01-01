@@ -134,8 +134,8 @@ export const near = (root = document) => {
       for (const [b, t] of words.slice(i + 1)) {
         const level = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.35 * Math.min(a.bottom - a.top, b.bottom - b.top);
         const side = Math.max(b.left - a.right, a.left - b.right);
-        // 1 つの数を 1 けたずつ描いた図では、つながって読めてよい
-        if (level && side < gap && !/^[\d.…]{2}$/.test(s + t)) bad.add(`${s}|${t} (${side.toFixed(1)}px)`);
+        // 1 つの数を 1 けたずつ描いた図では、つながって読めてよい。目もりの終わりの (回) のような単位は、かっこで分かれて見える
+        if (level && side < gap && !/^[\d.…□]{2}$/.test(s + t) && ![s, t].some((w) => /^\(\D+\)$/.test(w))) bad.add(`${s}|${t} (${side.toFixed(1)}px)`);
       }
     });
   }
