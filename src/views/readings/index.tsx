@@ -14,7 +14,7 @@ import { fromOf, gradeOf, MoneyNote, UnitLink } from '../Unit';
 import { READINGS } from './older';
 
 /** 学校ごとの読み物。単元の順に並べる。いくつかの単元で使う読み物は、いちばん関わりの深い単元の所に 1 回だけ置く */
-const LISTS = SCHOOLS.map(([school, at]) => ({ school, at, list: UNITS.filter((u) => gradeOf(u)?.school === school).flatMap((u) => u.read.filter((id) => READS.includes(id) && unitsOf(id)[0] === u)) })).filter(({ list }) => list.length);
+const LISTS = SCHOOLS.map(([school, at]) => ({ school, at, list: UNITS.filter((u) => gradeOf(u).school === school).flatMap((u) => u.read.filter((id) => READS.includes(id) && unitsOf(id)[0] === u)) })).filter(({ list }) => list.length);
 
 /** 一覧の絵。明るい画面用と暗い画面用を置き、CSS が片方だけを見せる。見えないほうと、まだ遠い所の絵は、読まれない */
 function Art({ id }: { id: string }) {
@@ -30,7 +30,7 @@ export const Readings = () => (
     <script dangerouslySetInnerHTML={{ __html: AGAIN }} />
     <Title name="読み物">
       <p>「なぜそうなる？」に、図で答えます。どれも、練習の単元とつながっています。</p>
-      {LISTS.length > 1 && <nav class="tabs" aria-label="学校">{LISTS.map(({ school, at }) => <a key={at} href={`#${at}`}>{school}</a>)}</nav>}
+      {LISTS.length > 1 && <nav class="tabs many" aria-label="学校">{LISTS.map(({ school, at }) => <a key={at} href={`#${at}`}><T s={phrase(school)} /></a>)}</nav>}
     </Title>
     <section class="band">
       <ul class="in cards">
@@ -48,7 +48,7 @@ export const Readings = () => (
         <div class="in">
           <h2>{school}</h2>
           <ul class="tiles">
-            {list.map((id) => <li key={id}><Art id={id} /><A to={`readings/${id}/`}><T s={phrase(titleOf(id))} /></A><small>{gradeOf(unitsOf(id)[0])!.short}・<T s={phrase(unitsOf(id)[0].name)} /></small></li>)}
+            {list.map((id) => <li key={id}><Art id={id} /><A to={`readings/${id}/`}><T s={phrase(titleOf(id))} /></A><small>{gradeOf(unitsOf(id)[0]).short}・<T s={phrase(unitsOf(id)[0].name)} /></small></li>)}
           </ul>
         </div>
       </section>
@@ -69,7 +69,7 @@ export const docPage = (id: string) => () => {
         <AskAi lead="まだ分からなければ AI に聞く" text={afterReading(`${fromOf(unitsOf(id)[0])}の読み物`, typed(titleOf(id)), typed(doc.lead), `${SITE.origin}${SITE.base}readings/${id}/`)} />
         <section class="do">
           <h2>解いて確かめる</h2>
-          <ul>{unitsOf(id).map((u) => <li key={u.id}><small>{gradeOf(u)!.name}</small><UnitLink unit={u} /></li>)}</ul>
+          <ul>{unitsOf(id).map((u) => <li key={u.id}><small>{gradeOf(u).name}</small><UnitLink unit={u} /></li>)}</ul>
         </section>
       </div>
     </article>

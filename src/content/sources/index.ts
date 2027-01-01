@@ -29,8 +29,10 @@ import po from './po';
 import sn from './sn';
 import sc from './sc';
 import sa from './sa';
+import rn from './rn';
+import rc from './rc';
 
-export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c, zero, uc, ub, uw, ua, uv, fa, fb, up, ut, fr, fm, pb, pm, po, sn, sc, sa };
-export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c, ...zero, ...uc, ...ub, ...uw, ...ua, ...uv, ...fa, ...fb, ...up, ...ut, ...fr, ...fm, ...pb, ...pm, ...po, ...sn, ...sc, ...sa };
+export const FILES = { first, e12, e3, e4, e5, e6, j1, j23, m1a, m2b, m3c, zero, uc, ub, uw, ua, uv, fa, fb, up, ut, fr, fm, pb, pm, po, sn, sc, sa, rn, rc };
+export const SOURCES = { ...first, ...e12, ...e3, ...e4, ...e5, ...e6, ...j1, ...j23, ...m1a, ...m2b, ...m3c, ...zero, ...uc, ...ub, ...uw, ...ua, ...uv, ...fa, ...fb, ...up, ...ut, ...fr, ...fm, ...pb, ...pm, ...po, ...sn, ...sc, ...sa, ...rn, ...rc };
 export type Source = { title: string; by: string; url: string };
 export type SourceId = keyof typeof SOURCES;

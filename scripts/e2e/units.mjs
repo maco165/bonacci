@@ -12,11 +12,15 @@ const { isGraph, makeSet, seedOf } = await server.ssrLoadModule('/src/lib/drill.
 const { plane } = await server.ssrLoadModule('/src/lib/charts.tsx');
 const { asked: given, prompt, told } = await server.ssrLoadModule('/src/lib/ask.ts');
 const { fromOf } = await server.ssrLoadModule('/src/views/Unit.tsx');
-export const { GRADES } = await server.ssrLoadModule('/src/content/curriculum.ts');
+export const { GRADES, SCHOOLS } = await server.ssrLoadModule('/src/content/curriculum.ts');
+const { nextUnit } = await server.ssrLoadModule('/src/content/next.ts');
+const { EMPTY } = await server.ssrLoadModule('/src/lib/store.ts');
 export const { needsOf, nextOf, UNIT } = await server.ssrLoadModule('/src/content/units.ts');
 await server.close();
 
 export { OPEN };
+/** 学年を選んでいない人に、はじめに勧める単元 */
+export const FIRST = nextUnit(EMPTY, OPEN.map((u) => u.id));
 /** 初めて開いたときに出る問題 */
 export const setOf = (id, count = 5) => makeSet(DRILLS[`./drills/${id}.tsx`].default, seedOf(id), count);
 

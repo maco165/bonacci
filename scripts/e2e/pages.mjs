@@ -22,6 +22,13 @@ const layout = () => {
     squashed: [...document.querySelectorAll('.tools svg')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width < e.getAttribute('width') - 1).length,
     hidden: fixed && last > nav.getBoundingClientRect().top,
     clipped: [...document.querySelectorAll('header nav a, .tabs a, button, .button')].filter((a) => a.scrollWidth > a.clientWidth + 1).map((a) => a.textContent),
+    tight: [...document.querySelectorAll('.tabs a')].filter((a) => { // 字が、枠に触れそうなほど近い
+      const text = document.createRange();
+      text.selectNodeContents(a);
+      const [inner, frame] = [text.getBoundingClientRect(), a.getBoundingClientRect()];
+      return Math.min(inner.left - frame.left, frame.right - inner.right) < 5;
+    }).map((a) => a.textContent),
+    torn: look.torn('.tabs a'),
     small: [...document.querySelectorAll('button, .button, nav a, .links a, .unit')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < 38).map((e) => e.textContent),
   };
 };
@@ -33,7 +40,7 @@ for (const to of paths) {
       await page.setViewportSize({ width, height });
       await page.evaluate(settle);
       await page.evaluate(() => document.fonts.ready.then(() => 0));
-      ok(`幅 ${width}`, await page.evaluate(layout), { over: 0, bottom: width < 840, inside: true, piled: false, squashed: 0, hidden: false, clipped: [], small: [] });
+      ok(`幅 ${width}`, await page.evaluate(layout), { over: 0, bottom: width < 840, inside: true, piled: false, squashed: 0, hidden: false, clipped: [], tight: [], torn: [], small: [] });
       ok(`幅 ${width} で、図が切れず、文字が重ならない`, [await page.evaluate(cut), await page.evaluate(piled)], [[], []]);
     }
     await page.keyboard.press('Tab'); // キーボードを使うと、枠が出るようになる

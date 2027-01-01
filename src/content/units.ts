@@ -5,8 +5,7 @@ import type { FieldId, GradeId } from './curriculum';
 export type Part = [text: string, note: string, from?: string];
 export type Unit = {
   id: string;
-  /** o は「数の始まり」、r は「現在の研究」 */
-  grade: GradeId | 'o' | 'r';
+  grade: GradeId;
   field: FieldId;
   name: string;
   ask: string;
@@ -17,8 +16,10 @@ export type Unit = {
   ex: Part[];
   /** 例には出ないが、先に分かっていると楽な単元 */
   more?: string[];
-  /** 練習の代わりに開くページ (o と r だけ)。無ければ、これから作るもの */
+  /** 練習の代わりに開くページ。単元の形にそろえる前からある、テーマと読み物のページだけに付ける */
   path?: string;
+  /** path のある単元の、問題のページ。練習の一覧から開く */
+  quiz?: string;
   /** お金の数学ではないが、例に売買や投資が出てくる。ページの終わりに「投資をすすめるものではない」の一言を付ける */
   money?: true;
 };
@@ -28,9 +29,9 @@ const of = (grade: Unit['grade'], short: string, rows: Row[]): Unit[] => rows.ma
 
 export const UNITS: Unit[] = [
   ...of('o', '', [
-    { id: 'tally', field: 'n', name: '刻み目から数字へ', ask: '数字が無かったころ、どうやって数えた？', read: [], ex: [['5 本の束', 'ひと目で分かる形にまとめる'], ['束が 3 つと、2 本', '17']], path: 'themes/tally/' },
-    { id: 'zero', field: 'n', name: '0 と位取り', ask: '何も無いことを、なぜ書く必要があった？', read: [], ex: [['26 と 206', '空いた場所を示す印が要る', 'tally']], path: 'themes/zero/' },
-    { id: 'number-words', field: 'n', name: '数の言葉', ask: 'いち、に、さん。数の名前は、どう付いた？', read: [], ex: [['十二', '10 と 2', 'tally']] },
+    { id: 'tally', field: 'n', name: '刻み目から数字へ', ask: '数字が無かったころ、どうやって数えた？', read: [], ex: [['5 本の束', 'ひと目で分かる形にまとめる'], ['束が 3 つと、2 本', '17']], path: 'themes/tally/', quiz: 'practice/tally/' },
+    { id: 'zero', field: 'n', name: '0 と位取り', ask: '何も無いことを、なぜ書く必要があった？', read: [], ex: [['26 と 206', '空いた場所を示す印が要る', 'tally']], path: 'themes/zero/', quiz: 'practice/zero/' },
+    { id: 'number-words', field: 'n', name: '数の言葉', ask: 'いち、に、さん。数の名前は、どう付いた？', read: ['twelve-and-twenty'], ex: [['十', '10 をひとまとめにして、名前を付ける', 'tally'], ['二十', '十の前に付けると、掛ける。$2 × 10$'], ['十二', '十の後ろに付けると、足す。$10 + 2$'], ['三百二十四', '$3 × 100 + 2 × 10 + 4$。1〜9 と、十と百の 11 個の言葉で、999 まで言える']] },
   ]),
 
   ...of('e1', '小1', [
@@ -71,7 +72,7 @@ export const UNITS: Unit[] = [
   ]),
 
   ...of('e4', '小4', [
-    { id: 'oku-cho', field: 'n', name: '億と兆', ask: '大きな数は、なぜ 4 けたで区切る？', code: 'A1', read: ['four-digits'], ex: [['3 億', '1 万が 1 万個で、1 億', 'big-numbers'], ['2500 万', '4 けたごとに、名前が変わる', 'numbers-10000'], ['325000000', '下から 4 けたずつ区切って読む']] },
+    { id: 'oku-cho', field: 'n', name: '億と兆', ask: '大きな数は、なぜ 4 けたで区切る？', code: 'A1', read: ['four-digits'], ex: [['3 億', '1 万が 1 万個で、1 億', 'big-numbers'], ['2500 万', '4 けたごとに、名前が変わる', 'numbers-10000'], ['325000000', '下から 4 けたずつ区切って読む']], more: ['number-words'] },
     { id: 'rounding', field: 'n', name: 'がい数', ask: '5 は、なぜ切り上げる？', code: 'A2', read: ['round-five'], ex: [['3472', '百の位までの数にしたい', 'big-numbers'], ['十の位は 7', '5 以上なので、切り上げる'], ['約 3500', '3400 より、3500 のほうが近い', 'column-add-3']] },
     { id: 'long-division', field: 'n', name: 'わり算の筆算', ask: 'わり算の筆算だけ、なぜ左から計算する？', code: 'A3', read: ['divide-left'], ex: [['十の位の 7 を 3 で割る', '2 あまり 1', 'division'], ['1 と 2 で 12', '余りの 10 を、次の位と合わせる', 'numbers-10000'], ['$12 ÷ 3 = 4$', '一の位の答え', 'division'], ['$72 ÷ 3 = 24$', '$3 × 24 = 72$ で確かめる', 'column-times']] },
     { id: 'decimal-calc', field: 'n', name: '小数の計算', ask: '小数の筆算は、なぜ点をそろえる？', code: 'A4', read: ['decimal-point'], ex: [['1.2 は、0.1 が 12 個', '0.1 をもとに見る', 'decimals'], ['$12 × 4 = 48$', '整数のかけ算', 'column-times'], ['$1.2 × 4 = 4.8$', '0.1 が 48 個', 'decimals']], more: ['long-division'] },
@@ -309,10 +310,10 @@ export const UNITS: Unit[] = [
   ]),
 
   ...of('r', '', [
-    { id: 'prime-gaps', field: 'n', name: '素数の並び', ask: '素数の出方に、決まりはある？', read: [], ex: [['2, 3, 5, 7, 11, 13, …', 'だんだん、まばらになる', 'primes'], ['$x$ までに、およそ ${x|log x}$ 個', '素数定理', 'logarithm']] },
-    { id: 'crypto', field: 'n', name: '暗号', ask: '掛けるのは簡単で、戻すのは難しい。何に使える？', read: [], ex: [['$p × q$', '2 つの大きな素数を掛ける', 'primes'], ['$p × q$ で割った、累乗の余り', '暗号にするのも、もとに戻すのも、この計算', 'modular'], ['決まった回数だけ掛けると、もとの数に戻る', '戻せるわけは、フェルマーの小定理', 'fermat-little']] },
-    { id: 'brain', field: 'n', name: '脳と数', ask: '数は、脳のどこで分かる？', read: [], ex: [['4 個まで', 'ひと目で分かる', 'count-to-100']], path: 'readings/why-four/' },
-    { id: 'proof-machine', field: 'n', name: '証明とコンピューター', ask: '証明の正しさを、機械は確かめられる？', read: [], ex: [['証明', '1 段ずつ、理由を書く', 'congruence-proof'], ['論理の決まり', '機械が確かめられる形にする', 'sets-logic'], ['機械には、答えを出せない問いがある', '無限の大きさと同じ、対角線論法で示せる', 'countable']] },
+    { id: 'prime-gaps', field: 'n', name: '素数の並び', ask: '素数の出方に、決まりはある？', read: ['prime-stairs'], ex: [['2, 3, 5, 7, 11, 13, …', '次の素数がいくつ先かは、ばらばらに見える', 'primes'], ['1000 までに 168 個', '${1000|log_e 1000} ≒ 145$。$x$ を大きくすると、個数と ${x|log_e x}$ の比は 1 に近づく。素数定理', 'logarithm'], ['$100! + 2$ から $100! + 100$ まで', '続けて 99 個、素数が無い。順に 2, 3, …, 100 で割り切れる', 'permutations'], ['3 と 5、5 と 7、11 と 13、…', '差が 2 の組。無限にあるかは、2027 年 1 月の時点で証明されていない']] },
+    { id: 'crypto', field: 'n', name: '暗号', ask: '暗号のかけ方を見せても、なぜ読まれない？', read: ['two-keys'], ex: [['$5 × 11 = 55$', '2 つの素数を掛けた 55 と、閉める鍵の 3 は、だれに見せてもよい', 'primes'], ['$4^3 = 64 ≡ 9 (mod 55)$', '4 を送る人は、3 乗して、余りの 9 を送る', 'modular'], ['$9^7 ≡ 4 (mod 55)$', '受け取る人は、7 乗して 4 に戻す。開ける鍵の 7 は、5 と 11 から作る'], ['$4^{3 × 7} = 4^{21} ≡ 4 (mod 55)$', '21 は、$5 − 1$ で割っても $11 − 1$ で割っても 1 余る。だから戻る', 'fermat-little']], more: ['big-o'] },
+    { id: 'brain', field: 'n', name: '脳と数', ask: '数は、脳のどこで分かる？', read: [], ex: [['4 個まで', 'ひと目で分かる', 'count-to-100']], path: 'readings/why-four/', quiz: 'practice/glance/' },
+    { id: 'proof-machine', field: 'n', name: '証明とコンピューター', ask: '証明の正しさを、機械は確かめられる？', read: ['line-by-line'], ex: [['1 から 5 を、青と赤に塗り分ける', '$a + b = c$ の 3 つの数が、全部同じ色になってはいけない ($a$ と $b$ は、同じ数でもよい)'], ['1 が青なら、2 は赤、4 は青、3 は赤', '$1 + 1 = 2$、$2 + 2 = 4$、$1 + 3 = 4$ から、1 行に 1 つずつ決まる', 'congruence-proof'], ['5 は、青でも赤でもだめ', '$1 + 4 = 5$ と $2 + 3 = 5$。どの行も決まりどおりかを見るだけなら、機械にもできる', 'sets-logic'], ['どんなプログラムでも、止まるかどうかを正しく答える機械は、作れない', '対角線論法で示せる', 'countable']] },
   ]),
 ];
 

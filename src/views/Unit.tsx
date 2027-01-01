@@ -10,22 +10,21 @@ import { T, typed } from '../lib/math';
 import { phrase } from '../lib/phrase';
 import { READINGS } from './readings/older';
 
-export const gradeOf = (u: Unit) => GRADES.find((g) => g.id === u.grade);
-/** AI に渡す文の始まり。「小学 5 年の算数「面積」」「高校の数学 I「三角比」」「大学の確率と統計「回帰直線」」「お金の数学「現在価値」」 */
+export const gradeOf = (u: Unit) => GRADES.find((g) => g.id === u.grade)!;
+/** AI に渡す文の始まり。「小学 5 年の算数「面積」」「高校の数学 I「三角比」」「大学の確率と統計「回帰直線」」「お金の数学「現在価値」」「現在の研究「暗号」」 */
 export const fromOf = (u: Unit) => {
-  const { name, school } = gradeOf(u)!;
-  const place = { 小学校: `${name}の算数`, 中学校: `${name}の数学`, 高校: `高校の${name}`, 大学: name, お金の数学: school }[school];
+  const { name, school } = gradeOf(u);
+  const place = { 小学校: `${name}の算数`, 中学校: `${name}の数学`, 高校: `高校の${name}`, 大学: name, お金の数学: school, 始まりと研究: name }[school];
   return `${place}「${typed(u.name)}」`;
 };
 /** お金の数学と、売買を例にする単元に置く一言 */
-export const MoneyNote = ({ unit }: { unit: Unit }) => (unit.money || gradeOf(unit)?.school === 'お金の数学' ? <p class="note">計算を学ぶためのページです。投資をすすめるものではありません。例の数は、計算用に作りました。</p> : null);
+export const MoneyNote = ({ unit }: { unit: Unit }) => (unit.money || gradeOf(unit).school === 'お金の数学' ? <p class="note">計算を学ぶためのページです。投資をすすめるものではありません。例の数は、計算用に作りました。</p> : null);
 /** グラフを読む・選ぶ・かく問題があるか */
 export const hasGraph = (u: Unit) => graphsOf(DRILLS[`./drills/${u.id}.tsx`].default).length > 0;
 
 /** 単元への入り口。まだ無い単元は、字だけにする */
-export const UnitLink = ({ unit, children, hash = '' }: { unit: Unit; children?: ComponentChildren; hash?: string }) => {
+export const UnitLink = ({ unit, children, hash = '', to = pathOf(unit) }: { unit: Unit; children?: ComponentChildren; hash?: string; to?: string | null }) => {
   const body = <><FieldIcon field={unit.field} /><span><T s={unit.name} /></span>{children}<Done /></>;
-  const to = pathOf(unit);
   return to ? <A to={to + hash} class="unit" data-unit={unit.id}>{body}</A> : <span class="unit soon">{body}</span>;
 };
 
@@ -80,7 +79,7 @@ export const unitPage = (unit: Unit) => () => {
     <>
       <section class="title band quiz">
         <div class="in">
-          <div><p class="where"><A to={`themes/#${unit.id}`}>{gradeOf(unit)!.name}</A>・{FIELDS[unit.field]}</p><h1><T s={phrase(unit.name)} /></h1></div>
+          <div><p class="where"><A to={`themes/#${unit.id}`}>{gradeOf(unit).name}</A>・{FIELDS[unit.field]}</p><h1><T s={phrase(unit.name)} /></h1></div>
           <Drill file={unit.id} unit={unit.id} name={unit.name} from={fromOf(unit)} read={{ to: `readings/${reads[0]}/`, ask: titleOf(reads[0]) }} next={go} />
           <noscript><p class="q">問題を解くには、ブラウザーの設定で JavaScript を使えるようにしてください。読み物は、このままで読めます。</p></noscript>
         </div>

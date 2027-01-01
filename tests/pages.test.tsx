@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { FILES, SOURCES, type Source } from '../src/content/sources';
 import { STORIES } from '../src/content/stories';
 import { BONE, BONE_TOTAL, CLOCK, CLOCK_SECONDS, ERAS, since, SPANS } from '../src/content/tally';
-import { GRADES } from '../src/content/curriculum';
 import { DOCS, isOpen, OLDER, OPEN, titleOf, unitsOf } from '../src/content/open';
 import { UNITS, type Unit } from '../src/content/units';
 import { DRILLS } from '../src/islands';
@@ -170,8 +169,8 @@ describe('練習と読み物のつながり', () => {
   it('読み物には、対応する練習が 1 つはある', () => {
     for (const id of DOCS.keys()) expect(unitsOf(id).some((u) => `./drills/${u.id}.tsx` in DRILLS), `${id}: 対応する練習のファイルが無い`).toBe(true);
   });
-  it('学校の単元が全部開いていて、README の数と合う', () => {
-    const mine = UNITS.filter((u) => GRADES.some((g) => g.id === u.grade));
+  it('単元が全部開いていて、README の数と合う', () => {
+    const mine = UNITS.filter((u) => !u.path);
     expect(mine.filter((u) => !isOpen(u.id)).map((u) => u.id)).toEqual([]);
     expect(mine.flatMap((u) => u.read).filter((id) => !DOCS.has(id) && !OLDER.includes(id))).toEqual([]);
     expect(/の (\d+) 単元/.exec(readFileSync('README.md', 'utf-8'))![1]).toBe(`${OPEN.length}`);
@@ -193,9 +192,11 @@ describe('練習と読み物のつながり', () => {
     for (const id of DOCS.keys()) if (!unitsOf(id).some((u) => isOpen(u.id))) expect(`readings/${id}/` in html, id).toBe(false);
   });
   it('練習の一覧に、開ける単元が全部ある。グラフの一覧は、グラフの問題のある単元だけ', () => {
-    const units = (path: string) => [...linksOf(path)].flatMap((to) => /^practice\/([\w-]+)\/$/.exec(to)?.[1] ?? []).filter((id) => UNITS.some((u) => u.id === id));
-    expect(units('practice/')).toEqual(OPEN.map((u) => u.id));
-    expect(units('practice/graphs/')).toEqual(OPEN.filter(hasGraph).map((u) => u.id));
+    const units = (path: string) => [...html[path].matchAll(/<details.*?<\/details>/gs)].flatMap(([list]) => [...list.matchAll(/<a href="([^"]+)"[^>]*data-unit="([\w-]+)"/g)].map((m) => [m[2], new URL(m[1], `https://x/${path}`).pathname.slice(1)]));
+    expect(units('practice/')).toEqual(UNITS.filter((u) => isOpen(u.id) || u.path).map((u) => [u.id, u.quiz ?? `practice/${u.id}/`]));
+    expect(units('practice/graphs/').map(([id]) => id)).toEqual(OPEN.filter(hasGraph).map((u) => u.id));
+    // はじめから開いているのは、小学 1 年だけ (先頭の「数の始まり」ではない)
+    expect([...html['practice/'].matchAll(/<details class="grade" data-grade="(\w+)"[^>]* open/g)].map((m) => m[1])).toEqual(['e1']);
   });
   it('地図に、全部の単元がある。開くのは、ページのあるものだけ', () => {
     const map = html['themes/'];

@@ -1,6 +1,6 @@
-import { GRADES } from '../content/curriculum';
-import { OPEN } from '../content/open';
-import type { Unit } from '../content/units';
+import { GRADES, START } from '../content/curriculum';
+import { isOpen, OPEN } from '../content/open';
+import { UNITS, type Unit } from '../content/units';
 import { Glance, NextUnit, Quiz, Rewrite } from '../islands';
 import { A } from '../lib/link';
 import { T } from '../lib/math';
@@ -18,10 +18,10 @@ const Tabs = ({ at }: { at: string }) => (
 /** 学年ごとの一覧。設定で学年を選んでいれば、src/client.ts がその学年だけを開く */
 const ByGrade = ({ units, hash }: { units: Unit[]; hash?: string }) => (
   <>
-    {GRADES.map((g) => ({ ...g, list: units.filter((u) => u.grade === g.id) })).filter((g) => g.list.length).map((g, i) => (
-      <details key={g.id} class="grade" data-grade={g.id} open={i === 0}>
+    {GRADES.map((g) => ({ ...g, list: units.filter((u) => u.grade === g.id) })).filter((g) => g.list.length).map((g) => (
+      <details key={g.id} class="grade" data-grade={g.id} open={g.id === START}>
         <summary><h2>{g.name}</h2><small>{g.list.length} 単元</small></summary>
-        <ul>{g.list.map((u) => <li key={u.id}><UnitLink unit={u} hash={hash}><small><T s={phrase(u.ask)} /></small></UnitLink></li>)}</ul>
+        <ul>{g.list.map((u) => <li key={u.id}><UnitLink unit={u} to={u.quiz} hash={hash}><small><T s={phrase(u.ask)} /></small></UnitLink></li>)}</ul>
       </details>
     ))}
   </>
@@ -33,7 +33,7 @@ export const Practice = () => (
       <Tabs at="practice/" />
       <NextUnit open={OPEN.map((u) => u.id)} />
     </Title>
-    <section class="band near"><div class="in"><ByGrade units={OPEN} /></div></section>
+    <section class="band near"><div class="in"><ByGrade units={UNITS.filter((u) => u.quiz || isOpen(u.id))} /></div></section>
   </>
 );
 

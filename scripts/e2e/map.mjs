@@ -2,28 +2,13 @@
 import { readFile } from 'node:fs/promises';
 import { cut, piled, seen } from './looks.mjs';
 import { base, scene } from './stage.mjs';
-import { GRADES, needsOf, nextOf, OPEN, UNIT } from './units.mjs';
+import { FIRST, GRADES, needsOf, nextOf, OPEN, SCHOOLS, UNIT } from './units.mjs';
 
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('bonacci.v1')));
 const hash = (page) => decodeURI(new URL(page.url()).hash);
 const top = (page, id) => page.locator(`#${id}`).evaluate((e) => Math.round(e.getBoundingClientRect().top));
 /** その単元が開いて、画面を送り終わるまで待つ。送るのは描き直しの次のコマなので、すぐに測ると、まだ見えていないことがある */
 const opened = (page, id) => page.waitForFunction((to) => document.querySelector('.web .now')?.id === to && new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))), id);
-
-/** 2 行になった札のうち、言葉の途中で折れたもの。折れた所は / */
-const torn = () => [...document.querySelectorAll('.web-row>ul a>.ic+span')].map((name) => {
-  const [walk, spot] = [document.createTreeWalker(name, NodeFilter.SHOW_TEXT), document.createRange()];
-  let [text, top] = ['', Infinity];
-  while (walk.nextNode()) for (let i = 0; i < walk.currentNode.length; i++) {
-    spot.setStart(walk.currentNode, i);
-    spot.setEnd(walk.currentNode, i + 1);
-    const box = spot.getBoundingClientRect();
-    if (box.top > top + 8) text += '/';
-    if (box.width) top = box.top;
-    text += walk.currentNode.data[i];
-  }
-  return text;
-}).filter((text) => /[^のとをで、・– ]\//.test(text));
 
 for (const width of [320, 390, 1280]) {
   scene(`地図をたどる (幅 ${width})`, { fonts: true, keeps: false, still: true, viewport: { width, height: 700 } }, async (page, ok, open) => {
@@ -32,8 +17,8 @@ for (const width of [320, 390, 1280]) {
     const chip = (id) => page.locator(`.web #${id}`);
     const needs = needsOf(UNIT.get('area-triangle'));
     const nexts = nextOf('area-triangle').map((u) => u.id);
-    ok('札の名前が、言葉の途中で折れない', await page.evaluate(torn), []);
-    ok('はじめは、最初の単元が開いている', [await page.locator('.web a[aria-expanded=true]').count(), await page.locator('.web .now').getAttribute('id')], [1, OPEN[0].id]);
+    ok('札の名前が、言葉の途中で折れない', await page.evaluate(() => look.torn('.web-row>ul a>.ic+span')), []);
+    ok('はじめは、小学 1 年の最初の単元が開いている', [await page.locator('.web a[aria-expanded=true]').count(), await page.locator('.web .now').getAttribute('id'), UNIT.get(FIRST).grade], [1, FIRST, 'e1']);
     // 上の欄が閉じても、押した札は動かない
     await chip('area-triangle').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const before = await top(page, 'area-triangle');
@@ -67,14 +52,13 @@ for (const width of [320, 390, 1280]) {
     await page.goBack();
     await opened(page, 'area');
     ok('ブラウザーの「戻る」でも戻れる', [hash(page), await page.evaluate(seen, '.web .now')], ['#area', true]);
-    // まだ公開していない単元と、ページのある単元
-    const shut = await page.evaluate(() => [...document.querySelectorAll('.web [data-unit]')].find((a) => a.getAttribute('href').startsWith('#') && a.closest('section').id !== 'r')?.id);
-    if (shut) {
-      await chip(shut).focus();
-      await page.keyboard.press('Enter');
-      await opened(page, shut);
-      ok('まだの単元は、キーボードで開いて「これから」と分かる', [await page.locator('.web-panel .soon').count(), await page.locator('.web-panel .acts a').count()], [1, 0]);
-    }
+    // キーボードでも開ける。まだ公開していない単元があれば、それを開いて「これから」と分かることも見る
+    const shut = await page.evaluate(() => [...document.querySelectorAll('.web [data-unit]')].find((a) => a.getAttribute('href').startsWith('#'))?.id);
+    const typed = shut ?? 'percent';
+    await chip(typed).focus();
+    await page.keyboard.press('Enter');
+    await opened(page, typed);
+    ok('キーボードで開くと、行き先か「これから」が出る', [await page.locator('.web-panel .soon').count(), (await page.locator('.web-panel .acts a').count()) > 0], shut ? [1, false] : [0, true]);
     await chip('area-triangle').click();
     await page.locator('.web-panel').getByRole('link', { name: '練習する' }).click();
     ok('練習へ行ける', new URL(page.url()).pathname, '/bonacci/practice/area-triangle/');
@@ -99,7 +83,7 @@ scene('地図の途中の単元を、道の # で開く', { fonts: true, keeps: 
   await page.locator('.web #percent').click();
   await opened(page, 'percent');
   await page.goBack();
-  await opened(page, OPEN[0].id);
+  await opened(page, FIRST);
   ok('はじめの単元が見える', [hash(page), await page.evaluate(seen, '.web .now')], ['', true]);
 });
 
@@ -110,7 +94,7 @@ scene('地図の札の名前を、いろいろな幅で見る', { fonts: true, s
     ok(`${marks}: 「できた」の数`, await page.locator('.web [data-done]').count(), marks === '印あり' ? OPEN.length : 0);
     for (const width of [667, 844, 959, 960, 1024, 1180, 1279, 1280, 1902]) {
       await page.setViewportSize({ width, height: 700 });
-      ok(`${marks}、幅 ${width}: 言葉の途中で折れない`, await page.evaluate(torn), []);
+      ok(`${marks}、幅 ${width}: 言葉の途中で折れない`, await page.evaluate(() => look.torn('.web-row>ul a>.ic+span')), []);
     }
     await page.evaluate((ids) => localStorage.setItem('bonacci.v1', JSON.stringify({ units: Object.fromEntries(ids.map((id) => [id, { best: 100, n: 1, at: '2026-12-31' }])) })), OPEN.map(({ id }) => id));
   }
@@ -154,7 +138,7 @@ scene('設定', {}, async (page, ok, open) => {
 
   // 学年
   const grade = GRADES.find((g) => g.id === last.grade).short;
-  ok('開ける単元のある学年だけを選べる', await page.locator('.grades button').allInnerTexts(), ['決めない', ...GRADES.filter((g) => OPEN.some((u) => u.grade === g.id)).map((g) => g.short)]);
+  ok('開ける単元のある学年だけを選べる', await page.locator('.grades button').allInnerTexts(), ['決めない', ...SCHOOLS.flatMap(([school]) => GRADES.filter((g) => g.school === school && OPEN.some((u) => u.grade === g.id))).map((g) => g.short)]);
   await press('学年', grade);
   ok('学年を選ぶ', [(await said()).endsWith('から開きます。'), (await saved(page)).grade], [true, last.grade]);
   await press('1 回の問題数', '10 問');
@@ -240,13 +224,14 @@ scene('記録の書き出しと読み込み', {}, async (page, ok, open) => {
 
 scene('前の画面がそのまま出たとき', {}, async (page, ok, open) => {
   await open('practice/');
+  const then = OPEN[OPEN.findIndex((u) => u.id === FIRST) + 1].id; // 勧めている単元が「できた」になったら、次に勧める単元
   // 「戻る」で、画面を残したまま戻ると、ブラウザーはこの知らせだけを送る。検査のブラウザーは、画面を残さない設定で動くので、知らせをまねる
   await page.evaluate((id) => {
     localStorage.setItem('bonacci.v1', JSON.stringify({ theme: 'dark', units: { [id]: { best: 100, n: 1, at: '2026-12-30' } } }));
     dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
-  }, OPEN[0].id);
-  await page.locator(`.next-unit a[href*="/${OPEN[1].id}/"]`).first().waitFor();
-  ok('「できた」の印と、色が付く', [await page.locator('.grade [data-done]').evaluateAll((all) => all.map((e) => e.dataset.unit)), await page.evaluate(() => document.documentElement.dataset.theme)], [[OPEN[0].id], 'dark']);
+  }, FIRST);
+  await page.locator(`.next-unit a[href*="/${then}/"]`).first().waitFor();
+  ok('「できた」の印と、色が付く', [await page.locator('.grade [data-done]').evaluateAll((all) => all.map((e) => e.dataset.unit)), await page.evaluate(() => document.documentElement.dataset.theme)], [[FIRST], 'dark']);
 });
 
 scene('記録を残せないブラウザー', {}, async (page, ok, open) => {

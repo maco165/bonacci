@@ -6,7 +6,7 @@ import { Done, FieldIcon } from '../lib/icons';
 import { keep } from '../lib/keep';
 import { useHref } from '../lib/link';
 import { T } from '../lib/math';
-import { isDone, load, useStore, type Store } from '../lib/store';
+import { EMPTY, isDone, load, useStore, type Store } from '../lib/store';
 
 /** 先に要る単元を、全部たどる */
 function road(id: string, found = new Set<string>()) {
@@ -23,7 +23,6 @@ const LINES = UNITS.flatMap((u) => {
   return needs.filter((n) => !needs.some((other) => other !== n && road(other).has(n))).map((n) => [n, u.id] as const);
 });
 
-export const STEPS = [{ id: 'o', short: '始まり', name: '数の始まり' }, ...GRADES, { id: 'r', short: '研究', name: '現在の研究' }] as const;
 /** 学年の中を、使う順に段に分ける。上の段だけを使えば、その段の単元は始められる */
 const rows = (grade: Unit['grade']) => {
   const units = UNITS.filter((u) => u.grade === grade);
@@ -33,7 +32,7 @@ const rows = (grade: Unit['grade']) => {
 /** 名前が 2 行になるときは、「の」や「と」や「–」のあとで折る。最後の 1 字だけは残さない (phrase.ts は、ブラウザーに送らない) */
 const folds = (name: string) => name.replace(/[のとをで](?!、|.$)|[、・–]/g, '$&\u200b');
 const done = (grade: string, store: Store) => UNITS.filter((u) => u.grade === grade && isDone(store, u.id)).length;
-const ROWS = STEPS.map((step) => ({ ...step, rows: rows(step.id) }));
+const ROWS = GRADES.map((step) => ({ ...step, rows: rows(step.id) }));
 
 /** open は、押すとページが開く単元 (学ぶ順) */
 export default function UnitMap({ open }: { open: string[] }) {
@@ -41,7 +40,7 @@ export default function UnitMap({ open }: { open: string[] }) {
   const box = useRef<HTMLDivElement>(null);
   const was = useRef<number | undefined>(undefined); // 開く前の、押した札の高さ
   const drills = open.filter((id) => !UNIT.get(id)!.path);
-  const [now, setNow] = useState(drills[0]);
+  const [now, setNow] = useState(nextUnit(EMPTY, drills));
   const [store] = useStore();
   const [at, setAt] = useState<Map<string, DOMRect>>();
   const [back, setBack] = useState<string[]>([]);

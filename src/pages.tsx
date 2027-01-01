@@ -69,8 +69,8 @@ export const PAGES: Page[] = [
   ...OPEN.map((u) => ({
     path: `practice/${u.id}/`,
     menu: 'practice/',
-    title: `${plain(u.name).replace(/[\w)²]$/, '$& ')}の練習問題 (${gradeOf(u)!.name}) | Bonacci`, // 数字や記号の後ろは空ける
-    description: `${gradeOf(u)!.name}「${plain(u.name)}」の練習問題です。毎回ちがう数で 5 問${hasGraph(u) ? '、グラフの問題も' : ''}出て、答えるとすぐに解き方が出ます。「${plain(u.ask)}」に、図で答える読み物つき。`,
+    title: `${plain(u.name).replace(/[\w)²]$/, '$& ')}の練習問題 (${gradeOf(u).name}) | Bonacci`, // 数字や記号の後ろは空ける
+    description: `${gradeOf(u).name}「${plain(u.name)}」の練習問題です。毎回ちがう数で 5 問${hasGraph(u) ? '、グラフの問題も' : ''}出て、答えるとすぐに解き方が出ます。「${plain(u.ask)}」に、図で答える読み物つき。`,
     Body: unitPage(u),
   })),
   {
@@ -84,7 +84,7 @@ export const PAGES: Page[] = [
     path: 'themes/',
     menu: 'themes/',
     title: '算数と数学のつながりの地図: 小学 1 年から大学まで | Bonacci',
-    description: '小学 1 年から大学までの単元と、お金の数学を、線で結んだ地図です。単元を押すと、前に習ったどの単元でできていて、この先のどこで使うのかが、例の式と一緒に見えます。',
+    description: '小学 1 年から大学までの単元に、数の始まり、お金の数学、現在の研究を合わせて、線で結んだ地図です。単元を押すと、前に習ったどの単元でできていて、この先のどこで使うのかが、例の式と一緒に見えます。',
     Body: Themes,
   },
   {

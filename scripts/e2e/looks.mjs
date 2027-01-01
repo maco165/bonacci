@@ -132,3 +132,18 @@ export const seen = (sel) => {
   const below = getComputedStyle(document.querySelector('header nav')).position === 'fixed';
   return box.top >= (below ? 0 : header.bottom) && box.bottom <= (below ? nav.top : innerHeight);
 };
+
+/** 2 行になった名前のうち、言葉の途中で折れたもの。折れた所は / */
+export const torn = (where) => [...document.querySelectorAll(where)].map((name) => {
+  const [walk, spot] = [document.createTreeWalker(name, NodeFilter.SHOW_TEXT), document.createRange()];
+  let [text, top] = ['', Infinity];
+  while (walk.nextNode()) for (let i = 0; i < walk.currentNode.length; i++) {
+    spot.setStart(walk.currentNode, i);
+    spot.setEnd(walk.currentNode, i + 1);
+    const box = spot.getBoundingClientRect();
+    if (box.top > top + 8) text += '/';
+    if (box.width) top = box.top;
+    text += walk.currentNode.data[i];
+  }
+  return text;
+}).filter((text) => /[^のとをで、・– ]\//.test(text));

@@ -61,7 +61,7 @@ export function Home() {
       <section class="band map" id="map">
         <div class="in">
           <h2><Words text="数の始まりから、|現在の研究まで" /></h2>
-          <p class="sub">小学 1 年から大学までの単元と、お金の数学を、線で結んだ地図があります。どれとどれがつながっているのかを、たどれます。</p>
+          <p class="sub">小学 1 年から大学までの単元に、数の始まり、お金の数学、現在の研究を合わせて、線で結んだ地図があります。どれとどれがつながっているのかを、たどれます。</p>
           <ol>
             {COLUMNS.map(([title, list]) => (
               <li key={title}>

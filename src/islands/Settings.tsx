@@ -51,7 +51,7 @@ export default function Settings({ grades }: { grades: GradeId[] }) {
         <h2>学年</h2>
         <p>地図と練習が、選んだ学年から開きます。</p>
         <div class="grades" role="group" aria-label="学年">
-          <button aria-pressed={!store.grade} onClick={() => keep({ grade: '' }, '学年を決めずに、最初から並べます。')}>決めない</button>
+          <button aria-pressed={!store.grade} onClick={() => keep({ grade: '' }, '学年を決めずに、小学 1 年から並べます。')}>決めない</button>
           {SCHOOLS.map(([school]) => ({ school, own: GRADES.filter((g) => g.school === school && grades.includes(g.id)) })).filter(({ own }) => own.length).map(({ school, own }) => (
             <div key={school} role="group" aria-label={school}><b>{school}</b>{own.map((g) => <button key={g.id} aria-pressed={store.grade === g.id} onClick={() => keep({ grade: g.id }, `${g.name}から開きます。`)}>{g.short}</button>)}</div>
           ))}
