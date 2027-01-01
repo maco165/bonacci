@@ -264,10 +264,10 @@ export default function Drill({ unit, name, from, data, read, next }: Props) {
   return (
     <div class="q" ref={box}>
       <small>{graph && 'グラフの問題 '}{set.length} 問中 {at + 1} 問目</small>
-      <h2 tabIndex={-1} class={plain(q.ask).length > 42 ? 'long' : undefined}><T s={q.ask} /></h2>
+      <h2 tabIndex={-1} class={plain(q.ask).length > 42 ? 'long' : undefined}><T s={q.ask} whole /></h2>
       {q.fig && <div class="fig">{q.fig}</div>}
       {q.t === 'pick' && (
-        <div class={q.opts.every((o) => plain(o).length < 15) ? 'opts short' : 'opts'}>{q.opts.map((o, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} onClick={() => mark(i === q.ans, [i])}><T s={o} /></button>)}</div>
+        <div class={q.opts.every((o) => plain(o).length < 15) ? 'opts short' : 'opts'}>{q.opts.map((o, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} onClick={() => mark(i === q.ans, [i])}><T s={o} whole /></button>)}</div>
       )}
       {q.t === 'look' && (
         <div class="looks">{q.opts.map((o: VNode, i) => <button key={`${at}-${i}`} disabled={done} class={look(i, q.ans)} onClick={() => mark(i === q.ans, [i])}><span>{RINGS[i]}</span>{o}</button>)}</div>

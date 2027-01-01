@@ -168,7 +168,7 @@ figcaption{color:var(--soft);font-size:14px;margin-top:6px}
 .q form{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .q input{font-family:inherit;font-size:20px;font-weight:700;line-height:1;width:7em;height:48px;padding:0 12px;border:2px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}
 .opts{display:grid;gap:10px;margin-top:14px}
-.opts button{text-align:left;padding:10px 16px;line-height:1.5}
+.opts button{text-align:left;padding:10px 16px;line-height:1.5;word-break:normal;word-break:auto-phrase}
 .res{margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
 .res b{font-size:20px}
 .res .y{color:var(--blue2)}
@@ -430,7 +430,7 @@ footer p{max-width:52em}
 .q h2.long{font-size:19px}
 .q input:disabled{color:var(--ink);opacity:1}
 .q form .go-on:disabled{opacity:1} /* 動き出す前。うすくすると、開くたびにちらつく */
-.part{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:18px}
+.part{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:18px;word-break:keep-all;overflow-wrap:anywhere}
 .field{display:inline-flex;gap:6px}
 .q .field input{width:6.2em}
 .q form:has(.part~.part) .field input{width:4.6em}

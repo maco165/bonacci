@@ -241,8 +241,11 @@ export function M({ s }: { s: string }) {
   return <span class={cls}><span class="vh">{say(nodes)}</span><span aria-hidden="true">{body}</span></span>;
 }
 
-/** 文を描く。数と単位の間 (「16 時」「8 kg」「何 %」) と、( ) の中では折らない。折ってよい所の印 (phrase.ts が見出しに入れる) は、<wbr> にする */
-const soft = (s: string): ComponentChildren[] => s.replace(/(\d) (?=[a-zぁ-ヿ一-鿿])|何 (?=[%A-Za-z])/g, (m) => m.replace(' ', '\u00a0')).replaceAll('( )', '(\u00a0)').split('\u200b').flatMap((part, i) => (i ? [<wbr />, part] : [part]));
+/** 文を描く。whole は、問いと選択肢に付ける。大きい字で折れるので、言葉の途中では折らない。数と単位の間 (「16 時」「8 kg」「何 %」) と、( ) の中では折らない。折ってよい所の印 (phrase.ts が見出しに入れる) は、<wbr> にする */
+const soft = (s: string, whole?: boolean): ComponentChildren[] => s.replace(/(\d) (?=[a-zぁ-ヿ一-鿿])|何 (?=[%A-Za-z])/g, (m) => m.replace(' ', '\u00a0')).replaceAll('( )', '(\u00a0)').split('\u200b').flatMap((part, i) => [i > 0 && <wbr />, ...(whole ? part.split(WORDS).map((w, k) => (k % 2 ? <span class="pr">{w}</span> : w)) : [part])]);
+/** 文節の区切りをまちがえて、途中で切られることのある言葉。見出し (phrase.ts) でも使う */
+export const WHOLE = 'ま?ちが[いえ]|確からしさ|さいころ|はさむ|のびる|しくみ|でこぼこ|がい数|さかのぼ|入れかわ|こみぐあい|結ばない|結び目|切り上げ|切り開|成り立|言い伝え|[正長]方形|直方体|方[眼法]|半分|いくつ|たがい|割り引|横向き|もどる|はずれ|ふくみ|えんぴつ|かたよ[っるり]|かご|はい(?=」)';
+const WORDS = new RegExp(`(${WHOLE})`);
 
 /** 「、」や「。」のすぐ後ろが「−」や「|」(絶対値は ¦ と書く) だと、文字の決まりで行が折れず、続けて書いた式が画面からはみ出す。折ってよい所の印を入れる */
 const loose = (s: string) => s.replace(/([、。」』])(?=[$*]*[−+±|¦])/g, '$1\u200b');
@@ -256,15 +259,15 @@ export const names = {
 };
 
 /** 印のある文を描く */
-export function T({ s: raw }: { s: string }): ComponentChildren {
+export function T({ s: raw, whole }: { s: string; whole?: boolean }): ComponentChildren {
   const s = loose(raw);
   const out: ComponentChildren[] = [];
   let at = 0;
   for (const m of s.matchAll(MARK)) {
-    if (m.index > at) out.push(...soft(s.slice(at, m.index)));
+    if (m.index > at) out.push(...soft(s.slice(at, m.index), whole));
     const [, math, bold, reading, id, label, cite] = m;
     if (math) out.push(<M s={math} />);
-    else if (bold) out.push(<b><T s={bold} /></b>);
+    else if (bold) out.push(<b><T s={bold} whole={whole} /></b>);
     else if (cite) out.push(<Cite id={cite as SourceId} />);
     else {
       const to = names.to(id, !!reading);
@@ -273,7 +276,7 @@ export function T({ s: raw }: { s: string }): ComponentChildren {
     }
     at = m.index + m[0].length;
   }
-  if (at < s.length) out.push(...soft(s.slice(at)));
+  if (at < s.length) out.push(...soft(s.slice(at), whole));
   return <>{out}</>;
 }
 
