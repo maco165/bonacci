@@ -457,7 +457,7 @@ export function contour(f: (x: number, y: number) => number, z: number, x: P2, y
     const all = [...low, ...right, ...high, ...left];
     if (all.length === 2) link(all[0], all[1]);
     if (all.length < 4) continue;
-    // 4 辺ともまたぐのは、峠の所。まん中の高さで、どちらにつなぐかを決める
+    // 4 辺ともまたぐのは、峠の所。真ん中の高さで、どちらにつなぐかを決める
     const same = f((px[i] + px[i + 1]) / 2, (py[j] + py[j + 1]) / 2) - z >= 0 === v[i][j] >= 0;
     link(all[0], all[same ? 1 : 3]);
     link(all[2], all[same ? 3 : 1]);

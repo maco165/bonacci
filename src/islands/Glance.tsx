@@ -4,7 +4,7 @@ import { Tally } from '../lib/figures';
 type Look = { n: number; grouped: boolean };
 type Answer = Look & { said: number };
 
-/** 短い版は、4 回で違いを感じてもらう。長い版は、1〜8 本を 2 回ずつ、ばらばらの順で出す */
+/** 短い版は、4 回でちがいを感じてもらう。長い版は、1〜8 本を 2 回ずつ、ばらばらの順で出す */
 export const SHORT: Look[] = [[3, 0], [8, 0], [4, 0], [8, 1]].map(([n, g]) => ({ n, grouped: g === 1 }));
 const COUNTS = [1, 2, 3, 4, 5, 6, 7, 8];
 export function longRun(random = Math.random): Look[] {

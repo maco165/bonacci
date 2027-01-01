@@ -66,7 +66,7 @@ export default function Quiz({ set }: { set: SetId }) {
     return (
       <div class="q" ref={box}>
         <h3 tabIndex={-1}>{quiz.length} 問中 {right} 問、正解でした</h3>
-        <p class="sub">{right === quiz.length ? AFTER[set].done : <>間違えたところは、<A to={`themes/${set}/`}>テーマのページ</A>の図を動かすと確かめられます。</>}</p>
+        <p class="sub">{right === quiz.length ? AFTER[set].done : <>まちがえたところは、<A to={`themes/${set}/`}>テーマのページ</A>の図を動かすと確かめられます。</>}</p>
         <div class="acts">
           <button class="go-on" onClick={() => go(0)}>もう一度解く</button>
           <A class="button" to={AFTER[set].next[0]}>{AFTER[set].next[1]}</A>

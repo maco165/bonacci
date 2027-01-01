@@ -26,7 +26,7 @@ export default play({
     { key: 'b', name: '掛ける数', min: 2, max: 9, start: 3 },
   ],
   draw: ({ a, b }) => (
-    <Svg h={176} label={`長さが対数になっている目もりを、2 本ならべた図。下の ${a} に、上の 1 を合わせてある。上の ${b} の真下は、下の ${a * b}`}>
+    <Svg h={176} label={`長さが対数になっている目もりを、2 本並べた図。下の ${a} に、上の 1 を合わせてある。上の ${b} の真下は、下の ${a * b}`}>
       {([[1, a, 'blue', `$log_{10} ${a}$`], [a, a * b, 'red', `$log_{10} ${b}$`]] as const).map(([p, q, c, name]) => (
         <g key={c}>
           <path d={`M${x(p) + 1} 32H${r1(x(q) - 1)}`} stroke={C[c]} stroke-width="7" />

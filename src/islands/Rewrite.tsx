@@ -77,7 +77,7 @@ export default function Rewrite() {
         <h2 tabIndex={-1}>{ROUND} 問中 {ROUND - wrong.length} 問、正解でした</h2>
         {wrong.length > 0 && (
           <>
-            <p class="sub">間違えた数です。もう一度、形を見てください。</p>
+            <p class="sub">まちがえた数です。もう一度、形を見てください。</p>
             <ul class="wrong">{wrong.map((n) => <li key={n}><b class="num">{n}</b><span class="fig" aria-hidden="true">{mode.id === 'write' ? <Egypt n={n} h={30} /> : mode.show(n)}</span></li>)}</ul>
           </>
         )}

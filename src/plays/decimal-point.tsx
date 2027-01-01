@@ -5,7 +5,7 @@ import { C, r1, range, Svg, Tx } from '../lib/svg';
 const [SIDE, GAP, LEFT] = [64, 16, 18];
 const TENTH = `$${fr(1, 10)}$ の位`;
 
-/** 0.1 の板を n 本ならべる。10 本で、1 の正方形になる。下に、その数を位ごとに書く */
+/** 0.1 の板を n 本並べる。10 本で、1 の正方形になる。下に、その数を位ごとに書く */
 function Strips({ n }: { n: number }) {
   const [ones, rest] = [Math.floor(n / 10), n % 10];
   const thin = SIDE / 10;
