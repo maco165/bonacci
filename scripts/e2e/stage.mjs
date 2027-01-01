@@ -3,7 +3,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import * as playwright from 'playwright';
 import { serve } from '../serve.mjs';
-import { cut, faint, guess, piled, seen, torn } from './looks.mjs';
+import { cut, faint, guess, ink, near, piled, seen, sized, torn } from './looks.mjs';
 
 const dist = path.resolve(import.meta.dirname, '../../dist');
 /** 組み立てた全部のページの道 */
@@ -26,7 +26,7 @@ export const ready = () => !document.querySelector('[data-island]:not([data-read
 export const asked = (page) => page.waitForFunction(() => document.activeElement.matches('.q h2, .q h3'));
 
 /** どのページでも、look.cut() のように見方を呼べるようにし、乱数を毎回同じ並びにする (たまにだけ落ちる検査にしない) */
-const PREPARE = `window.look = { cut: ${cut}, faint: ${faint}, guess: ${guess}, piled: ${piled}, seen: ${seen}, torn: ${torn} };
+const PREPARE = `window.look = { cut: ${cut}, faint: ${faint}, guess: ${guess}, ink: ${ink}, near: ${near}, piled: ${piled}, seen: ${seen}, sized: ${sized}, torn: ${torn} };
 let seed = 1;
 Math.random = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) / 16777216; };`;
 

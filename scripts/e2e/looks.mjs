@@ -38,40 +38,58 @@ export const faint = () => {
     const r = s.outlineStyle === 'none' ? 1 : ratio(s.outlineColor, behind(parseFloat(s.outlineOffset) < 0 ? el : el.parentElement));
     if (r < 3) bad.add(`枠 ${(el.innerText || el.ariaLabel || el.querySelector('[aria-label]').ariaLabel).slice(0, 14)} ${r.toFixed(1)}`);
   }
+  // 図の字のふちどりと、字の下に敷く四角は、--face の色。図を置いた所の色とちがうと、字のまわりだけ色が変わって見える
+  for (const svg of document.querySelectorAll('svg.draw')) {
+    svg.style.color = 'var(--face)';
+    const [face, back] = [parse(getComputedStyle(svg).color).slice(0, 3), behind(svg)];
+    svg.style.color = '';
+    if (`${face}` !== `${back}`) bad.add(`図の地の色 ${face}、置いた所の色 ${back}`);
+  }
   return [...bad];
+};
+
+/** 書体から測った、字の大きさ */
+export const sized = (el, data) => {
+  const pen = (look.pen ??= document.createElement('canvas').getContext('2d'));
+  const s = getComputedStyle(el);
+  pen.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+  return pen.measureText(data);
+};
+
+/** 図の字の、見える所。文字の枠は見える字より大きいので、g や p のしっぽまでを測る */
+export const ink = (text) => {
+  const [walk, to] = [document.createTreeWalker(text, NodeFilter.SHOW_TEXT), text.getScreenCTM()];
+  const box = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+  let at = 0;
+  while (walk.nextNode()) {
+    const { data, parentElement } = walk.currentNode;
+    const size = look.sized(parentElement, data);
+    if (data.trim() && at < text.getNumberOfChars()) {
+      const p = text.getStartPositionOfChar(at);
+      // かたむけた字もあるので、四すみを画面の位置に直す
+      for (const x of [p.x - size.actualBoundingBoxLeft, p.x + size.actualBoundingBoxRight]) for (const y of [p.y - size.actualBoundingBoxAscent, p.y + size.actualBoundingBoxDescent]) {
+        const [X, Y] = [to.a * x + to.c * y + to.e, to.b * x + to.d * y + to.f];
+        Object.assign(box, { left: Math.min(box.left, X), right: Math.max(box.right, X), top: Math.min(box.top, Y), bottom: Math.max(box.bottom, Y) });
+      }
+    }
+    at += data.length;
+  }
+  return box;
 };
 
 /** 線や形が、図の枠 (svg の実際の大きさ) の外に出ている図と、横に切れた表。枠の外も見せる図 (overflow: visible) では、まわりの余白に収まる 8px まで許す。羊の場面は、わざと外まで描くので除く */
 export const cut = (root = document) => {
-  const pen = document.createElement('canvas').getContext('2d');
-  /** 図の字の、見える所の上と下。文字の枠は見える字より上下に大きいので、g や p のしっぽまでを測る */
-  const ink = (text) => {
-    const [walk, to] = [document.createTreeWalker(text, NodeFilter.SHOW_TEXT), text.getScreenCTM()];
-    let [at, top, bottom] = [0, Infinity, -Infinity];
-    while (walk.nextNode()) {
-      const { data, parentElement } = walk.currentNode;
-      const s = getComputedStyle(parentElement);
-      pen.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
-      const size = pen.measureText(data);
-      if (data.trim() && at < text.getNumberOfChars()) {
-        const { x, y } = text.getStartPositionOfChar(at);
-        const line = to.b * x + to.d * y + to.f;
-        [top, bottom] = [Math.min(top, line - size.actualBoundingBoxAscent * to.d), Math.max(bottom, line + size.actualBoundingBoxDescent * to.d)];
-      }
-      at += data.length;
-    }
-    return { top, bottom };
-  };
+  // 表は、幅 360 からは全部の列を見せる。それより狭ければ、横に送って見る。狭い画面で開いているときは、360 に広げた分のゆとりを足して比べる (広げると、まわりの余白も 4 増える)
+  const spare = Math.max(0, 356 - innerWidth);
   return [
-    // 表は、幅 390 からは全部の列を見せる。それより狭ければ、横に送って見る
-    ...[...root.querySelectorAll('.tab')].filter((t) => innerWidth >= 390 && t.checkVisibility() && t.scrollWidth > t.clientWidth + 1).map((t) => `表 ${t.innerText.replace(/\s+/g, ' ').slice(0, 30)} (${t.scrollWidth - t.clientWidth}px)`),
+    ...[...root.querySelectorAll('.tab')].filter((t) => t.checkVisibility() && t.scrollWidth > t.clientWidth + spare + 1).map((t) => `表 ${t.innerText.replace(/\s+/g, ' ').slice(0, 30)} (${t.scrollWidth - t.clientWidth}px)`),
     ...[...root.querySelectorAll('svg:not(.defs, .scene svg)')].flatMap((svg) => {
       const box = svg.getBoundingClientRect();
       // 図のまわりに余白のある所は、少しはみ出しても見える。横に送れる入れ物の中では、上下も切れる
       const room = [svg, svg.parentElement].every((e) => getComputedStyle(e).overflowY === 'visible') ? 8 : 1;
       const out = [...svg.querySelectorAll('path, circle, ellipse, rect, line, use, text')].filter((e) => e.checkVisibility()).map((e) => {
         const r = e.getBoundingClientRect();
-        const { top, bottom } = e.tagName === 'text' ? ink(e) : r;
+        const { top, bottom } = e.tagName === 'text' ? look.ink(e) : r;
         return [Math.round(Math.max(box.left - r.left, r.right - box.right, box.top - top, bottom - box.bottom)), e];
       }).sort((a, b) => b[0] - a[0])[0];
       return out && out[0] > room ? [`${(svg.closest('[aria-label]')?.ariaLabel ?? svg.parentElement.className).slice(0, 40)} (${out[1].tagName} ${out[1].textContent.slice(0, 10)} が ${out[0]}px)`] : [];
@@ -103,6 +121,38 @@ export const piled = (root = document.body) => {
       if (a.node !== b.node && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1) bad.add(`${a.node.data.trim().slice(0, 8)}×${b.node.data.trim().slice(0, 8)}`);
     }
   });
+  return [...bad];
+};
+
+/** くっついて、つながって見える字。図の字どうしの左右のすき間と、分数の線と分母の字のすき間を見る */
+export const near = (root = document) => {
+  const bad = new Set();
+  for (const svg of root.querySelectorAll('svg.draw')) {
+    const gap = 3 * svg.getScreenCTM().a; // 図の字とすき間は、図と一緒に縮む
+    const words = [...svg.querySelectorAll('text:not(.halo)')].filter((t) => t.textContent.trim() && t.checkVisibility()).map((t) => [look.ink(t), t.textContent]);
+    words.forEach(([a, s], i) => {
+      for (const [b, t] of words.slice(i + 1)) {
+        const level = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.35 * Math.min(a.bottom - a.top, b.bottom - b.top);
+        const side = Math.max(b.left - a.right, a.left - b.right);
+        // 1 つの数を 1 けたずつ描いた図では、つながって読めてよい
+        if (level && side < gap && !/^[\d.…]{2}$/.test(s + t)) bad.add(`${s}|${t} (${side.toFixed(1)}px)`);
+      }
+    });
+  }
+  for (const under of root.querySelectorAll('.fr > span + span')) {
+    if (!under.checkVisibility()) continue;
+    const line = under.getBoundingClientRect().top + parseFloat(getComputedStyle(under).borderTopWidth); // 上の枠が、分数の線
+    const walk = document.createTreeWalker(under, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const { data, parentElement } = walk.currentNode;
+      if (!data.trim() || parentElement.closest('.vh')) continue;
+      const spot = document.createRange();
+      spot.selectNodeContents(walk.currentNode);
+      const size = look.sized(parentElement, data);
+      const room = spot.getClientRects()[0].top + size.fontBoundingBoxAscent - size.actualBoundingBoxAscent - line;
+      if (room < 0.9) bad.add(`分数の線|${under.textContent} の ${data} (${room.toFixed(1)}px)`);
+    }
+  }
   return [...bad];
 };
 

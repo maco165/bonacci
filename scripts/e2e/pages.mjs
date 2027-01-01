@@ -1,5 +1,5 @@
 // 全部のページの見た目。1 ページを 1 回だけ開き、幅と色を変えながら見る
-import { cut, faint, piled } from './looks.mjs';
+import { cut, faint, near, piled } from './looks.mjs';
 import { paths, scene } from './stage.mjs';
 
 // 195 は、スマホで 200% に拡大したときの幅。280 は、折りたたみのスマホの外側の画面。844×390 は、横向きのスマホ
@@ -41,7 +41,7 @@ for (const to of paths) {
       await page.evaluate(settle);
       await page.evaluate(() => document.fonts.ready.then(() => 0));
       ok(`幅 ${width}`, await page.evaluate(layout), { over: 0, bottom: width < 840, inside: true, piled: false, squashed: 0, hidden: false, clipped: [], tight: [], torn: [], small: [] });
-      ok(`幅 ${width} で、図が切れず、文字が重ならない`, [await page.evaluate(cut), await page.evaluate(piled)], [[], []]);
+      ok(`幅 ${width} で、図が切れず、文字が重ならず、くっつかない`, [await page.evaluate(cut), await page.evaluate(piled), await page.evaluate(near)], [[], [], []]);
     }
     await page.keyboard.press('Tab'); // キーボードを使うと、枠が出るようになる
     for (const colorScheme of ['light', 'dark']) {
