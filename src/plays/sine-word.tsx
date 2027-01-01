@@ -19,7 +19,7 @@ export default play({
       <Geo box={[0, 0, MAX, MAX * 0.87]} max={240} label={`角 θ が ${t}° の直角三角形。斜辺は ${c}、高さは ${about(y, 2)}。後ろに、同じ角で斜辺が ${MAX} の三角形がある`} items={[
         poly([[0, 0], [X, 0], [X, Y]], { c: 'soft', dash: true, w: 1.5 }),
         poly([[0, 0], [x, 0], [x, y]], { c: 'blue', fill: 'blue' }),
-        right([0, 0], [x, 0], [x, y]), ang([x, 0], [0, 0], [x, y], { name: '$θ$', r: 20 }),
+        right([0, 0], [x, 0], [x, y]), ang([x, 0], [0, 0], [x, y], { name: '$θ$', r: t < 30 ? 34 : 20 }),
         seg([x, 0], [x, y], { c: 'red', w: 3, name: about(y, 2) }), seg([x, y], [0, 0], { c: 'blue', w: 3, name: n(c) }),
       ]} />
     );

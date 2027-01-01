@@ -159,7 +159,7 @@ figcaption{color:var(--soft);font-size:14px;margin-top:6px}
 @media(max-width:760px){.tabs.many{display:grid;grid-template-columns:repeat(3,minmax(0,150px));word-break:keep-all}}
 @media(max-width:359px){.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:319px){.tabs.many{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.q,.flash{background:var(--card);color:var(--ink);border-radius:6px;margin-top:22px;max-width:760px}
+.q,.flash{background:var(--card);--face:var(--card);color:var(--ink);border-radius:6px;margin-top:22px;max-width:760px}
 .title .q,.title .flash{margin-top:4px}
 .q{padding:clamp(18px,3vw,34px)}
 .q a:not(.go-on){color:var(--blue2)}
@@ -168,7 +168,7 @@ figcaption{color:var(--soft);font-size:14px;margin-top:6px}
 .q form{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .q input{font-family:inherit;font-size:20px;font-weight:700;line-height:1;width:7em;height:48px;padding:0 12px;border:2px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink)}
 .opts{display:grid;gap:10px;margin-top:14px}
-.opts button{text-align:left;padding:10px 16px;line-height:1.5}
+.opts button{text-align:left;padding:10px 16px;line-height:1.5;word-break:normal;word-break:auto-phrase}
 .res{margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
 .res b{font-size:20px}
 .res .y{color:var(--blue2)}
@@ -324,6 +324,8 @@ footer p{max-width:52em}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;line-height:1.2;margin-inline:.12em}
 .fr>span{padding:0 .22em}
 .fr>span+span{border-top:.085em solid}
+.fr>span+span sup{top:-.34em} /* 分母の肩の数は、線に触れないように低く置く */
+.fr.high>span{padding-top:.12em} /* 両方に足すと、線の高さが変わらない */
 .fr .fr{font-size:.82em}
 .rt{display:inline-flex;align-items:stretch;line-height:1.1;vertical-align:baseline}
 .rt>svg{width:.56em;height:auto;flex:none;fill:none;stroke:currentColor;stroke-width:1.500;margin-right:-.03em;overflow:visible}
@@ -332,6 +334,7 @@ footer p{max-width:52em}
 .fn+sub{margin-left:-.12em}
 .rt.tall{vertical-align:middle}
 .vec,.ov{position:relative;display:inline-block;line-height:1;padding-top:.24em}
+.vec.high,.ov.high{padding-top:.36em;margin-top:-.12em} /* 余白を引いて、行の高さを変えない */
 .ov::before,.vec::before{content:"";position:absolute;inset:.04em 0 auto;border-top:1.300px solid}
 .vec::after{content:"";position:absolute;right:0;top:calc(.04em - 1.500px);width:.2em;height:.2em;border:solid;border-width:1.300px 1.300px 0 0;transform:rotate(45deg);transform-origin:70% 20%}
 .sc{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.66em;line-height:1.5;margin-right:.15em}
@@ -409,7 +412,9 @@ footer p{max-width:52em}
 .tab th,.tab td{border:1px solid var(--soft);padding:7px 11px;text-align:center;font-weight:500;white-space:nowrap}
 .tab th{background:light-dark(#eef0f8,#262c45);font-weight:700}
 .tab .hi{background:var(--red);color:#fff;font-weight:700}
-@media(max-width:430px){.tab th,.tab td{padding-inline:6px}} /* 表が横に切れると、右の列に気付けない */
+/* 表が横に切れると、右の列に気付けない */
+@media(max-width:430px){.tab th,.tab td{padding-inline:6px}}
+@media(max-width:389px){.tab table{font-size:16px}.tab th,.tab td{padding-inline:3px}}
 .lines{list-style:none;margin:0;padding:0;color:var(--ink);container-type:inline-size}
 .lines li{display:grid;gap:0 20px;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.6}
 .lines li>b{font-size:18px}
@@ -422,10 +427,11 @@ footer p{max-width:52em}
 .q .fig>:is(.draw,.tab,.pair,.lines){flex:1 1 100%}
 .q>small{color:var(--soft);font-weight:700}
 .q h2{line-height:1.5;word-break:normal;word-break:auto-phrase;text-wrap:pretty}
+.q h3{word-break:auto-phrase;text-wrap:pretty}
 .q h2.long{font-size:19px}
 .q input:disabled{color:var(--ink);opacity:1}
 .q form .go-on:disabled{opacity:1} /* 動き出す前。うすくすると、開くたびにちらつく */
-.part{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:18px}
+.part{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:18px;word-break:keep-all;overflow-wrap:anywhere}
 .field{display:inline-flex;gap:6px}
 .q .field input{width:6.2em}
 .q form:has(.part~.part) .field input{width:4.6em}
@@ -450,7 +456,7 @@ footer p{max-width:52em}
 .missed li{padding:12px 0;border-top:1px solid var(--line)}
 
 /* 指で動かす図 (src/islands/PlayPart.tsx) */
-.play{border:3px solid var(--blue2);border-radius:6px;padding:clamp(14px,2.6vw,24px);background:var(--card);display:grid;gap:12px}
+.play{border:3px solid var(--blue2);border-radius:6px;padding:clamp(14px,2.6vw,24px);background:var(--card);--face:var(--card);display:grid;gap:12px}
 p+[data-island]>.play{margin-block:24px}
 .play .say{min-height:3.5em;max-width:none;border-top:2px solid var(--line);padding-top:10px}
 .dials{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px}

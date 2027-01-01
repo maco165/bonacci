@@ -86,6 +86,12 @@ test('「、」のすぐ後ろが「−」や「|」でも、行を折れる', (
   expect(html('$x$、$y$ と、3 と $−5$')).not.toContain('<wbr');
 });
 
+test('問いと選択肢では、言葉の途中で折れない', () => {
+  const asked = (s: string) => renderToString(<T s={s} whole />);
+  expect(asked('正方形を **半分** に。$x$ は「はい」か？')).toBe(`<span class="pr">正方形</span>を <b><span class="pr">半分</span></b> に。${html('$x$')} は「<span class="pr">はい</span>」か？`);
+  expect(html('正方形を半分に')).toBe('正方形を半分に');
+});
+
 test('長い式は、記号の前後の空白でだけ折れる', () => {
   // 空白の無い続きは、1 つにまとめる。まとめないと、800 と、背の高いかっこの間で折れる
   expect(html('$800(w − {1|2})^2 + 200 = 1000$')).toMatch(/<span aria-hidden="true"><span><span>800<\/span><span class="pa pr">.+<\/span><sup><span>2<\/span><\/sup><\/span> <span>\+<\/span> <span>200<\/span> /);

@@ -13,7 +13,7 @@ export function factors(n: number) {
   return list;
 }
 
-/** 三角の数なら何番目か。違えば 0 */
+/** 三角の数なら何番目か。ちがえば 0 */
 export function triangleAt(n: number) {
   let k = 0;
   while ((k * (k + 1)) / 2 < n) k++;

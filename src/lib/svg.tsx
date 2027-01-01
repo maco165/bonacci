@@ -1,6 +1,6 @@
 // 図の土台。幅 340 の紙に描き、置いた所の幅に合わせて広がる
 import type { ComponentChildren } from 'preact';
-import { mixed, parse, spoken, wraps, type Node } from './math';
+import { lofty, mixed, parse, spoken, wraps, type Node } from './math';
 
 export const C = { blue: 'var(--c1)', red: 'var(--c2)', green: 'var(--c3)', gold: 'var(--c4)', purple: 'var(--c5)', ink: 'var(--ink)', soft: 'var(--soft)', line: 'var(--line)', bone: 'var(--bone)', face: 'var(--face)', on: 'var(--on)' };
 export type Color = keyof typeof C;
@@ -21,7 +21,7 @@ type Props = { x: number; y: number; s: string | number; at?: 'start' | 'middle'
 /** 図の中の字。文と同じように $…$ で式を書ける (分数は 1/2 の形になる) */
 export function Tx({ x, y, s, at = 'middle', c = 'ink', size = 14, bold, halo }: Props) {
   const out: { text: string; cls?: string; dy?: number; size?: number }[] = [];
-  const over: { from: number; to: number; head: boolean }[] = [];
+  const over: { from: number; to: number; head: boolean; high: number }[] = [];
   let shift = 0; // いまの字の高さのずれ
   let wide = 0; // ここまでのおよその幅。ベクトルの矢印の位置に使う
   const put = (text: string, cls?: string, dy = 0, small = false) => {
@@ -43,7 +43,7 @@ export function Tx({ x, y, s, at = 'middle', c = 'ink', size = 14, bold, halo }:
         const from = wide;
         if (n.t === 'paren') hold(n.a, true, n.open, n.close);
         else hold(n.a, n.t === 'root' && wraps(n.a, true));
-        if (n.t === 'vec' || n.t === 'bar') over.push({ from, to: wide, head: n.t === 'vec' });
+        if (n.t === 'vec' || n.t === 'bar') over.push({ from, to: wide, head: n.t === 'vec', high: lofty(n.a) ? 1 : 0.82 });
       }
     }
   };
@@ -55,7 +55,7 @@ export function Tx({ x, y, s, at = 'middle', c = 'ink', size = 14, bold, halo }:
       {/* ふちどりは下の層に分ける。同じ層だと、次の字のふちどりが前の字を削る (f が j に見える) */}
       {halo && line('tx halo')}
       {line('tx')}
-      {over.map(({ from, to, head }) => <path key={from} d={`M${left + from} ${y - size * 0.82}H${left + to + 1}${head ? 'l-3-2.400m3 2.400l-3 2.400' : ''}`} fill="none" stroke={C[c]} stroke-width="1.300" />)}
+      {over.map(({ from, to, head, high }) => <path key={from} d={`M${left + from} ${y - size * high}H${left + to + 1}${head ? 'l-3-2.400m3 2.400l-3 2.400' : ''}`} fill="none" stroke={C[c]} stroke-width="1.300" />)}
     </>
   );
 }

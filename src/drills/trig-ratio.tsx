@@ -115,7 +115,7 @@ export default [
     return num(`傾きが $${deg}°$ のリフトで、${len} m 進みました。何 m 高い所に着いた？ $sin ${deg}° = ${s}$ とします。`, tidy(len * s), `進んだ長さが斜辺で、求めるのは高さです。高さ ÷ 斜辺 が $sin ${deg}°$ なので、$${len} × ${s} = ${n(len * s)}$ m です。`, {
       unit: 'm',
       fig: <Geo box={[0, 0, T[0], T[1]]} max={190} label={`斜辺 ${len} m、傾き ${deg}° の直角三角形。求めるのは高さ`} items={[
-        poly([[0, 0], [T[0], 0], T], { c: 'blue', fill: 'blue' }), right([0, 0], [T[0], 0], T), ang([T[0], 0], [0, 0], T, { name: `${deg}°`, r: 44 }),
+        poly([[0, 0], [T[0], 0], T], { c: 'blue', fill: 'blue' }), right([0, 0], [T[0], 0], T), ang([T[0], 0], [0, 0], T, { name: `${deg}°`, r: deg < 18 ? 62 : 44 }),
         seg(T, [0, 0], { c: 'blue', name: `${len} m` }), seg([T[0], 0], T, { c: 'red', w: 3, name: '？' }),
       ]} />,
     });

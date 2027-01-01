@@ -56,7 +56,7 @@ export const PAGES: Page[] = [
     path: 'practice/rewrite/',
     menu: 'practice/',
     title: '昔の数字の読み書き: 刻み目・エジプト・バビロニア | Bonacci',
-    description: '刻み目、エジプトの数字、バビロニアの数字を読み書きする練習。毎回ちがう数が 10 問出て、間違えた数を最後に見直せます。',
+    description: '刻み目、エジプトの数字、バビロニアの数字を読み書きする練習。毎回ちがう数が 10 問出て、まちがえた数を最後に見直せます。',
     Body: PracticeRewrite,
   },
   {

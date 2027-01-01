@@ -48,7 +48,7 @@ export default [
     const [under, over] = [`${i}% より低いとき`, `${i}% より高いとき`];
     const read = (f: (x: number) => number) => [0, i, 20].map((x) => `${x}% で約 ${Math.round(f(x))}`).join('、');
     return pick(`図は、A「${a} 年後の 100 万円」と B「${b} 年後の ${big} 万円」の、いまの額です。${low ? 'B' : 'A'} のほうが大きいのは、割り引く率がどんなとき？`, [low ? under : over, low ? over : under, 'どんな率でも大きい', 'どんな率でも大きくならない'], `2 本は ${i}% で交わります。遠い先の B は、割る回数が多いので、率を上げると大きく下がります。だから、${i}% より低い所では B が上、高い所では A が上です。`, {
-      fig: <Plane x={[0, 20]} y={[0, top]} h={170} grid={[1, 50]} names={['率 (%)', 'いまの額 (万円)']} xt={range(5, 20, 5).map((v) => [v, String(v)])} yt={range(50, top, 50).map((v) => [v, String(v)])} curves={[{ f: near, c: 'blue' }, { f: far, c: 'red' }]} segs={([['A', 18.5, near], ['B', 2.2, far]] as const).map(([name, x, f]) => { const at: P2 = [x, f(x) + top * 0.075]; return { a: at, b: at, name }; })} label={`横が割り引く率、縦がいまの額のグラフ。どちらも右下がり。A は ${read(near)}。B は ${read(far)}`} />,
+      fig: <Plane x={[0, 20]} y={[0, top]} h={170} grid={[1, 50]} names={['率 (%)', 'いまの額 (万円)']} xt={range(5, 20, 5).map((v) => [v, String(v)])} yt={range(50, top, 50).map((v) => [v, String(v)])} curves={[{ f: near, c: 'blue' }, { f: far, c: 'red' }]} segs={([['A', 18.5, near], ['B', 4.5, far]] as const).map(([name, x, f]) => { const at: P2 = [x, f(x) + top * 0.075]; return { a: at, b: at, name }; })} label={`横が割り引く率、縦がいまの額のグラフ。どちらも右下がり。A は ${read(near)}。B は ${read(far)}`} />,
     });
   },
   // 同じ値打ちになる、割り引く率

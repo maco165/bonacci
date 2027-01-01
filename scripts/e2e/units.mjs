@@ -72,6 +72,7 @@ async function roam(sets) {
     const words = [
       ...look.cut(card).map((w) => `切れた図 ${w}`),
       ...look.piled(card).map((w) => `重なった字 ${w}`),
+      ...look.near(card).map((w) => `くっついた字 ${w}`),
       ...(document.documentElement.scrollWidth > innerWidth ? ['はみ出し'] : []),
       ...[...card.querySelectorAll('button')].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => `はみ出したボタン ${b.textContent}`),
     ];
@@ -113,6 +114,7 @@ async function turn() {
     for (const [el, v] of put) if (el.value !== v) bad.add(`${at}: ${v} に動かしたつまみが、${el.value} のまま`);
     for (const w of look.cut(play)) bad.add(`${at}: 切れた図 ${w}`);
     for (const w of look.piled(play)) bad.add(`${at}: 重なった字 ${w}`);
+    for (const w of look.near(play)) bad.add(`${at}: くっついた字 ${w}`);
     if (document.documentElement.scrollWidth > innerWidth) bad.add(`${at}: はみ出し`);
   };
   /** つまみの全部の組み合わせ */
