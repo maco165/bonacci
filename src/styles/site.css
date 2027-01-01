@@ -159,7 +159,7 @@ figcaption{color:var(--soft);font-size:14px;margin-top:6px}
 @media(max-width:760px){.tabs.many{display:grid;grid-template-columns:repeat(3,minmax(0,150px));word-break:keep-all}}
 @media(max-width:359px){.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:319px){.tabs.many{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.q,.flash{background:var(--card);color:var(--ink);border-radius:6px;margin-top:22px;max-width:760px}
+.q,.flash{background:var(--card);--face:var(--card);color:var(--ink);border-radius:6px;margin-top:22px;max-width:760px}
 .title .q,.title .flash{margin-top:4px}
 .q{padding:clamp(18px,3vw,34px)}
 .q a:not(.go-on){color:var(--blue2)}
@@ -455,7 +455,7 @@ footer p{max-width:52em}
 .missed li{padding:12px 0;border-top:1px solid var(--line)}
 
 /* 指で動かす図 (src/islands/PlayPart.tsx) */
-.play{border:3px solid var(--blue2);border-radius:6px;padding:clamp(14px,2.6vw,24px);background:var(--card);display:grid;gap:12px}
+.play{border:3px solid var(--blue2);border-radius:6px;padding:clamp(14px,2.6vw,24px);background:var(--card);--face:var(--card);display:grid;gap:12px}
 p+[data-island]>.play{margin-block:24px}
 .play .say{min-height:3.5em;max-width:none;border-top:2px solid var(--line);padding-top:10px}
 .dials{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px}
