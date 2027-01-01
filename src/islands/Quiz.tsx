@@ -8,6 +8,8 @@ import { AFTER, readNumber, SETS, type Fig, type Question, type SetId } from '..
 import AskAi from './AskAi';
 
 const EMPTY = [0, 0, 0];
+/** 数と単位の間 (「9 本」) では折らない */
+const tied = (s: string) => s.replace(/(\d) (?=[ぁ-ヿ一-鿿])/g, '$1\u00a0');
 
 /** 図の説明。読み上げと、AI に渡す文に使う */
 const say = (fig: Fig) =>
@@ -90,11 +92,11 @@ export default function Quiz({ set }: { set: SetId }) {
   return (
     <div class="q" ref={box}>
       <small>{quiz.length} 問中 {at + 1} 問目</small>
-      <h3 tabIndex={-1}>{x.q}</h3>
+      <h3 tabIndex={-1}>{tied(x.q)}</h3>
       {x.type === 'num' && <Figure fig={x.fig} />}
       {x.type === 'pick' && (
         <div class="opts">
-          {x.opts.map((o, i) => <button key={o} disabled={done} onClick={() => mark(i === x.ans, i)}>{o}</button>)}
+          {x.opts.map((o, i) => <button key={o} disabled={done} onClick={() => mark(i === x.ans, i)}>{tied(o)}</button>)}
         </div>
       )}
       {x.type === 'build' && (

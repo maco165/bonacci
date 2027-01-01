@@ -427,6 +427,7 @@ footer p{max-width:52em}
 .q .fig>:is(.draw,.tab,.pair,.lines){flex:1 1 100%}
 .q>small{color:var(--soft);font-weight:700}
 .q h2{line-height:1.5;word-break:normal;word-break:auto-phrase;text-wrap:pretty}
+.q h3{word-break:auto-phrase;text-wrap:pretty}
 .q h2.long{font-size:19px}
 .q input:disabled{color:var(--ink);opacity:1}
 .q form .go-on:disabled{opacity:1} /* 動き出す前。うすくすると、開くたびにちらつく */
